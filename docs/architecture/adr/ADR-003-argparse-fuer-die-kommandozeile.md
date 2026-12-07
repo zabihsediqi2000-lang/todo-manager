@@ -8,7 +8,7 @@
 
 ## Kontext
 
-Die Bedienung erfolgt über die Kommandozeile (RB-05). Gebraucht werden Unterbefehle für die Use Cases UC-01 bis UC-05 (vorläufig `add`, `edit`, `delete`, `status`, `list`; die endgültigen Namen legt der Detailentwurf fest), Optionen (z. B. `--priority`, `--due`, `--sort`) und eine automatisch erzeugte Hilfe (`--help`). Die Hilfe ist für NFR-03 wichtig: Testpersonen sollen eine Aufgabe in höchstens 2 Minuten nur mit `--help` anlegen können.
+Die Bedienung erfolgt über die Kommandozeile (RB-05). Gebraucht werden Unterbefehle für die Use Cases UC-01 bis UC-05 (festgelegt im [Detailentwurf](../../design/01-klassendiagramm.md#befehle-der-kommandozeile): `neu`, `bearbeiten`, `loeschen`, `status`, `liste`), Optionen (z. B. `--prioritaet`, `--frist`, `--sortieren`) und eine automatisch erzeugte Hilfe (`--help`). Die Hilfe ist für NFR-03 wichtig: Testpersonen sollen eine Aufgabe in höchstens 2 Minuten nur mit `--help` anlegen können.
 
 Python bietet dafür das Modul `argparse` in der Standardbibliothek. Daneben gibt es verbreitete Drittanbieter-Bibliotheken.
 

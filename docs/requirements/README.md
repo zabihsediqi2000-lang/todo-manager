@@ -42,7 +42,7 @@ Das Glossar legt Begriffe eindeutig fest, um Mehrdeutigkeiten zu vermeiden (Kurs
 | **Priorität** | Genau einer der Werte „hoch“, „mittel“, „niedrig“. Reihenfolge: hoch > mittel > niedrig. |
 | **Frist** | Kalenderdatum im Format TT.MM.JJJJ, bis zu dem die Aufgabe erledigt sein soll. Die Aufgabe gilt am Tag der Frist noch als fristgerecht. |
 | **Status** | Genau einer der Werte „offen“, „in Bearbeitung“, „erledigt“. |
-| **Erlaubter Wert** | Bei Eingaben von Priorität und Status wird Groß- und Kleinschreibung nicht unterschieden („Hoch“ = „hoch“). Gespeichert und angezeigt wird immer die kleingeschriebene Form aus diesem Glossar. |
+| **Erlaubter Wert** | Bei Eingaben von Priorität und Status wird Groß- und Kleinschreibung nicht unterschieden („Hoch“ = „hoch“). Gespeichert und angezeigt wird immer die Schreibweise aus diesem Glossar (z. B. „hoch“, „in Bearbeitung“). |
 | **Überfällig** | Eine Aufgabe ist überfällig, wenn ihre Frist **vor** dem aktuellen Datum liegt **und** ihr Status nicht „erledigt“ ist. |
 | **Aktuelles Datum** | Das Datum der Systemuhr des Rechners beim Aufruf des Befehls (Annahme A-03). |
 | **Datenspeicher** | Die Datei auf dem Rechner des Nutzers, in der alle Aufgaben gespeichert werden. |
