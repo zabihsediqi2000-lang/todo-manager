@@ -5,6 +5,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+### Geändert
+- Anforderungen nach Review präzisiert (#3): Leerzeichen im Titel (REQ-02), Höchstlänge der Beschreibung (REQ-06), eindeutige Löschbestätigung (REQ-09), Kombination von Filtern und Sortieren (REQ-17), Feld „Häufigkeit“ in UC-02/UC-03, Groß-/Kleinschreibung bei Priorität und Status (REQ-10, REQ-13, Glossar), neue Akzeptanzkriterien AK-01.4, AK-01.5, AK-09.3
+
 ## [0.1.0] – 2026-12-07
 
 Meilenstein: **Anforderungen**
