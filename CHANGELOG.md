@@ -5,6 +5,18 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+### Hinzugefügt
+- Impact-Analyse der Änderung CR-01 „Detailanzeige“ in `docs/change-request.md` (#10)
+- Zustandsdiagramm für den Status einer Aufgabe im Detailentwurf (#10)
+- Akzeptanzkriterien AK-01.6, AK-04.3, AK-06.2, AK-06.3, AK-11.2 (#10)
+
+### Geändert
+- Entwurf: Regeln für Titel und Beschreibung sind jetzt Invarianten von `Task` statt privater Prüfungen im `TaskService`. Sie gelten damit auch beim Laden der Datei, ohne doppelt programmiert zu werden (DRY) (#10)
+- REQ-13 präzisiert: jeder Statuswechsel ist erlaubt, auch zurück von „erledigt“ (#10)
+- UC-02 um REQ-02/REQ-06 und Alternativszenario 2d ergänzt; Aktivitätsdiagramm UC-01 um die Prüfung der Beschreibung ergänzt und an die Prüfreihenfolge des Entwurfs angeglichen (#10)
+- REQ-20 allen Use Cases zugeordnet, die Daten laden; NFR-04 nennt REQ-06; Formulierungen in NFR-03 und RB-01 (#10)
+- ADR-005: Messbereich der Testabdeckung für NFR-06 festgelegt (ohne `cli.py`, `__main__.py`) (#10)
+
 ## [0.2.0] – 2026-12-07
 
 Meilenstein: **Architektur und Detailentwurf**

@@ -32,8 +32,6 @@ classDiagram
         +change_status(task_id: int, status: Status) Task
         +delete_task(task_id: int) None
         +list_tasks(status: Status, priority: Priority, sort_by: SortKey) list~TaskInfo~
-        -_validate_title(title: str) str
-        -_validate_description(description: str) str
     }
 
     class ITaskRepository {
@@ -140,6 +138,8 @@ classDiagram
     Task ..> Priority
     Task ..> Status
     TaskService ..> SortKey : «use»
+
+    note for Task "Invarianten, geprüft beim Erzeugen:\nid ≥ 1\ntitle ohne Leerzeichen am Rand, 1..100 Zeichen\ndescription höchstens 500 Zeichen"
 ```
 
 **Lesehilfe (UML-Notation nach Foliensatz „Softwaredesign“ und Kursbuch Kap. 4):**
@@ -153,6 +153,7 @@ classDiagram
 | gefüllte Raute (`*--`) | **Komposition**: Eine `TaskCollection` besteht aus 0..* Aufgaben. Die Aufgaben gehören zu genau einer Sammlung und existieren im Programm nicht unabhängig davon. |
 | gestrichelter Pfeil `«use»` / `«create»` | **Abhängigkeit**: Die Klasse verwendet bzw. erzeugt Objekte der anderen Klasse, ohne sie dauerhaft zu halten |
 | `«dataclass frozen»` | unveränderliches Objekt: Alle Attribute sind `{readOnly}`. Eine Änderung erzeugt ein neues Objekt (`dataclasses.replace`). |
+| Notiz (Kasten mit Eselsohr) | Einschränkung (Constraint), hier die Invarianten von `Task` |
 | `[0..1]` | optionaler Wert (`None` erlaubt), z. B. eine Aufgabe ohne Frist |
 | `«test double»` | Klasse liegt nur in `tests/`, nicht im ausgelieferten Programm |
 
@@ -185,7 +186,7 @@ classDiagram
 
 | Ausnahme | Wird geworfen von | Beispielmeldung | Anforderung |
 |---|---|---|---|
-| `ValidationError` | `TaskService` (Titel, Beschreibung), `Priority.from_text`, `Status.from_text`, `CommandLineInterface._parse_date` | „Ungültige Priorität „dringend“. Erlaubt: hoch, mittel, niedrig.“ | REQ-02, 06, 10, 12, 13, NFR-04 |
+| `ValidationError` | `Task` beim Erzeugen (Titel, Beschreibung), `Priority.from_text`, `Status.from_text`, `CommandLineInterface._parse_date` | „Ungültige Priorität „dringend“. Erlaubt: hoch, mittel, niedrig.“ | REQ-02, 06, 10, 12, 13, NFR-04 |
 | `TaskNotFoundError` | `TaskCollection.get`, `.replace`, `.remove` | „Aufgabe mit ID 7 nicht gefunden.“ | REQ-08 |
 | `StorageError` | `JsonTaskRepository` | „Datendatei C:\…\tasks.json ist beschädigt und wurde nicht verändert.“ | NFR-02 |
 
@@ -200,7 +201,7 @@ Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachli
 | **`Priority`** | Aufzählung `HIGH = "hoch"`, `MEDIUM = "mittel"`, `LOW = "niedrig"`. `rank()` liefert 0/1/2 für die Sortierung nach REQ-17 (hoch zuerst). `from_text(text)` wandelt eine Eingabe ohne Beachtung der Groß-/Kleinschreibung um (Glossar „Erlaubter Wert“) oder wirft `ValidationError` mit den erlaubten Werten. |
 | **`Status`** | Aufzählung `OPEN = "offen"`, `IN_PROGRESS = "in Bearbeitung"`, `DONE = "erledigt"`; `from_text` wie bei `Priority`. Gespeichert und angezeigt wird die Schreibweise aus dem Glossar. |
 | **`SortKey`** | Aufzählung `DUE = "frist"`, `PRIORITY = "prioritaet"` für REQ-17. |
-| **`Task`** | Eine Aufgabe (Glossar „Aufgabe“). Unveränderlich (`@dataclass(frozen=True)`). `is_overdue(today)` ist genau die Glossar-Definition: `due is not None and due < today and status is not Status.DONE`. Die Regel steht in der Klasse, die die Daten besitzt (Information Expert), und damit an genau einer Stelle (DRY). |
+| **`Task`** | Eine Aufgabe (Glossar „Aufgabe“). Unveränderlich (`@dataclass(frozen=True)`). `is_overdue(today)` ist genau die Glossar-Definition: `due is not None and due < today and status is not Status.DONE`. Die Regel steht in der Klasse, die die Daten besitzt (Information Expert), und damit an genau einer Stelle (DRY). **Invarianten:** `__post_init__` prüft beim Erzeugen, dass `id ≥ 1` ist, der Titel keine Leerzeichen am Rand hat und 1–100 Zeichen lang ist und die Beschreibung höchstens 500 Zeichen hat. Sonst wirft der Konstruktor `ValidationError`. Weil `dataclasses.replace` den Konstruktor erneut durchläuft, gilt das auch für jede Änderung. **Ein ungültiges `Task`-Objekt kann es damit nicht geben**, egal ob es aus einer Eingabe oder aus der Datei stammt. |
 | **`TaskCollection`** | Alle Aufgaben plus Zähler für die nächste ID. `issue_id()` gibt die nächste ID aus und erhöht den Zähler. IDs gelöschter Aufgaben werden so nie wiederverwendet (REQ-03, Glossar). `get`, `replace` und `remove` werfen `TaskNotFoundError` (REQ-08). Die Suche nach einer ID gibt es nur hier (DRY). `all()` liefert die Aufgaben aufsteigend nach ID (REQ-14). Der Konstruktor prüft die Invarianten (IDs eindeutig, `next_id` größer als jede ID) und wirft sonst `ValueError`. |
 | **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe und ob sie überfällig ist. So braucht die CLI keine Uhr und keine Geschäftsregel. |
 | **Konstanten** | `MAX_TITLE_LENGTH = 100`, `MAX_DESCRIPTION_LENGTH = 500` (Glossar). Sie werden für Prüfung **und** Hilfetexte verwendet (DRY). |
@@ -210,15 +211,13 @@ Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachli
 | Operation | Ablauf | Anforderungen |
 |---|---|---|
 | `TaskService(repository, clock)` | Abhängigkeiten werden im Konstruktor übergeben (Dependency Injection, [ADR-004](../architecture/adr/ADR-004-schnittstellen-und-dependency-injection.md)) | QS-1 |
-| `create_task(title, description="", priority=Priority.MEDIUM, due=None)` | Titel trimmen und prüfen, Beschreibung prüfen → laden → `issue_id()` → `Task(..., status=Status.OPEN)` → `add` → speichern | REQ-01–03, 05, 06, 19 |
+| `create_task(title, description="", priority=Priority.MEDIUM, due=None)` | laden → `issue_id()` → `Task(id, title.strip(), ..., status=Status.OPEN)`; der Konstruktor prüft die Invarianten → `add` → speichern. Bei `ValidationError` wird nichts gespeichert. | REQ-01–03, 05, 06, 19 |
 | `get_task(task_id)` | laden → `get` | REQ-08, REQ-09 (Titel vor dem Löschen anzeigen) |
 | `get_task_info(task_id)` | laden → `get` → `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-08, REQ-21 |
-| `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | Nur übergebene Felder ändern (`None` = unverändert); `clear_due=True` entfernt die Frist. Gültigkeit wie beim Anlegen → `replace` → speichern | REQ-02, 06, 07, 10, 11, 19 |
+| `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | Nur übergebene Felder ändern (`None` = unverändert); `clear_due=True` entfernt die Frist. Ein neuer Titel wird getrimmt. `dataclasses.replace` erzeugt die geänderte `Task` und prüft dabei die Invarianten → `replace` → speichern | REQ-02, 06, 07, 10, 11, 19 |
 | `change_status(task_id, status)` | laden → neue `Task` mit Status → `replace` → speichern | REQ-13, 19 |
 | `delete_task(task_id)` | laden → `remove` → speichern. Die **Bestätigung** fragt vorher die CLI ab (Dialog = Präsentation). | REQ-09, 19 |
 | `list_tasks(status=None, priority=None, sort_by=None)` | laden → `all()` → filtern (beide Filter mit UND) → sortieren → je Aufgabe `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-14, 16, 17, 18, 20 |
-| `_validate_title(title)` | trimmt; wirft `ValidationError`, falls leer oder länger als 100 Zeichen; gibt den getrimmten Titel zurück | REQ-02 |
-| `_validate_description(description)` | wirft `ValidationError`, falls länger als 500 Zeichen | REQ-06 |
 
 **Sortierung (REQ-17):** Die Sortierregeln stehen in einer Tabelle `SortKey → Schlüsselfunktion` (Strategy in funktionaler Form, siehe [04](04-entwurfsprinzipien-und-muster.md#43-strategy-in-funktionaler-form-sortierung)):
 

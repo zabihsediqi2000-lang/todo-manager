@@ -1,4 +1,4 @@
-# 2 Sequenzdiagramme
+# 2 Sequenz- und Zustandsdiagramme
 
 Die Sequenzdiagramme zeigen, wie die Objekte aus dem [Klassendiagramm](01-klassendiagramm.md) für zentrale Use Cases zusammenarbeiten (Prozesssicht im 4+1-Modell).
 
@@ -6,10 +6,11 @@ Die Sequenzdiagramme zeigen, wie die Objekte aus dem [Klassendiagramm](01-klasse
 
 | Diagramm | Use Case | Warum ausgewählt |
 |---|---|---|
-| [2.1 sd Aufgabe anlegen](#21-sd-aufgabe-anlegen-uc-01) | UC-01 | Kernfunktion (Must); zeigt Validierung in zwei Schichten und das Speichern |
+| [2.1 sd Aufgabe anlegen](#21-sd-aufgabe-anlegen-uc-01) | UC-01 | Kernfunktion (Must); zeigt die Prüfung in zwei Stufen (Format in der CLI, Regeln in der Domain) und das Speichern |
 | [2.2 sd Aufgaben anzeigen](#22-sd-aufgaben-anzeigen-uc-05-mit-uc-07-und-uc-08) | UC-05 mit UC-07/08 | zeigt Filtern, Sortieren und die Überfällig-Prüfung mit der Uhr |
 | [2.3 sd Aufgabe löschen](#23-sd-aufgabe-löschen-uc-03) | UC-03 | einzige Aktion, die nicht rückgängig zu machen ist; Dialog mit dem Nutzer |
 | [2.4 sd Speichern](#24-sd-speichern-atomares-schreiben) | Teil von UC-01 bis UC-04 | wichtigster Qualitätsmechanismus (NFR-02) |
+| [2.5 Zustandsdiagramm Status](#25-zustandsdiagramm-status-einer-aufgabe) | UC-01, UC-03, UC-04 | Lebenszyklus einer Aufgabe; macht REQ-13 (jeder Wechsel erlaubt) sichtbar |
 
 ## 2.1 sd Aufgabe anlegen (UC-01)
 
@@ -20,6 +21,7 @@ sequenceDiagram
     participant S as :TaskService
     participant R as :JsonTaskRepository
     participant C as :TaskCollection
+    participant T as :Task
 
     N->>CLI: todo neu "Einkaufen" -p hoch -f 18.12.2026
     CLI->>CLI: Priority.from_text("hoch"), _parse_date("18.12.2026")
@@ -27,16 +29,19 @@ sequenceDiagram
         CLI-->>N: Fehlermeldung mit erlaubten Werten bzw. Beispiel, Exit-Code 1
     else Format in Ordnung
         CLI->>S: create_task("Einkaufen", "", Priority.HIGH, 2026-12-18)
-        S->>S: _validate_title("Einkaufen"), _validate_description("")
+        S->>R: load()
+        R-->>S: collection
+        S->>C: issue_id()
+        C-->>S: 3
+        S->>T: Task(3, "Einkaufen", "", HIGH, 2026-12-18, OPEN)
+        Note over T: prüft Invarianten (Titel, Beschreibung)
         alt Titel leer/zu lang oder Beschreibung zu lang
+            T-->>S: ValidationError
             S-->>CLI: ValidationError
             CLI-->>N: Fehlermeldung, Exit-Code 1 (nichts gespeichert)
         else gültig
-            S->>R: load()
-            R-->>S: collection
-            S->>C: issue_id()
-            C-->>S: 3
-            S->>C: add(Task(3, "Einkaufen", …, Status.OPEN))
+            T-->>S: task
+            S->>C: add(task)
             S->>R: save(collection)
             Note over R: atomar, siehe sd Speichern (2.4)
             R-->>S: ok
@@ -46,7 +51,7 @@ sequenceDiagram
     end
 ```
 
-**Bezug zu den Anforderungen:** REQ-10/12 (CLI wandelt um und meldet Formatfehler), REQ-02/06 (Service prüft), REQ-03 (`issue_id`), REQ-05 (Status `OPEN`, Priorität standardmäßig `MEDIUM`), REQ-19 (`save`), REQ-04 (ID ausgeben). Die zwei `alt`-Blöcke entsprechen den Fehlerzweigen im [Aktivitätsdiagramm zu UC-01](../requirements/04-use-cases.md).
+**Bezug zu den Anforderungen:** REQ-10/12 (CLI wandelt um und meldet Formatfehler), REQ-02/06 (`Task` prüft beim Erzeugen; der Service trimmt vorher den Titel), REQ-03 (`issue_id`; bei einem Fehler wird die geänderte Sammlung nicht gespeichert, der Zähler also nicht dauerhaft erhöht), REQ-05 (Status `OPEN`, Priorität standardmäßig `MEDIUM`), REQ-19 (`save`), REQ-04 (ID ausgeben). Die zwei `alt`-Blöcke entsprechen den Fehlerzweigen im [Aktivitätsdiagramm zu UC-01](../requirements/04-use-cases.md).
 
 ## 2.2 sd Aufgaben anzeigen (UC-05 mit UC-07 und UC-08)
 
@@ -151,3 +156,29 @@ sequenceDiagram
 ```
 
 **Bezug:** NFR-02 und QS-2 ([ADR-002](../architecture/adr/ADR-002-json-datei-mit-atomarem-schreiben.md)). Wird das Programm hart beendet (Stromausfall), bevor `os.replace` läuft, bleibt höchstens eine temporäre Datei liegen. `tasks.json` selbst ist nie halb geschrieben. Die temporäre Datei liegt im selben Ordner, weil `os.replace` nur innerhalb eines Dateisystems atomar ist.
+
+## 2.5 Zustandsdiagramm: Status einer Aufgabe
+
+Ergänzend zu den Sequenzdiagrammen zeigt ein UML-Zustandsdiagramm den Lebenszyklus einer Aufgabe. Zustände sind die Werte von `Status`; Übergänge sind die Befehle, die den Status ändern.
+
+```mermaid
+stateDiagram-v2
+    [*] --> offen : neu (UC-01)
+    offen --> in_Bearbeitung : status ID "in Bearbeitung"
+    offen --> erledigt : status ID erledigt
+    in_Bearbeitung --> erledigt : status ID erledigt
+    in_Bearbeitung --> offen : status ID offen
+    erledigt --> offen : status ID offen
+    erledigt --> in_Bearbeitung : status ID "in Bearbeitung"
+    offen --> [*] : loeschen + "j" (UC-03)
+    in_Bearbeitung --> [*] : loeschen + "j"
+    erledigt --> [*] : loeschen + "j"
+    in_Bearbeitung : in Bearbeitung
+```
+
+| Regel | Quelle |
+|---|---|
+| Jede neue Aufgabe beginnt im Zustand **offen**. | REQ-05 |
+| Von jedem Zustand ist jeder andere erreichbar, auch zurück von **erledigt** (Wiederöffnen). Das Setzen des bereits aktuellen Status ist erlaubt und ändert nichts. | REQ-13, AK-06.3 |
+| Gelöscht werden kann in jedem Zustand, nur nach Bestätigung mit „j“. | REQ-09 |
+| „Überfällig“ ist **kein** eigener Zustand, sondern wird bei jeder Anzeige aus Frist, Status und aktuellem Datum berechnet (`Task.is_overdue`). Deshalb wird es nicht gespeichert und kann nicht veralten. | REQ-18, Glossar |

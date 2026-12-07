@@ -14,6 +14,7 @@ Ein kleiner To-do-Manager zum Organisieren von Aufgaben mit Prioritäten, Friste
 | `docs/architecture/` | Architekturstil, Komponentendiagramm, Architecture Decision Records (ADRs) |
 | `docs/design/` | Klassen- und Sequenzdiagramme, Datenmodell, Entwurfsprinzipien |
 | `docs/testing/` | Testkonzept, Akzeptanztests, Testbericht |
+| `docs/change-request.md` | Änderungen an den Anforderungen mit Impact-Analyse |
 | `docs/traceability.md` | Traceability-Matrix: Anforderung → Entwurf → Code → Test |
 | `docs/reflexion.md` | Reflexion zum Projekt |
 | `docs/ki-nutzung.md` | Offenlegung der KI-Nutzung |
