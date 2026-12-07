@@ -23,15 +23,15 @@ sequenceDiagram
 
     N->>CLI: todo neu "Einkaufen" -p hoch -f 18.12.2026
     CLI->>CLI: Priority.from_text("hoch"), _parse_date("18.12.2026")
-    alt [Priorität oder Frist nicht lesbar]
+    alt Priorität oder Frist nicht lesbar
         CLI-->>N: Fehlermeldung mit erlaubten Werten bzw. Beispiel, Exit-Code 1
-    else [Format in Ordnung]
+    else Format in Ordnung
         CLI->>S: create_task("Einkaufen", "", Priority.HIGH, 2026-12-18)
         S->>S: _validate_title("Einkaufen"), _validate_description("")
-        alt [Titel leer/zu lang oder Beschreibung zu lang]
+        alt Titel leer/zu lang oder Beschreibung zu lang
             S-->>CLI: ValidationError
             CLI-->>N: Fehlermeldung, Exit-Code 1 (nichts gespeichert)
-        else [gültig]
+        else gültig
             S->>R: load()
             R-->>S: collection
             S->>C: issue_id()
@@ -71,14 +71,14 @@ sequenceDiagram
     S->>S: sortieren (Frist aufsteigend, ohne Frist ans Ende, dann ID)
     S->>U: today()
     U-->>S: 2026-12-10
-    loop [für jede verbleibende Aufgabe]
+    loop für jede verbleibende Aufgabe
         S->>T: is_overdue(2026-12-10)
         T-->>S: true / false
     end
     S-->>CLI: list[TaskListItem]
-    alt [Liste leer]
+    alt Liste leer
         CLI-->>N: "Keine Aufgaben vorhanden." bzw. "Keine Aufgaben passend zum Filter."
-    else [mindestens eine Aufgabe]
+    else mindestens eine Aufgabe
         CLI-->>N: Tabelle ID | Titel | Priorität | Frist | Status, überfällige mit "ÜBERFÄLLIG"
     end
 ```
@@ -100,16 +100,16 @@ sequenceDiagram
     S->>R: load()
     R-->>S: collection
     S->>C: get(3)
-    alt [keine Aufgabe mit ID 3]
+    alt keine Aufgabe mit ID 3
         C-->>S: TaskNotFoundError
         S-->>CLI: TaskNotFoundError
         CLI-->>N: "Aufgabe mit ID 3 nicht gefunden.", Exit-Code 1
-    else [Aufgabe gefunden]
+    else Aufgabe gefunden
         C-->>S: task
         S-->>CLI: task
         CLI->>N: Aufgabe 3 "Einkaufen" wirklich löschen? (j/n)
         N-->>CLI: Eingabe
-        alt [Eingabe = "j"]
+        alt Eingabe = "j"
             CLI->>S: delete_task(3)
             S->>R: load()
             R-->>S: collection
@@ -118,7 +118,7 @@ sequenceDiagram
             R-->>S: ok
             S-->>CLI: ok
             CLI-->>N: "Aufgabe 3 gelöscht.", Exit-Code 0
-        else [jede andere Eingabe]
+        else jede andere Eingabe
             CLI-->>N: "Löschen abgebrochen.", Exit-Code 0
         end
     end
@@ -139,11 +139,11 @@ sequenceDiagram
     R->>F: Ordner ~/.todo-manager anlegen, falls er fehlt
     R->>F: temporäre Datei im selben Ordner schreiben
     R->>F: flush() und os.fsync()
-    alt [Fehler beim Schreiben, z. B. Platte voll, Abbruch]
+    alt Fehler beim Schreiben, z. B. Platte voll, Abbruch
         R->>F: temporäre Datei löschen (falls vorhanden)
         R-->>S: StorageError
         Note over F: tasks.json ist unverändert (alter Stand)
-    else [Schreiben erfolgreich]
+    else Schreiben erfolgreich
         R->>F: os.replace(temporäre Datei, tasks.json)
         Note over F: Ersetzen in einem Schritt: alter ODER neuer Stand, nie halb
         R-->>S: ok
