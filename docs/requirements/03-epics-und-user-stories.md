@@ -10,7 +10,7 @@ User Stories folgen der Vorlage **„Als ROLLE möchte ich FUNKTION, um NUTZEN�
 |---|---|---|---|
 | EP-01 | **Aufgaben erfassen und pflegen** | Als Nutzer möchte ich Aufgaben anlegen, ändern und löschen. | Z-1 |
 | EP-02 | **Aufgaben organisieren** | Als Nutzer möchte ich jeder Aufgabe eine Priorität, eine Frist und einen Status geben. | Z-2, Z-3 |
-| EP-03 | **Überblick behalten** | Als Nutzer möchte ich meine Aufgaben übersichtlich angezeigt, gefiltert und sortiert sehen. | Z-2, Z-3 |
+| EP-03 | **Überblick behalten** | Als Nutzer möchte ich meine Aufgaben übersichtlich angezeigt, gefiltert und sortiert sehen und einzelne Aufgaben im Detail nachlesen. | Z-0, Z-2, Z-3 |
 | EP-04 | **Daten sichern** | Als Nutzer möchte ich, dass meine Aufgaben dauerhaft gespeichert bleiben. | Z-4 |
 
 ## 3.2 User Stories
@@ -85,6 +85,13 @@ Als Nutzer möchte ich überfällige Aufgaben in der Liste hervorgehoben sehen, 
 - **AK-10.1** Gegeben heute ist der 10.12.2026 und eine offene Aufgabe hat die Frist 09.12.2026, wenn ich die Liste aufrufe, dann ist diese Aufgabe als „ÜBERFÄLLIG“ gekennzeichnet.
 - **AK-10.2** Gegeben heute ist der 10.12.2026 und eine **erledigte** Aufgabe hat die Frist 09.12.2026, wenn ich die Liste aufrufe, dann ist sie **nicht** als überfällig gekennzeichnet.
 - **AK-10.3** Gegeben heute ist der 10.12.2026 und eine offene Aufgabe hat die Frist 10.12.2026, wenn ich die Liste aufrufe, dann ist sie **nicht** als überfällig gekennzeichnet.
+
+**US-12 – Aufgabe im Detail anzeigen**
+Als Nutzer möchte ich alle Angaben einer einzelnen Aufgabe einschließlich ihrer Beschreibung sehen, um mich an Einzelheiten zu erinnern, die nicht in die Liste passen.
+
+- **AK-12.1** Gegeben eine Aufgabe mit ID 1 und der Beschreibung „Belege liegen im Ordner“, wenn ich die Aufgabe 1 im Detail anzeige, dann sehe ich ID, Titel, Beschreibung, Priorität, Frist und Status dieser Aufgabe.
+- **AK-12.2** Gegeben eine Aufgabe ohne Beschreibung und ohne Frist, wenn ich sie im Detail anzeige, dann steht bei Beschreibung und Frist jeweils „–“.
+- **AK-12.3** Gegeben es gibt keine Aufgabe mit ID 99, wenn ich ID 99 im Detail anzeigen will, dann erscheint „Aufgabe mit ID 99 nicht gefunden.“
 
 ### EP-04 Daten sichern
 

@@ -17,18 +17,21 @@ classDiagram
         -_cmd_delete(args: Namespace) None
         -_cmd_status(args: Namespace) None
         -_cmd_list(args: Namespace) None
+        -_cmd_show(args: Namespace) None
         -_parse_date(text: str) date
-        -_format_table(items: list~TaskListItem~) str
+        -_format_table(items: list~TaskInfo~) str
+        -_format_details(info: TaskInfo) str
     }
 
     class TaskService {
         +TaskService(repository: ITaskRepository, clock: IClock)
         +create_task(title: str, description: str, priority: Priority, due: date) Task
         +get_task(task_id: int) Task
+        +get_task_info(task_id: int) TaskInfo
         +update_task(task_id: int, title: str, description: str, priority: Priority, due: date, clear_due: bool) Task
         +change_status(task_id: int, status: Status) Task
         +delete_task(task_id: int) None
-        +list_tasks(status: Status, priority: Priority, sort_by: SortKey) list~TaskListItem~
+        +list_tasks(status: Status, priority: Priority, sort_by: SortKey) list~TaskInfo~
         -_validate_title(title: str) str
         -_validate_description(description: str) str
     }
@@ -93,7 +96,7 @@ classDiagram
         +is_overdue(today: date) bool
     }
 
-    class TaskListItem {
+    class TaskInfo {
         <<dataclass frozen>>
         +task: Task
         +is_overdue: bool
@@ -130,9 +133,9 @@ classDiagram
     SystemClock ..|> IClock
     FixedClock ..|> IClock
     TaskCollection "1" *-- "0..*" Task : enthält
-    TaskListItem --> "1" Task
+    TaskInfo --> "1" Task
     TaskService ..> TaskCollection : «use»
-    TaskService ..> TaskListItem : «create»
+    TaskService ..> TaskInfo : «create»
     JsonTaskRepository ..> TaskCollection : «create»
     Task ..> Priority
     Task ..> Status
@@ -199,7 +202,7 @@ Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachli
 | **`SortKey`** | Aufzählung `DUE = "frist"`, `PRIORITY = "prioritaet"` für REQ-17. |
 | **`Task`** | Eine Aufgabe (Glossar „Aufgabe“). Unveränderlich (`@dataclass(frozen=True)`). `is_overdue(today)` ist genau die Glossar-Definition: `due is not None and due < today and status is not Status.DONE`. Die Regel steht in der Klasse, die die Daten besitzt (Information Expert), und damit an genau einer Stelle (DRY). |
 | **`TaskCollection`** | Alle Aufgaben plus Zähler für die nächste ID. `issue_id()` gibt die nächste ID aus und erhöht den Zähler. IDs gelöschter Aufgaben werden so nie wiederverwendet (REQ-03, Glossar). `get`, `replace` und `remove` werfen `TaskNotFoundError` (REQ-08). Die Suche nach einer ID gibt es nur hier (DRY). `all()` liefert die Aufgaben aufsteigend nach ID (REQ-14). Der Konstruktor prüft die Invarianten (IDs eindeutig, `next_id` größer als jede ID) und wirft sonst `ValueError`. |
-| **`TaskListItem`** | Ergebnis von `list_tasks`: eine Aufgabe und ob sie überfällig ist. So braucht die CLI keine Uhr und keine Geschäftsregel. |
+| **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe und ob sie überfällig ist. So braucht die CLI keine Uhr und keine Geschäftsregel. |
 | **Konstanten** | `MAX_TITLE_LENGTH = 100`, `MAX_DESCRIPTION_LENGTH = 500` (Glossar). Sie werden für Prüfung **und** Hilfetexte verwendet (DRY). |
 
 ### TaskService und Schnittstellen (`service.py`, Geschäftslogikschicht)
@@ -209,10 +212,11 @@ Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachli
 | `TaskService(repository, clock)` | Abhängigkeiten werden im Konstruktor übergeben (Dependency Injection, [ADR-004](../architecture/adr/ADR-004-schnittstellen-und-dependency-injection.md)) | QS-1 |
 | `create_task(title, description="", priority=Priority.MEDIUM, due=None)` | Titel trimmen und prüfen, Beschreibung prüfen → laden → `issue_id()` → `Task(..., status=Status.OPEN)` → `add` → speichern | REQ-01–03, 05, 06, 19 |
 | `get_task(task_id)` | laden → `get` | REQ-08, REQ-09 (Titel vor dem Löschen anzeigen) |
+| `get_task_info(task_id)` | laden → `get` → `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-08, REQ-21 |
 | `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | Nur übergebene Felder ändern (`None` = unverändert); `clear_due=True` entfernt die Frist. Gültigkeit wie beim Anlegen → `replace` → speichern | REQ-02, 06, 07, 10, 11, 19 |
 | `change_status(task_id, status)` | laden → neue `Task` mit Status → `replace` → speichern | REQ-13, 19 |
 | `delete_task(task_id)` | laden → `remove` → speichern. Die **Bestätigung** fragt vorher die CLI ab (Dialog = Präsentation). | REQ-09, 19 |
-| `list_tasks(status=None, priority=None, sort_by=None)` | laden → `all()` → filtern (beide Filter mit UND) → sortieren → je Aufgabe `TaskListItem(task, task.is_overdue(clock.today()))` | REQ-14, 16, 17, 18, 20 |
+| `list_tasks(status=None, priority=None, sort_by=None)` | laden → `all()` → filtern (beide Filter mit UND) → sortieren → je Aufgabe `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-14, 16, 17, 18, 20 |
 | `_validate_title(title)` | trimmt; wirft `ValidationError`, falls leer oder länger als 100 Zeichen; gibt den getrimmten Titel zurück | REQ-02 |
 | `_validate_description(description)` | wirft `ValidationError`, falls länger als 500 Zeichen | REQ-06 |
 
@@ -257,10 +261,23 @@ Gestartet wird mit `todo` (Eintrag in `pyproject.toml`) oder `python -m todo_man
 | `loeschen ID` | `todo loeschen 3` → Rückfrage „(j/n)“ | UC-03; REQ-08, 09 |
 | `status ID STATUS` | `todo status 3 erledigt`, `todo status 3 "in Bearbeitung"` | UC-04; REQ-08, 13 |
 | `liste [--status STATUS] [--prioritaet PRIORITÄT] [--sortieren {frist,prioritaet}]` | `todo liste --status offen --sortieren frist` | UC-05, 07, 08; REQ-14–18 |
+| `zeigen ID` | `todo zeigen 3` | UC-09; REQ-08, 21 |
 
 Optionen haben eine Kurz- und eine Langform (`-p` / `--prioritaet`, `-f` / `--frist`, `-b` / `--beschreibung`, `-t` / `--titel`). Ausgaben bei Erfolg: „Aufgabe 3 angelegt.“, „Aufgabe 3 geändert.“, „Aufgabe 3 gelöscht.“, „Löschen abgebrochen.“, „Status von Aufgabe 3: erledigt.“
 
 **Tabellenausgabe (REQ-14, REQ-18):** Spalten `ID | Titel | Priorität | Frist | Status`, Frist als TT.MM.JJJJ. Bei überfälligen Aufgaben steht hinter der Frist „ÜBERFÄLLIG“, z. B. `05.12.2026 ÜBERFÄLLIG`. Ist die Liste leer, erscheint ohne Filter „Keine Aufgaben vorhanden.“ (REQ-15) und mit Filter „Keine Aufgaben passend zum Filter.“. Die zweite Meldung legt der Entwurf fest, weil REQ-15 nur den Fall „keine Aufgaben gespeichert“ regelt.
+**Detailausgabe (REQ-21):** eine Zeile je Feld, fehlende Werte als „–“:
+
+```text
+ID:           1
+Titel:        Steuer abgeben
+Beschreibung: Belege liegen im Ordner
+Priorität:    hoch
+Frist:        31.07.2027
+Status:       offen
+```
+
+Bei einer überfälligen Aufgabe steht hinter der Frist „ÜBERFÄLLIG“, wie in der Tabelle.
 
 ## 1.4 Zuordnung Klassen → Komponenten → Dateien
 
@@ -268,7 +285,7 @@ Optionen haben eine Kurz- und eine Langform (`-p` / `--prioritaet`, `-f` / `--fr
 |---|---|---|---|
 | CLI | `CommandLineInterface` | `src/todo_manager/cli.py` | Präsentation |
 | TaskService | `TaskService`, `ITaskRepository`, `IClock` | `src/todo_manager/service.py` | Geschäftslogik |
-| Domain | `Task`, `TaskCollection`, `TaskListItem`, `Priority`, `Status`, `SortKey`, Ausnahmen | `src/todo_manager/model.py` | Geschäftslogik |
+| Domain | `Task`, `TaskCollection`, `TaskInfo`, `Priority`, `Status`, `SortKey`, Ausnahmen | `src/todo_manager/model.py` | Geschäftslogik |
 | JsonTaskRepository | `JsonTaskRepository`, `default_data_path()` | `src/todo_manager/repository.py` | Datenzugriff |
 | SystemClock | `SystemClock` | `src/todo_manager/clock.py` | Datenzugriff / Infrastruktur |
 | (Verdrahtung) | `main()` | `src/todo_manager/__main__.py` | – |

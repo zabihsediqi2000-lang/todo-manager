@@ -9,8 +9,8 @@ Der Detailentwurf verfeinert die [Architektur](../architecture/) auf die Ebene v
 | [03-datenmodell.md](03-datenmodell.md) | ER-Sicht, Schema der JSON-Datei, Beispiel, Regeln für Lesen und Schreiben | Datenmodell |
 | [04-entwurfsprinzipien-und-muster.md](04-entwurfsprinzipien-und-muster.md) | Designprinzipien, SOLID, bewusst Weggelassenes (KISS), Muster Repository/DI/Strategy/Test Double, Selbstbewertung | Entwurfsprinzipien und Entwurfsmuster |
 
-## Offene Punkte
+## Beim Entwurf entdeckte Punkte
 
 | Punkt | Stand |
 |---|---|
-| Die **Beschreibung** einer Aufgabe (REQ-06) wird gespeichert, aber in keiner Anforderung angezeigt: Die Tabelle nach REQ-14 hat keine Spalte dafür. | Lücke in den Anforderungen; Entscheidung steht aus, ob ein Befehl zum Anzeigen einer einzelnen Aufgabe ergänzt wird. |
+| Die **Beschreibung** einer Aufgabe (REQ-06) wurde gespeichert, aber in keiner Anforderung angezeigt. | **Erledigt:** beim Entwurf entdeckt und durch US-12, UC-09 und REQ-21 (Befehl `zeigen`) geschlossen. |

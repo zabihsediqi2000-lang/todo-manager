@@ -8,7 +8,7 @@
 
 ## Kontext
 
-Die Bedienung erfolgt über die Kommandozeile (RB-05). Gebraucht werden Unterbefehle für die Use Cases UC-01 bis UC-05 (festgelegt im [Detailentwurf](../../design/01-klassendiagramm.md#befehle-der-kommandozeile): `neu`, `bearbeiten`, `loeschen`, `status`, `liste`), Optionen (z. B. `--prioritaet`, `--frist`, `--sortieren`) und eine automatisch erzeugte Hilfe (`--help`). Die Hilfe ist für NFR-03 wichtig: Testpersonen sollen eine Aufgabe in höchstens 2 Minuten nur mit `--help` anlegen können.
+Die Bedienung erfolgt über die Kommandozeile (RB-05). Gebraucht werden Unterbefehle für die Use Cases UC-01 bis UC-05 und UC-09 (festgelegt im [Detailentwurf](../../design/01-klassendiagramm.md#befehle-der-kommandozeile): `neu`, `bearbeiten`, `loeschen`, `status`, `liste`, `zeigen`), Optionen (z. B. `--prioritaet`, `--frist`, `--sortieren`) und eine automatisch erzeugte Hilfe (`--help`). Die Hilfe ist für NFR-03 wichtig: Testpersonen sollen eine Aufgabe in höchstens 2 Minuten nur mit `--help` anlegen können.
 
 Python bietet dafür das Modul `argparse` in der Standardbibliothek. Daneben gibt es verbreitete Drittanbieter-Bibliotheken.
 
@@ -22,7 +22,7 @@ Wir verwenden **`argparse`** aus der Standardbibliothek mit **Unterbefehlen** (`
 
 | Alternative | Vorteile | Warum verworfen |
 |---|---|---|
-| **Click** (Drittanbieter) | kompakter Code mit Dekoratoren, gute Testhilfen | zusätzliche Abhängigkeit, die installiert und gepflegt werden muss; für fünf Befehle kein entscheidender Vorteil |
+| **Click** (Drittanbieter) | kompakter Code mit Dekoratoren, gute Testhilfen | zusätzliche Abhängigkeit, die installiert und gepflegt werden muss; für sechs Befehle kein entscheidender Vorteil |
 | **Typer** (Drittanbieter, baut auf Click auf) | Befehle aus Typannotationen, schöne Hilfe | zwei zusätzliche Abhängigkeiten; mehr „Magie“, die man in der Prüfung erklären können muss |
 | **Eigener Parser / interaktives Menü** | volle Kontrolle | mehr Code und mehr Fehlerquellen; keine Standard-Hilfe; ein Menü passt schlecht zu Skripten und automatischen Tests |
 

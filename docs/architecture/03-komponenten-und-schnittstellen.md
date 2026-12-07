@@ -21,7 +21,7 @@
 
 | Komponente | Schicht | Verantwortlich für | Nicht verantwortlich für | Anforderungen |
 |---|---|---|---|---|
-| **CLI** | Präsentation | Befehle und Optionen einlesen (`argparse`), Text in Datentypen umwandeln (Datum, Priorität, Status), Löschbestätigung abfragen, Tabelle und Meldungen ausgeben, Hilfe (`--help`) | Geschäftsregeln, Dateizugriff | REQ-04, 08, 09, 14, 15, 18 (Darstellung), NFR-03, NFR-04 |
+| **CLI** | Präsentation | Befehle und Optionen einlesen (`argparse`), Text in Datentypen umwandeln (Datum, Priorität, Status), Löschbestätigung abfragen, Tabelle und Meldungen ausgeben, Hilfe (`--help`) | Geschäftsregeln, Dateizugriff | REQ-04, 08, 09, 14, 15, 18 (Darstellung), 21, NFR-03, NFR-04 |
 | **TaskService** | Geschäftslogik | Validierung (Titel, Beschreibung), ID-Vergabe, Standardwerte, Ändern, Löschen, Status wechseln, Filtern, Sortieren, Überfällig-Prüfung, Speichern nach jeder Änderung anstoßen | Text-Ein-/Ausgabe, Dateiformat | REQ-01–03, 05–07, 10–13, 16–19 |
 | **Domain** | Geschäftslogik | Datentypen `Task`, `Priority`, `Status` und die Ausnahmen `ValidationError`, `TaskNotFoundError` | Ein-/Ausgabe, Speicherung | Glossar |
 | **JsonTaskRepository** | Datenzugriff | Datei lesen, in Datentypen umwandeln, atomar schreiben, fehlende Datei als „leer“ behandeln | Geschäftsregeln | REQ-19, REQ-20, NFR-02 |
@@ -37,6 +37,7 @@
 |---|---|---|---|
 | `create_task(title, description="", priority=Priority.MEDIUM, due=None)` | neue `Task` mit vergebener ID, Status „offen“ | `ValidationError` (Titel leer/zu lang, Beschreibung zu lang) | REQ-01–06 |
 | `get_task(task_id)` | die `Task` | `TaskNotFoundError` | REQ-08 |
+| `get_task_info(task_id)` | die `Task` + Kennzeichen *überfällig* (für die Detailanzeige) | `TaskNotFoundError` | REQ-08, REQ-21 |
 | `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | geänderte `Task`; nur übergebene Felder ändern sich | `TaskNotFoundError`, `ValidationError` | REQ-07, 08, 10–13 |
 | `change_status(task_id, status)` | geänderte `Task` | `TaskNotFoundError` | REQ-13 |
 | `delete_task(task_id)` | – | `TaskNotFoundError` | REQ-09 |

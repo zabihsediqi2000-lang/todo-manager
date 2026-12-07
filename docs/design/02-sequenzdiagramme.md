@@ -75,7 +75,7 @@ sequenceDiagram
         S->>T: is_overdue(2026-12-10)
         T-->>S: true / false
     end
-    S-->>CLI: list[TaskListItem]
+    S-->>CLI: list[TaskInfo]
     alt Liste leer
         CLI-->>N: "Keine Aufgaben vorhanden." bzw. "Keine Aufgaben passend zum Filter."
     else mindestens eine Aufgabe

@@ -18,6 +18,7 @@ flowchart LR
         UC06(["UC-06 Aufgabe auswählen"])
         UC07(["UC-07 Aufgaben filtern"])
         UC08(["UC-08 Aufgaben sortieren"])
+        UC09(["UC-09 Aufgabe im Detail anzeigen"])
     end
 
     Nutzer --- UC01
@@ -25,10 +26,12 @@ flowchart LR
     Nutzer --- UC03
     Nutzer --- UC04
     Nutzer --- UC05
+    Nutzer --- UC09
 
     UC02 -. "«include»" .-> UC06
     UC03 -. "«include»" .-> UC06
     UC04 -. "«include»" .-> UC06
+    UC09 -. "«include»" .-> UC06
     UC07 -. "«extend»" .-> UC05
     UC08 -. "«extend»" .-> UC05
 
@@ -37,12 +40,13 @@ flowchart LR
     UC03 --- Speicher
     UC04 --- Speicher
     UC05 --- Speicher
+    UC09 --- Speicher
 ```
 
 **Erläuterung der Beziehungen**
 
-- **Assoziation** (durchgezogene Linie): Der **Nutzer** interagiert mit UC-01 bis UC-05. Der **Datenspeicher** (Dateisystem des Rechners) ist ein **sekundärer Akteur**: Er stellt dem System einen Dienst bereit (Lesen/Schreiben), ist aber kein Nutzer.
-- **«include»** (Pflicht): Bearbeiten, Löschen und Status ändern **enthalten immer** „Aufgabe auswählen“, denn ohne Auswahl einer bestehenden Aufgabe (per ID) ist keiner dieser Use Cases möglich.
+- **Assoziation** (durchgezogene Linie): Der **Nutzer** interagiert mit UC-01 bis UC-05 und UC-09. Der **Datenspeicher** (Dateisystem des Rechners) ist ein **sekundärer Akteur**: Er stellt dem System einen Dienst bereit (Lesen/Schreiben), ist aber kein Nutzer.
+- **«include»** (Pflicht): Bearbeiten, Löschen, Status ändern und Detailanzeige **enthalten immer** „Aufgabe auswählen“, denn ohne Auswahl einer bestehenden Aufgabe (per ID) ist keiner dieser Use Cases möglich.
 - **«extend»** (optional): Filtern und Sortieren **erweitern** „Aufgaben anzeigen“ nur dann, wenn der Nutzer einen Filter bzw. eine Sortierung angibt. Erweiterungspunkt: „Liste ausgeben“ in UC-05.
 - Priorität und Frist werden beim Anlegen (UC-01) oder Bearbeiten (UC-02) gesetzt und sind daher keine eigenen Use Cases.
 
@@ -132,6 +136,23 @@ flowchart LR
 | **Alternativszenarien** | 2a. Es gibt keine Aufgaben: System zeigt „Keine Aufgaben vorhanden.“, Ende. |
 | **Extensions** | Bei Erweiterungspunkt „Liste ausgeben“: UC-07 (falls Filter angegeben), UC-08 (falls Sortierung angegeben) |
 | **Anforderungen** | REQ-14, REQ-15, REQ-18, REQ-20 |
+
+### UC-09 Aufgabe im Detail anzeigen
+
+| Attribut | Wert |
+|---|---|
+| **Name / ID** | Aufgabe im Detail anzeigen / UC-09 |
+| **Beschreibung** | Das System zeigt alle Felder einer einzelnen Aufgabe an, auch die Beschreibung, die in der Liste nicht erscheint. |
+| **Akteure** | Nutzer (primär), Datenspeicher (sekundär) |
+| **Priorität** | niedrig (Could) |
+| **Häufigkeit** | niedrig (bei Bedarf) |
+| **Auslöser** | Der Nutzer ruft den Befehl zur Detailanzeige mit einer Aufgaben-ID auf. |
+| **Vorbedingungen** | Das Programm ist gestartet. |
+| **Nachbedingungen** | Keine Änderung der Daten. |
+| **Hauptszenario** | 1. Nutzer wählt die Aufgabe per ID aus (**include** UC-06). 2. System gibt ID, Titel, Beschreibung, Priorität, Frist und Status aus; fehlende Werte als „–“, eine überfällige Aufgabe mit „ÜBERFÄLLIG“. |
+| **Alternativszenarien** | 1a. Keine Aufgabe mit dieser ID: siehe UC-06, Ende. |
+| **Includes** | UC-06 Aufgabe auswählen |
+| **Anforderungen** | REQ-08, REQ-21 |
 
 ### UC-06 bis UC-08 (Kurzform)
 

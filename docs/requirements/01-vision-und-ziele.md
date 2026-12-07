@@ -46,6 +46,7 @@ Die Ziele dienen als **Begründung (Rationale)** der Epics und User Stories (Pre
 
 | Ziel | Wird unterstützt durch |
 |---|---|
+| Z-0 (direkt) | EP-03 (US-12: alle Angaben einer Aufgabe nachlesen) |
 | Z-1 | EP-01 (US-01, US-02, US-03) |
 | Z-2, Z-2.1, Z-2.2 | EP-02 (US-04), EP-03 (US-08, US-09) |
 | Z-3, Z-3.1 | EP-02 (US-05, US-06), EP-03 (US-07, US-10) |

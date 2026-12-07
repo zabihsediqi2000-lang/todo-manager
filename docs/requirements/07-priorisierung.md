@@ -54,6 +54,7 @@ Durchschnitt bei 4 Epics: 100 / 4 = **25 $**.
 | REQ-18 | Überfällige kennzeichnen | **Should** | Unterstützt Ziel Z-3.1; geringer Aufwand, hoher Nutzen (N, K). |
 | REQ-19 | Sofort speichern | **Must** | Ohne Speichern gehen alle Daten beim Beenden verloren (R). |
 | REQ-20 | Beim Start laden | **Must** | Gegenstück zu REQ-19 (A). |
+| REQ-21 | Aufgabe im Detail anzeigen | **Could** | Macht die Beschreibung (REQ-06, ebenfalls Could) sichtbar; ohne REQ-06 überflüssig (A). Geringer Aufwand (K). |
 
 ### Qualitätsanforderungen
 
