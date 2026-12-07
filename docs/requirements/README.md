@@ -37,10 +37,12 @@ Das Glossar legt Begriffe eindeutig fest, um Mehrdeutigkeiten zu vermeiden (Kurs
 |---|---|
 | **Aufgabe** | Eine vom Nutzer erfasste Tätigkeit mit den Feldern ID, Titel, Beschreibung (optional), Priorität, Frist (optional) und Status. |
 | **ID** | Positive ganze Zahl, die eine Aufgabe eindeutig kennzeichnet. Eine vergebene ID wird nach dem Löschen nicht erneut vergeben. |
-| **Titel** | Kurzer Text, der die Aufgabe benennt; 1 bis 100 Zeichen, nicht nur Leerzeichen. |
+| **Titel** | Kurzer Text, der die Aufgabe benennt; nach Entfernen der Leerzeichen am Anfang und Ende 1 bis 100 Zeichen lang. |
+| **Beschreibung** | Optionaler Freitext zu einer Aufgabe mit höchstens 500 Zeichen. |
 | **Priorität** | Genau einer der Werte „hoch“, „mittel“, „niedrig“. Reihenfolge: hoch > mittel > niedrig. |
 | **Frist** | Kalenderdatum im Format TT.MM.JJJJ, bis zu dem die Aufgabe erledigt sein soll. Die Aufgabe gilt am Tag der Frist noch als fristgerecht. |
 | **Status** | Genau einer der Werte „offen“, „in Bearbeitung“, „erledigt“. |
+| **Erlaubter Wert** | Bei Eingaben von Priorität und Status wird Groß- und Kleinschreibung nicht unterschieden („Hoch“ = „hoch“). Gespeichert und angezeigt wird immer die kleingeschriebene Form aus diesem Glossar. |
 | **Überfällig** | Eine Aufgabe ist überfällig, wenn ihre Frist **vor** dem aktuellen Datum liegt **und** ihr Status nicht „erledigt“ ist. |
 | **Aktuelles Datum** | Das Datum der Systemuhr des Rechners beim Aufruf des Befehls (Annahme A-03). |
 | **Datenspeicher** | Die Datei auf dem Rechner des Nutzers, in der alle Aufgaben gespeichert werden. |

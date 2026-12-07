@@ -23,6 +23,8 @@ Als Nutzer möchte ich eine Aufgabe mit einem Titel anlegen, um keine Aufgabe zu
 - **AK-01.1** Gegeben eine beliebige Aufgabenliste, wenn ich eine Aufgabe mit dem Titel „Hausarbeit abgeben“ anlege, dann erscheint sie mit einer neuen ID, Priorität „mittel“ und Status „offen“ in der Liste.
 - **AK-01.2** Gegeben eine beliebige Aufgabenliste, wenn ich eine Aufgabe mit leerem Titel anlegen will, dann wird keine Aufgabe angelegt und eine Fehlermeldung erscheint.
 - **AK-01.3** Gegeben eine beliebige Aufgabenliste, wenn ich beim Anlegen zusätzlich Priorität „hoch“ und Frist „18.12.2026“ angebe, dann wird die Aufgabe mit genau diesen Werten gespeichert.
+- **AK-01.4** Gegeben eine beliebige Aufgabenliste, wenn ich eine Aufgabe mit dem Titel „␣␣Einkaufen␣“ (mit Leerzeichen am Anfang und Ende) anlege, dann wird sie mit dem Titel „Einkaufen“ gespeichert.
+- **AK-01.5** Gegeben eine beliebige Aufgabenliste, wenn ich eine Beschreibung mit 501 Zeichen angebe, dann wird keine Aufgabe angelegt und die Höchstlänge von 500 Zeichen wird genannt.
 
 **US-02 – Aufgabe bearbeiten**
 Als Nutzer möchte ich Titel und Beschreibung einer Aufgabe ändern, um meine Aufgaben aktuell zu halten.
@@ -34,7 +36,7 @@ Als Nutzer möchte ich Titel und Beschreibung einer Aufgabe ändern, um meine Au
 Als Nutzer möchte ich eine Aufgabe löschen, um meine Liste übersichtlich zu halten.
 
 - **AK-03.1** Gegeben eine Aufgabe mit ID 2, wenn ich das Löschen von ID 2 bestätige, dann ist die Aufgabe nicht mehr in der Liste.
-- **AK-03.2** Gegeben eine Aufgabe mit ID 2, wenn ich das Löschen abbreche, dann bleibt die Aufgabe unverändert in der Liste.
+- **AK-03.2** Gegeben eine Aufgabe mit ID 2, wenn ich bei der Bestätigungsfrage etwas anderes als „j“ eingebe (z. B. „n“ oder „ja“), dann bleibt die Aufgabe unverändert in der Liste.
 
 ### EP-02 Aufgaben organisieren
 
@@ -75,6 +77,7 @@ Als Nutzer möchte ich die Liste nach Frist oder Priorität sortieren, um das Dr
 
 - **AK-09.1** Gegeben Aufgaben mit den Fristen 20.12., 10.12. und ohne Frist, wenn ich nach Frist sortiere, dann ist die Reihenfolge 10.12., 20.12., ohne Frist.
 - **AK-09.2** Gegeben Aufgaben mit den Prioritäten niedrig, hoch und mittel, wenn ich nach Priorität sortiere, dann ist die Reihenfolge hoch, mittel, niedrig.
+- **AK-09.3** Gegeben zwei offene Aufgaben mit den Fristen 20.12. und 10.12. sowie eine erledigte Aufgabe mit Frist 05.12., wenn ich nach Status „offen“ filtere und nach Frist sortiere, dann sehe ich genau die zwei offenen Aufgaben in der Reihenfolge 10.12., 20.12.
 
 **US-10 – Überfällige Aufgaben erkennen**
 Als Nutzer möchte ich überfällige Aufgaben in der Liste hervorgehoben sehen, um keine Frist zu verpassen.

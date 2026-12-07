@@ -61,7 +61,7 @@ flowchart LR
 | **Vorbedingungen** | Das Programm ist gestartet. |
 | **Nachbedingungen** | Die Aufgabe ist mit eindeutiger ID gespeichert; Status ist „offen“. |
 | **Hauptszenario** | 1. Nutzer gibt Titel und optional Beschreibung, Priorität und Frist ein. 2. System prüft die Eingaben. 3. System vergibt eine neue ID und setzt fehlende Werte auf Standardwerte (Priorität „mittel“, Status „offen“). 4. System speichert die Aufgabe im Datenspeicher. 5. System bestätigt das Anlegen mit der neuen ID. |
-| **Alternativszenarien** | 2a. Titel ist leer oder länger als 100 Zeichen: System zeigt Fehlermeldung, kein Speichern, Ende. 2b. Priorität ist kein erlaubter Wert: System nennt die erlaubten Werte, kein Speichern, Ende. 2c. Frist ist kein gültiges Datum im Format TT.MM.JJJJ: System zeigt Fehlermeldung mit Beispiel, kein Speichern, Ende. 4a. Speichern schlägt fehl: System zeigt Fehlermeldung; der bisherige Datenstand bleibt erhalten. |
+| **Alternativszenarien** | 2a. Titel ist (nach Entfernen der Leerzeichen am Anfang und Ende) leer oder länger als 100 Zeichen: System zeigt Fehlermeldung, kein Speichern, Ende. 2b. Priorität ist kein erlaubter Wert: System nennt die erlaubten Werte, kein Speichern, Ende. 2c. Frist ist kein gültiges Datum im Format TT.MM.JJJJ: System zeigt Fehlermeldung mit Beispiel, kein Speichern, Ende. 2d. Beschreibung ist länger als 500 Zeichen: System nennt die Höchstlänge, kein Speichern, Ende. 4a. Speichern schlägt fehl: System zeigt Fehlermeldung; der bisherige Datenstand bleibt erhalten. |
 | **Annahmen** | A-01 (ein Nutzer pro Rechner) |
 | **Anforderungen** | REQ-01 bis REQ-06, REQ-10, REQ-11, REQ-12, REQ-19 |
 
@@ -73,6 +73,7 @@ flowchart LR
 | **Beschreibung** | Der Nutzer ändert Titel, Beschreibung, Priorität oder Frist einer bestehenden Aufgabe. |
 | **Akteure** | Nutzer (primär), Datenspeicher (sekundär) |
 | **Priorität** | hoch (Must) |
+| **Häufigkeit** | mittel (einige Male pro Woche) |
 | **Auslöser** | Der Nutzer ruft den Befehl zum Bearbeiten mit einer Aufgaben-ID auf. |
 | **Vorbedingungen** | Das Programm ist gestartet. |
 | **Nachbedingungen** | Die geänderten Felder sind gespeichert; nicht geänderte Felder sind unverändert. |
@@ -89,11 +90,12 @@ flowchart LR
 | **Beschreibung** | Der Nutzer entfernt eine Aufgabe dauerhaft. |
 | **Akteure** | Nutzer (primär), Datenspeicher (sekundär) |
 | **Priorität** | hoch (Must) |
+| **Häufigkeit** | mittel (einige Male pro Woche) |
 | **Auslöser** | Der Nutzer ruft den Befehl zum Löschen mit einer Aufgaben-ID auf. |
 | **Vorbedingungen** | Das Programm ist gestartet. |
 | **Nachbedingungen** | Die Aufgabe ist aus dem Datenspeicher entfernt. |
-| **Hauptszenario** | 1. Nutzer wählt die Aufgabe per ID aus (**include** UC-06). 2. System zeigt den Titel und fragt nach Bestätigung. 3. Nutzer bestätigt. 4. System löscht die Aufgabe und speichert. 5. System bestätigt das Löschen. |
-| **Alternativszenarien** | 1a. Keine Aufgabe mit dieser ID: siehe UC-06, Ende. 3a. Nutzer bricht ab: Aufgabe bleibt unverändert, Ende. |
+| **Hauptszenario** | 1. Nutzer wählt die Aufgabe per ID aus (**include** UC-06). 2. System zeigt den Titel und fragt nach Bestätigung. 3. Nutzer bestätigt mit „j“. 4. System löscht die Aufgabe und speichert. 5. System bestätigt das Löschen. |
+| **Alternativszenarien** | 1a. Keine Aufgabe mit dieser ID: siehe UC-06, Ende. 3a. Nutzer gibt etwas anderes als „j“ ein: Löschen wird abgebrochen, Aufgabe bleibt unverändert, Ende. |
 | **Includes** | UC-06 Aufgabe auswählen |
 | **Anforderungen** | REQ-08, REQ-09, REQ-19 |
 
@@ -137,7 +139,7 @@ flowchart LR
 |---|---|---|---|
 | UC-06 | Aufgabe auswählen | Das System sucht die Aufgabe zur eingegebenen ID. **Alternativ:** Gibt es keine Aufgabe mit dieser ID, zeigt das System „Aufgabe mit ID … nicht gefunden.“ und bricht den aufrufenden Use Case ab. | REQ-08 |
 | UC-07 | Aufgaben filtern | Erweitert UC-05: Das System zeigt nur Aufgaben, die dem angegebenen Status und/oder der angegebenen Priorität entsprechen. | REQ-16 |
-| UC-08 | Aufgaben sortieren | Erweitert UC-05: Das System sortiert die Liste nach Frist oder nach Priorität. | REQ-17 |
+| UC-08 | Aufgaben sortieren | Erweitert UC-05: Das System sortiert die Liste nach Frist oder nach Priorität. Sind Filter und Sortierung angegeben, wird zuerst gefiltert (UC-07), dann sortiert. | REQ-17 |
 
 ## 4.3 Aktivitätsdiagramm: UC-01 Aufgabe anlegen
 
