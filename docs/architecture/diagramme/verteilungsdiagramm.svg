@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 420" width="740" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#222">
+  <title>UML-Verteilungsdiagramm To-do-Manager</title>
+  <rect width="740" height="420" fill="#ffffff"/>
+
+  <!-- Gerät -->
+  <polygon points="40,60 60,40 700,40 680,60" fill="#e8eef6" stroke="#333" stroke-width="1.5"/>
+  <polygon points="680,60 700,40 700,360 680,380" fill="#dbe4ef" stroke="#333" stroke-width="1.5"/>
+  <rect x="40" y="60" width="640" height="320" fill="#f5f8fc" stroke="#333" stroke-width="1.5"/>
+  <text x="56" y="84" font-size="11">«device»</text>
+  <text x="56" y="102" font-size="14" font-weight="bold">Rechner des Nutzers</text>
+  <text x="56" y="120" font-size="11">Windows 11 oder Ubuntu 24.04</text>
+
+  <!-- Ausführungsumgebung Python -->
+  <polygon points="70,150 82,138 342,138 330,150" fill="#eef2f7" stroke="#333"/>
+  <polygon points="330,150 342,138 342,328 330,340" fill="#e2e8f0" stroke="#333"/>
+  <rect x="70" y="150" width="260" height="190" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="84" y="172" font-size="11">«execution environment»</text>
+  <text x="84" y="190" font-size="14" font-weight="bold">Python 3.12</text>
+  <rect x="90" y="215" width="220" height="95" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <path d="M290,221 h10 l6,6 v14 h-16 z M300,221 v6 h6" fill="#fff" stroke="#333"/>
+  <text x="200" y="240" text-anchor="middle" font-size="11">«artifact»</text>
+  <text x="200" y="260" text-anchor="middle" font-size="14" font-weight="bold">todo_manager</text>
+  <text x="200" y="280" text-anchor="middle" font-size="11">Python-Paket (src/todo_manager)</text>
+  <text x="200" y="296" text-anchor="middle" font-size="11">Start: python -m todo_manager</text>
+
+  <!-- Ausführungsumgebung Dateisystem -->
+  <polygon points="420,150 432,138 667,138 655,150" fill="#eef2f7" stroke="#333"/>
+  <polygon points="655,150 667,138 667,328 655,340" fill="#e2e8f0" stroke="#333"/>
+  <rect x="420" y="150" width="235" height="190" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="434" y="172" font-size="11">«execution environment»</text>
+  <text x="434" y="190" font-size="14" font-weight="bold">Dateisystem</text>
+  <rect x="440" y="215" width="195" height="95" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <path d="M615,221 h10 l6,6 v14 h-16 z M625,221 v6 h6" fill="#fff" stroke="#333"/>
+  <text x="537" y="240" text-anchor="middle" font-size="11">«artifact»</text>
+  <text x="537" y="260" text-anchor="middle" font-size="14" font-weight="bold">tasks.json</text>
+  <text x="537" y="280" text-anchor="middle" font-size="11">~/.todo-manager/tasks.json</text>
+
+  <!-- Kommunikationspfad -->
+  <line x1="330" y1="285" x2="420" y2="285" stroke="#333" stroke-width="1.5"/>
+  <text x="381" y="258" text-anchor="middle" font-size="11">Datei-E/A</text>
+  <text x="381" y="274" text-anchor="middle" font-size="11">(lokal, JSON)</text>
+</svg>
