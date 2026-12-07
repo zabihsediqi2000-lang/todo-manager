@@ -21,7 +21,7 @@
 
 | Komponente | Schicht | Verantwortlich für | Nicht verantwortlich für | Anforderungen |
 |---|---|---|---|---|
-| **CLI** | Präsentation | Befehle und Optionen einlesen (`argparse`), Text in Datentypen umwandeln (Datum, Priorität, Status), Löschbestätigung abfragen, Tabelle und Meldungen ausgeben, Hilfe (`--help`) | Geschäftsregeln, Dateizugriff | REQ-04, 08, 09, 14, 15, 18 (Darstellung), NFR-03, NFR-04 |
+| **CLI** | Präsentation | Befehle und Optionen einlesen (`argparse`), Text in Datentypen umwandeln (Datum, Priorität, Status), Löschbestätigung abfragen, Tabelle und Meldungen ausgeben, Hilfe (`--help`) | Geschäftsregeln, Dateizugriff | REQ-04, 08, 09, 14, 15, 18 (Darstellung), 21, NFR-03, NFR-04 |
 | **TaskService** | Geschäftslogik | Validierung (Titel, Beschreibung), ID-Vergabe, Standardwerte, Ändern, Löschen, Status wechseln, Filtern, Sortieren, Überfällig-Prüfung, Speichern nach jeder Änderung anstoßen | Text-Ein-/Ausgabe, Dateiformat | REQ-01–03, 05–07, 10–13, 16–19 |
 | **Domain** | Geschäftslogik | Datentypen `Task`, `Priority`, `Status` und die Ausnahmen `ValidationError`, `TaskNotFoundError` | Ein-/Ausgabe, Speicherung | Glossar |
 | **JsonTaskRepository** | Datenzugriff | Datei lesen, in Datentypen umwandeln, atomar schreiben, fehlende Datei als „leer“ behandeln | Geschäftsregeln | REQ-19, REQ-20, NFR-02 |
@@ -29,14 +29,15 @@
 
 ## 3.2 Schnittstellen
 
-Die Schnittstellen werden in Python als `typing.Protocol` umgesetzt (strukturelle Typisierung: Jede Klasse mit den passenden Methoden erfüllt die Schnittstelle, auch eine Test-Attrappe). Die genaue Klassenstruktur folgt im Detailentwurf.
+`ITaskRepository` und `IClock` werden in Python als `typing.Protocol` umgesetzt (strukturelle Typisierung: Jede Klasse mit den passenden Methoden erfüllt die Schnittstelle, auch eine Test-Attrappe). `ITaskService` ist die Komponentenschnittstelle des `TaskService`, also seine öffentlichen Operationen. Ein eigenes `Protocol` dafür gibt es nicht, weil es nur eine Implementierung gibt (KISS, siehe [Detailentwurf](../design/04-entwurfsprinzipien-und-muster.md#3-kiss-und-yagni-bewusst-weggelassen)). Die genaue Klassenstruktur steht im [Detailentwurf](../design/01-klassendiagramm.md).
 
 ### ITaskService – bereitgestellt von TaskService, benötigt von CLI
 
 | Operation | Ergebnis | Fehler | Anforderungen |
 |---|---|---|---|
-| `create_task(title, description="", priority=Priority.MITTEL, due=None)` | neue `Task` mit vergebener ID, Status „offen“ | `ValidationError` (Titel leer/zu lang, Beschreibung zu lang) | REQ-01–06 |
+| `create_task(title, description="", priority=Priority.MEDIUM, due=None)` | neue `Task` mit vergebener ID, Status „offen“ | `ValidationError` (Titel leer/zu lang, Beschreibung zu lang) | REQ-01–06 |
 | `get_task(task_id)` | die `Task` | `TaskNotFoundError` | REQ-08 |
+| `get_task_info(task_id)` | die `Task` + Kennzeichen *überfällig* (für die Detailanzeige) | `TaskNotFoundError` | REQ-08, REQ-21 |
 | `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | geänderte `Task`; nur übergebene Felder ändern sich | `TaskNotFoundError`, `ValidationError` | REQ-07, 08, 10–13 |
 | `change_status(task_id, status)` | geänderte `Task` | `TaskNotFoundError` | REQ-13 |
 | `delete_task(task_id)` | – | `TaskNotFoundError` | REQ-09 |
@@ -48,8 +49,8 @@ Die **Löschbestätigung** („j“, REQ-09) ist Dialog und gehört deshalb in d
 
 | Operation | Ergebnis | Zusicherung |
 |---|---|---|
-| `load()` | gespeicherte Aufgaben und die nächste freie ID; leer (nächste ID = 1), wenn keine Datei existiert | Liest nur, verändert nichts (REQ-20) |
-| `save(tasks, next_id)` | – | **atomar**: Entweder ist danach der neue Stand vollständig gespeichert oder der alte Stand unverändert (NFR-02, [ADR-002](adr/ADR-002-json-datei-mit-atomarem-schreiben.md)) |
+| `load()` | eine `TaskCollection` mit den gespeicherten Aufgaben und der nächsten freien ID; leer (nächste ID = 1), wenn keine Datei existiert | Liest nur, verändert nichts (REQ-20) |
+| `save(collection)` | – | **atomar**: Entweder ist danach der neue Stand vollständig gespeichert oder der alte Stand unverändert (NFR-02, [ADR-002](adr/ADR-002-json-datei-mit-atomarem-schreiben.md)) |
 
 Die nächste freie ID wird mitgespeichert, damit IDs gelöschter Aufgaben nie erneut vergeben werden (Glossar: „ID wird nie wiederverwendet“, REQ-03).
 

@@ -6,9 +6,9 @@ Struktur nach Kursbuch, Kap. 2.6 („Structuring your requirements document“).
 |---|---|---|
 | 1 | [Produktvision und Ziele](01-vision-und-ziele.md) | Problem, Zielgruppe, Nutzen; Zielbaum mit UND/ODER-Zerlegung und Zielkonflikt |
 | 2 | [Stakeholder und Kontext](02-stakeholder-und-kontext.md) | Stakeholder, Nutzerrollen, Kontextfacetten, Erhebung |
-| 3 | [Epics und User Stories](03-epics-und-user-stories.md) | 4 Epics, 11 User Stories mit Akzeptanzkriterien |
+| 3 | [Epics und User Stories](03-epics-und-user-stories.md) | 4 Epics, 12 User Stories mit Akzeptanzkriterien |
 | 4 | [Use Cases](04-use-cases.md) | Use-Case-Diagramm, Use-Case-Vorlagen, Aktivitätsdiagramm |
-| 5 | [Funktionale Anforderungen](05-funktionale-anforderungen.md) | 20 detaillierte Anforderungen nach Satzschablone |
+| 5 | [Funktionale Anforderungen](05-funktionale-anforderungen.md) | 21 detaillierte Anforderungen nach Satzschablone |
 | 6 | [Nichtfunktionale Anforderungen](06-nichtfunktionale-anforderungen.md) | Messbare Qualitätsanforderungen, Randbedingungen, Annahmen |
 | 7 | [Priorisierung](07-priorisierung.md) | MoSCoW je Anforderung mit Begründung, 100-Dollar-Methode für Epics |
 
@@ -42,7 +42,7 @@ Das Glossar legt Begriffe eindeutig fest, um Mehrdeutigkeiten zu vermeiden (Kurs
 | **Priorität** | Genau einer der Werte „hoch“, „mittel“, „niedrig“. Reihenfolge: hoch > mittel > niedrig. |
 | **Frist** | Kalenderdatum im Format TT.MM.JJJJ, bis zu dem die Aufgabe erledigt sein soll. Die Aufgabe gilt am Tag der Frist noch als fristgerecht. |
 | **Status** | Genau einer der Werte „offen“, „in Bearbeitung“, „erledigt“. |
-| **Erlaubter Wert** | Bei Eingaben von Priorität und Status wird Groß- und Kleinschreibung nicht unterschieden („Hoch“ = „hoch“). Gespeichert und angezeigt wird immer die kleingeschriebene Form aus diesem Glossar. |
+| **Erlaubter Wert** | Bei Eingaben von Priorität und Status wird Groß- und Kleinschreibung nicht unterschieden („Hoch“ = „hoch“). Gespeichert und angezeigt wird immer die Schreibweise aus diesem Glossar (z. B. „hoch“, „in Bearbeitung“). |
 | **Überfällig** | Eine Aufgabe ist überfällig, wenn ihre Frist **vor** dem aktuellen Datum liegt **und** ihr Status nicht „erledigt“ ist. |
 | **Aktuelles Datum** | Das Datum der Systemuhr des Rechners beim Aufruf des Befehls (Annahme A-03). |
 | **Datenspeicher** | Die Datei auf dem Rechner des Nutzers, in der alle Aufgaben gespeichert werden. |

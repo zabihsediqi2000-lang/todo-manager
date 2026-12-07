@@ -1,0 +1,294 @@
+# 1 Klassendiagramm
+
+Der Detailentwurf verfeinert die Komponenten der [Architektur](../architecture/03-komponenten-und-schnittstellen.md) zu Klassen. Die Bezeichner im Code sind englisch (Python-Konvention); alles, was der Nutzer sieht (Befehle, Meldungen, gespeicherte Werte), ist deutsch.
+
+## 1.1 Übersicht
+
+```mermaid
+classDiagram
+    direction TB
+
+    class CommandLineInterface {
+        +CommandLineInterface(service: TaskService, input_func: Callable, out: TextIO, err: TextIO)
+        +run(argv: list~str~) int
+        -_build_parser() ArgumentParser
+        -_cmd_new(args: Namespace) None
+        -_cmd_edit(args: Namespace) None
+        -_cmd_delete(args: Namespace) None
+        -_cmd_status(args: Namespace) None
+        -_cmd_list(args: Namespace) None
+        -_cmd_show(args: Namespace) None
+        -_parse_date(text: str) date
+        -_format_table(items: list~TaskInfo~) str
+        -_format_details(info: TaskInfo) str
+    }
+
+    class TaskService {
+        +TaskService(repository: ITaskRepository, clock: IClock)
+        +create_task(title: str, description: str, priority: Priority, due: date) Task
+        +get_task(task_id: int) Task
+        +get_task_info(task_id: int) TaskInfo
+        +update_task(task_id: int, title: str, description: str, priority: Priority, due: date, clear_due: bool) Task
+        +change_status(task_id: int, status: Status) Task
+        +delete_task(task_id: int) None
+        +list_tasks(status: Status, priority: Priority, sort_by: SortKey) list~TaskInfo~
+        -_validate_title(title: str) str
+        -_validate_description(description: str) str
+    }
+
+    class ITaskRepository {
+        <<interface>>
+        +load() TaskCollection
+        +save(collection: TaskCollection) None
+    }
+
+    class IClock {
+        <<interface>>
+        +today() date
+    }
+
+    class JsonTaskRepository {
+        -_path: Path
+        +JsonTaskRepository(path: Path)
+        +load() TaskCollection
+        +save(collection: TaskCollection) None
+        -_task_to_dict(task: Task) dict
+        -_task_from_dict(data: dict) Task
+    }
+
+    class SystemClock {
+        +today() date
+    }
+
+    class InMemoryTaskRepository {
+        <<test double>>
+        +load() TaskCollection
+        +save(collection: TaskCollection) None
+    }
+
+    class FixedClock {
+        <<test double>>
+        -_today: date
+        +today() date
+    }
+
+    class TaskCollection {
+        -_tasks: dict~int, Task~
+        -_next_id: int
+        +TaskCollection(tasks: list~Task~, next_id: int)
+        +next_id() int
+        +issue_id() int
+        +add(task: Task) None
+        +get(task_id: int) Task
+        +replace(task: Task) None
+        +remove(task_id: int) None
+        +all() list~Task~
+    }
+
+    class Task {
+        <<dataclass frozen>>
+        +id: int
+        +title: str
+        +description: str
+        +priority: Priority
+        +due: date [0..1]
+        +status: Status
+        +is_overdue(today: date) bool
+    }
+
+    class TaskInfo {
+        <<dataclass frozen>>
+        +task: Task
+        +is_overdue: bool
+    }
+
+    class Priority {
+        <<enumeration>>
+        HIGH
+        MEDIUM
+        LOW
+        +rank() int
+        +from_text(text: str) Priority$
+    }
+
+    class Status {
+        <<enumeration>>
+        OPEN
+        IN_PROGRESS
+        DONE
+        +from_text(text: str) Status$
+    }
+
+    class SortKey {
+        <<enumeration>>
+        DUE
+        PRIORITY
+    }
+
+    CommandLineInterface --> "1" TaskService : nutzt
+    TaskService --> "1" ITaskRepository : lädt und speichert über
+    TaskService --> "1" IClock : fragt Datum ab
+    JsonTaskRepository ..|> ITaskRepository
+    InMemoryTaskRepository ..|> ITaskRepository
+    SystemClock ..|> IClock
+    FixedClock ..|> IClock
+    TaskCollection "1" *-- "0..*" Task : enthält
+    TaskInfo --> "1" Task
+    TaskService ..> TaskCollection : «use»
+    TaskService ..> TaskInfo : «create»
+    JsonTaskRepository ..> TaskCollection : «create»
+    Task ..> Priority
+    Task ..> Status
+    TaskService ..> SortKey : «use»
+```
+
+**Lesehilfe (UML-Notation nach Foliensatz „Softwaredesign“ und Kursbuch Kap. 4):**
+
+| Notation | Bedeutung hier |
+|---|---|
+| `+` / `-` | öffentlich / privat. In Python ist „privat“ eine Konvention: Der Name beginnt mit `_`. |
+| `$` hinter einer Operation (unterstrichen dargestellt) | Klassenoperation (`@classmethod`), z. B. `Priority.from_text("Hoch")` |
+| `«interface»` mit gestricheltem Pfeil und leerer Spitze (`..\|>`) | **Realisierung**: `JsonTaskRepository` und `InMemoryTaskRepository` setzen `ITaskRepository` um |
+| durchgezogener Pfeil mit Multiplizität | **gerichtete Assoziation**: Der `TaskService` kennt genau ein Repository und genau eine Uhr. Diese Referenzen sind im Code private Attribute (`_repository`, `_clock`) und werden deshalb nicht zusätzlich im Klassenkasten aufgeführt. |
+| gefüllte Raute (`*--`) | **Komposition**: Eine `TaskCollection` besteht aus 0..* Aufgaben. Die Aufgaben gehören zu genau einer Sammlung und existieren im Programm nicht unabhängig davon. |
+| gestrichelter Pfeil `«use»` / `«create»` | **Abhängigkeit**: Die Klasse verwendet bzw. erzeugt Objekte der anderen Klasse, ohne sie dauerhaft zu halten |
+| `«dataclass frozen»` | unveränderliches Objekt: Alle Attribute sind `{readOnly}`. Eine Änderung erzeugt ein neues Objekt (`dataclasses.replace`). |
+| `[0..1]` | optionaler Wert (`None` erlaubt), z. B. eine Aufgabe ohne Frist |
+| `«test double»` | Klasse liegt nur in `tests/`, nicht im ausgelieferten Programm |
+
+**Vereinfachungen im Diagramm:** Standardwerte von Parametern (z. B. `priority = Priority.MEDIUM`) und optionale Parameter (`[0..1]`) der Service-Operationen stehen in Abschnitt 1.3, damit das Diagramm lesbar bleibt. Die Ausnahmeklassen zeigt Abschnitt 1.2.
+
+## 1.2 Ausnahmen
+
+```mermaid
+classDiagram
+    direction LR
+    class TodoError {
+        <<exception>>
+        +message: str
+    }
+    class ValidationError {
+        <<exception>>
+    }
+    class TaskNotFoundError {
+        <<exception>>
+        +task_id: int
+    }
+    class StorageError {
+        <<exception>>
+        +path: Path
+    }
+    TodoError <|-- ValidationError
+    TodoError <|-- TaskNotFoundError
+    TodoError <|-- StorageError
+```
+
+| Ausnahme | Wird geworfen von | Beispielmeldung | Anforderung |
+|---|---|---|---|
+| `ValidationError` | `TaskService` (Titel, Beschreibung), `Priority.from_text`, `Status.from_text`, `CommandLineInterface._parse_date` | „Ungültige Priorität „dringend“. Erlaubt: hoch, mittel, niedrig.“ | REQ-02, 06, 10, 12, 13, NFR-04 |
+| `TaskNotFoundError` | `TaskCollection.get`, `.replace`, `.remove` | „Aufgabe mit ID 7 nicht gefunden.“ | REQ-08 |
+| `StorageError` | `JsonTaskRepository` | „Datendatei C:\…\tasks.json ist beschädigt und wurde nicht verändert.“ | NFR-02 |
+
+Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachlichen Fehler abfangen (`except TodoError`), die Meldung ausgeben und den Exit-Code 1 liefern. Vererbung ist hier passend, weil es eine echte und stabile „ist-ein“-Beziehung ist (Folie 35: Vererbung nur für echte ist-ein-Beziehungen).
+
+## 1.3 Klassen im Einzelnen
+
+### Domain (`model.py`, Geschäftslogikschicht)
+
+| Element | Beschreibung |
+|---|---|
+| **`Priority`** | Aufzählung `HIGH = "hoch"`, `MEDIUM = "mittel"`, `LOW = "niedrig"`. `rank()` liefert 0/1/2 für die Sortierung nach REQ-17 (hoch zuerst). `from_text(text)` wandelt eine Eingabe ohne Beachtung der Groß-/Kleinschreibung um (Glossar „Erlaubter Wert“) oder wirft `ValidationError` mit den erlaubten Werten. |
+| **`Status`** | Aufzählung `OPEN = "offen"`, `IN_PROGRESS = "in Bearbeitung"`, `DONE = "erledigt"`; `from_text` wie bei `Priority`. Gespeichert und angezeigt wird die Schreibweise aus dem Glossar. |
+| **`SortKey`** | Aufzählung `DUE = "frist"`, `PRIORITY = "prioritaet"` für REQ-17. |
+| **`Task`** | Eine Aufgabe (Glossar „Aufgabe“). Unveränderlich (`@dataclass(frozen=True)`). `is_overdue(today)` ist genau die Glossar-Definition: `due is not None and due < today and status is not Status.DONE`. Die Regel steht in der Klasse, die die Daten besitzt (Information Expert), und damit an genau einer Stelle (DRY). |
+| **`TaskCollection`** | Alle Aufgaben plus Zähler für die nächste ID. `issue_id()` gibt die nächste ID aus und erhöht den Zähler. IDs gelöschter Aufgaben werden so nie wiederverwendet (REQ-03, Glossar). `get`, `replace` und `remove` werfen `TaskNotFoundError` (REQ-08). Die Suche nach einer ID gibt es nur hier (DRY). `all()` liefert die Aufgaben aufsteigend nach ID (REQ-14). Der Konstruktor prüft die Invarianten (IDs eindeutig, `next_id` größer als jede ID) und wirft sonst `ValueError`. |
+| **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe und ob sie überfällig ist. So braucht die CLI keine Uhr und keine Geschäftsregel. |
+| **Konstanten** | `MAX_TITLE_LENGTH = 100`, `MAX_DESCRIPTION_LENGTH = 500` (Glossar). Sie werden für Prüfung **und** Hilfetexte verwendet (DRY). |
+
+### TaskService und Schnittstellen (`service.py`, Geschäftslogikschicht)
+
+| Operation | Ablauf | Anforderungen |
+|---|---|---|
+| `TaskService(repository, clock)` | Abhängigkeiten werden im Konstruktor übergeben (Dependency Injection, [ADR-004](../architecture/adr/ADR-004-schnittstellen-und-dependency-injection.md)) | QS-1 |
+| `create_task(title, description="", priority=Priority.MEDIUM, due=None)` | Titel trimmen und prüfen, Beschreibung prüfen → laden → `issue_id()` → `Task(..., status=Status.OPEN)` → `add` → speichern | REQ-01–03, 05, 06, 19 |
+| `get_task(task_id)` | laden → `get` | REQ-08, REQ-09 (Titel vor dem Löschen anzeigen) |
+| `get_task_info(task_id)` | laden → `get` → `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-08, REQ-21 |
+| `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | Nur übergebene Felder ändern (`None` = unverändert); `clear_due=True` entfernt die Frist. Gültigkeit wie beim Anlegen → `replace` → speichern | REQ-02, 06, 07, 10, 11, 19 |
+| `change_status(task_id, status)` | laden → neue `Task` mit Status → `replace` → speichern | REQ-13, 19 |
+| `delete_task(task_id)` | laden → `remove` → speichern. Die **Bestätigung** fragt vorher die CLI ab (Dialog = Präsentation). | REQ-09, 19 |
+| `list_tasks(status=None, priority=None, sort_by=None)` | laden → `all()` → filtern (beide Filter mit UND) → sortieren → je Aufgabe `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-14, 16, 17, 18, 20 |
+| `_validate_title(title)` | trimmt; wirft `ValidationError`, falls leer oder länger als 100 Zeichen; gibt den getrimmten Titel zurück | REQ-02 |
+| `_validate_description(description)` | wirft `ValidationError`, falls länger als 500 Zeichen | REQ-06 |
+
+**Sortierung (REQ-17):** Die Sortierregeln stehen in einer Tabelle `SortKey → Schlüsselfunktion` (Strategy in funktionaler Form, siehe [04](04-entwurfsprinzipien-und-muster.md#43-strategy-in-funktionaler-form-sortierung)):
+
+| `sort_by` | Schlüssel | Wirkung |
+|---|---|---|
+| `None` | `(task.id)` | nach ID (REQ-14) |
+| `SortKey.DUE` | `(task.due is None, task.due, task.id)` | Frist aufsteigend, ohne Frist ans Ende, bei Gleichstand nach ID |
+| `SortKey.PRIORITY` | `(task.priority.rank(), task.id)` | hoch → mittel → niedrig, bei Gleichstand nach ID |
+
+Weil Python stabil sortiert und zuerst gefiltert wird, gilt „erst filtern, dann sortieren“ (REQ-17) automatisch.
+
+| Schnittstelle | Operationen | Vertrag |
+|---|---|---|
+| `ITaskRepository` (`typing.Protocol`) | `load() -> TaskCollection`, `save(collection) -> None` | `load` verändert nichts und liefert eine leere Sammlung, wenn noch keine Daten existieren. `save` ist alles-oder-nichts: Danach ist entweder der neue Stand vollständig gespeichert oder der alte unverändert. |
+| `IClock` (`typing.Protocol`) | `today() -> date` | liefert das aktuelle Datum |
+
+### Datenzugriff (`repository.py`, `clock.py`)
+
+| Element | Beschreibung |
+|---|---|
+| **`JsonTaskRepository`** | Liest und schreibt die Datei nach dem [Datenmodell](03-datenmodell.md). `save` schreibt atomar (temporäre Datei, `os.fsync`, `os.replace`; [ADR-002](../architecture/adr/ADR-002-json-datei-mit-atomarem-schreiben.md), [Sequenz 2.4](02-sequenzdiagramme.md#24-sd-speichern-atomares-schreiben)). Formatfehler beim Laden werden zu `StorageError`; die Datei wird dann **nicht** überschrieben. |
+| **`default_data_path()`** | Funktion im selben Modul: Wert der Umgebungsvariable `TODO_MANAGER_FILE` oder `~/.todo-manager/tasks.json` (`pathlib`, plattformneutral, NFR-08). |
+| **`SystemClock`** | `today()` gibt `date.today()` zurück. |
+
+### Präsentation (`cli.py`) und Einstiegspunkt (`__main__.py`)
+
+| Element | Beschreibung |
+|---|---|
+| **`CommandLineInterface`** | Baut den `argparse`-Parser ([ADR-003](../architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md)), ruft je Unterbefehl eine `_cmd_…`-Operation auf, wandelt Texte in Datentypen um, fragt die Löschbestätigung ab und formatiert die Tabelle. `run(argv)` fängt `TodoError` zentral ab, schreibt die Meldung nach `err` und gibt den Exit-Code zurück (0 = Erfolg, 1 = Fehler, 2 = falsche Befehlssyntax laut `argparse`). Eingabe (`input_func`) und Ausgaben (`out`, `err`) werden übergeben, damit die CLI ohne echtes Terminal testbar ist. |
+| **`main(argv=None)`** in `__main__.py` | **Composition Root:** erzeugt `JsonTaskRepository(default_data_path())`, `SystemClock()`, `TaskService(...)` und `CommandLineInterface(...)` und ruft `run` auf. Nur hier stehen konkrete Klassen zusammen. |
+
+### Befehle der Kommandozeile
+
+Gestartet wird mit `todo` (Eintrag in `pyproject.toml`) oder `python -m todo_manager`. Die Befehle sind deutsch, weil die Nutzer deutschsprachig sind (NFR-03). Umlaute werden in Befehlen vermieden, damit sie auf jeder Tastatur und in jedem Terminal funktionieren.
+
+| Befehl | Beispiel | Use Case / REQ |
+|---|---|---|
+| `neu TITEL [-b TEXT] [-p PRIORITÄT] [-f TT.MM.JJJJ]` | `todo neu "Steuer abgeben" -p hoch -f 31.07.2027` | UC-01; REQ-01–06, 10–12 |
+| `bearbeiten ID [-t TITEL] [-b TEXT] [-p PRIORITÄT] [-f TT.MM.JJJJ \| --keine-frist]` | `todo bearbeiten 3 -f 01.08.2027` | UC-02; REQ-02, 06–08, 10–12 |
+| `loeschen ID` | `todo loeschen 3` → Rückfrage „(j/n)“ | UC-03; REQ-08, 09 |
+| `status ID STATUS` | `todo status 3 erledigt`, `todo status 3 "in Bearbeitung"` | UC-04; REQ-08, 13 |
+| `liste [--status STATUS] [--prioritaet PRIORITÄT] [--sortieren {frist,prioritaet}]` | `todo liste --status offen --sortieren frist` | UC-05, 07, 08; REQ-14–18 |
+| `zeigen ID` | `todo zeigen 3` | UC-09; REQ-08, 21 |
+
+Optionen haben eine Kurz- und eine Langform (`-p` / `--prioritaet`, `-f` / `--frist`, `-b` / `--beschreibung`, `-t` / `--titel`). Ausgaben bei Erfolg: „Aufgabe 3 angelegt.“, „Aufgabe 3 geändert.“, „Aufgabe 3 gelöscht.“, „Löschen abgebrochen.“, „Status von Aufgabe 3: erledigt.“
+
+**Tabellenausgabe (REQ-14, REQ-18):** Spalten `ID | Titel | Priorität | Frist | Status`, Frist als TT.MM.JJJJ. Bei überfälligen Aufgaben steht hinter der Frist „ÜBERFÄLLIG“, z. B. `05.12.2026 ÜBERFÄLLIG`. Ist die Liste leer, erscheint ohne Filter „Keine Aufgaben vorhanden.“ (REQ-15) und mit Filter „Keine Aufgaben passend zum Filter.“. Die zweite Meldung legt der Entwurf fest, weil REQ-15 nur den Fall „keine Aufgaben gespeichert“ regelt.
+**Detailausgabe (REQ-21):** eine Zeile je Feld, fehlende Werte als „–“:
+
+```text
+ID:           1
+Titel:        Steuer abgeben
+Beschreibung: Belege liegen im Ordner
+Priorität:    hoch
+Frist:        31.07.2027
+Status:       offen
+```
+
+Bei einer überfälligen Aufgabe steht hinter der Frist „ÜBERFÄLLIG“, wie in der Tabelle.
+
+## 1.4 Zuordnung Klassen → Komponenten → Dateien
+
+| Komponente (Architektur) | Klassen | Datei | Schicht |
+|---|---|---|---|
+| CLI | `CommandLineInterface` | `src/todo_manager/cli.py` | Präsentation |
+| TaskService | `TaskService`, `ITaskRepository`, `IClock` | `src/todo_manager/service.py` | Geschäftslogik |
+| Domain | `Task`, `TaskCollection`, `TaskInfo`, `Priority`, `Status`, `SortKey`, Ausnahmen | `src/todo_manager/model.py` | Geschäftslogik |
+| JsonTaskRepository | `JsonTaskRepository`, `default_data_path()` | `src/todo_manager/repository.py` | Datenzugriff |
+| SystemClock | `SystemClock` | `src/todo_manager/clock.py` | Datenzugriff / Infrastruktur |
+| (Verdrahtung) | `main()` | `src/todo_manager/__main__.py` | – |
+| (Test-Attrappen) | `InMemoryTaskRepository`, `FixedClock` | `tests/doubles.py` | – |
+
+**Abhängigkeitsrichtung:** `cli` → `service` → `model`; `repository` → `model`; `clock` importiert kein Projektmodul. `JsonTaskRepository` erfüllt `ITaskRepository` strukturell (`Protocol`) und muss `service.py` dafür nicht importieren. `service.py` importiert **weder** `repository.py` **noch** `clock.py`. Das ist die Abhängigkeitsumkehr aus der Architektur und lässt sich im Code-Review mit einem Blick auf die `import`-Zeilen prüfen.
