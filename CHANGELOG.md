@@ -5,6 +5,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-07
+
+Meilenstein: **Architektur und Detailentwurf**
+
 ### Hinzugefügt
 - Architekturdokumentation in `docs/architecture/` (#5): Architekturtreiber nach ISO/IEC 25010, Qualitätsszenarien QS-1 bis QS-4 und Herleitung mit Attribute-Driven Design, bewertete Architekturstile mit Trade-off, UML-Komponentendiagramm mit bereitgestellten/benötigten Schnittstellen und Ports, Schnittstellenbeschreibung und Fehlerkonzept, Verteilungsdiagramm, 4+1-Sichten, ADR-001 bis ADR-005, Zuordnung aller NFRs zu Entscheidungen
 - Detailentwurf in `docs/design/` (#7): UML-Klassendiagramm mit Ausnahmen und Klassenbeschreibungen, Befehle der Kommandozeile, Sequenzdiagramme zu UC-01, UC-03, UC-05 und zum atomaren Speichern, Datenmodell (ER-Sicht, Schema, Lese-/Schreibregeln), Entwurfsprinzipien, SOLID, KISS-Abwägungen, Entwurfsmuster und Selbstbewertung
