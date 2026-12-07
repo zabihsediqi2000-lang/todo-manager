@@ -1,0 +1,91 @@
+# 3 Epics und User Stories
+
+Abstraktionsebenen nach Kursbuch, Kap. 2.5.4: **Epics** werden in **User Stories** zerlegt, User Stories in **detaillierte Anforderungen** (siehe [05-funktionale-anforderungen.md](05-funktionale-anforderungen.md)).
+
+User Stories folgen der Vorlage **„Als ROLLE möchte ich FUNKTION, um NUTZEN“**. Akzeptanzkriterien sind im Format **Gegeben / Wenn / Dann** formuliert, damit sich daraus direkt Akzeptanztests ableiten lassen.
+
+## 3.1 Epics
+
+| ID | Epic | Beschreibung | Ziel |
+|---|---|---|---|
+| EP-01 | **Aufgaben erfassen und pflegen** | Als Nutzer möchte ich Aufgaben anlegen, ändern und löschen. | Z-1 |
+| EP-02 | **Aufgaben organisieren** | Als Nutzer möchte ich jeder Aufgabe eine Priorität, eine Frist und einen Status geben. | Z-2, Z-3 |
+| EP-03 | **Überblick behalten** | Als Nutzer möchte ich meine Aufgaben übersichtlich angezeigt, gefiltert und sortiert sehen. | Z-2, Z-3 |
+| EP-04 | **Daten sichern** | Als Nutzer möchte ich, dass meine Aufgaben dauerhaft gespeichert bleiben. | Z-4 |
+
+## 3.2 User Stories
+
+### EP-01 Aufgaben erfassen und pflegen
+
+**US-01 – Aufgabe anlegen**
+Als Nutzer möchte ich eine Aufgabe mit einem Titel anlegen, um keine Aufgabe zu vergessen.
+
+- **AK-01.1** Gegeben eine beliebige Aufgabenliste, wenn ich eine Aufgabe mit dem Titel „Hausarbeit abgeben“ anlege, dann erscheint sie mit einer neuen ID, Priorität „mittel“ und Status „offen“ in der Liste.
+- **AK-01.2** Gegeben eine beliebige Aufgabenliste, wenn ich eine Aufgabe mit leerem Titel anlegen will, dann wird keine Aufgabe angelegt und eine Fehlermeldung erscheint.
+- **AK-01.3** Gegeben eine beliebige Aufgabenliste, wenn ich beim Anlegen zusätzlich Priorität „hoch“ und Frist „18.12.2026“ angebe, dann wird die Aufgabe mit genau diesen Werten gespeichert.
+
+**US-02 – Aufgabe bearbeiten**
+Als Nutzer möchte ich Titel und Beschreibung einer Aufgabe ändern, um meine Aufgaben aktuell zu halten.
+
+- **AK-02.1** Gegeben eine Aufgabe mit ID 3, wenn ich ihren Titel in „Folien lesen“ ändere, dann zeigt die Liste für ID 3 den neuen Titel und alle anderen Felder sind unverändert.
+- **AK-02.2** Gegeben es gibt keine Aufgabe mit ID 99, wenn ich ID 99 bearbeiten will, dann erscheint eine Fehlermeldung und keine Aufgabe wird verändert.
+
+**US-03 – Aufgabe löschen**
+Als Nutzer möchte ich eine Aufgabe löschen, um meine Liste übersichtlich zu halten.
+
+- **AK-03.1** Gegeben eine Aufgabe mit ID 2, wenn ich das Löschen von ID 2 bestätige, dann ist die Aufgabe nicht mehr in der Liste.
+- **AK-03.2** Gegeben eine Aufgabe mit ID 2, wenn ich das Löschen abbreche, dann bleibt die Aufgabe unverändert in der Liste.
+
+### EP-02 Aufgaben organisieren
+
+**US-04 – Priorität festlegen**
+Als Nutzer möchte ich einer Aufgabe die Priorität „hoch“, „mittel“ oder „niedrig“ geben, um Wichtiges zuerst zu erledigen.
+
+- **AK-04.1** Gegeben eine Aufgabe mit Priorität „mittel“, wenn ich die Priorität auf „hoch“ setze, dann zeigt die Liste „hoch“.
+- **AK-04.2** Gegeben eine beliebige Aufgabe, wenn ich die Priorität „dringend“ eingebe, dann wird die Eingabe abgelehnt und die erlaubten Werte werden genannt.
+
+**US-05 – Frist setzen**
+Als Nutzer möchte ich einer Aufgabe eine Frist geben, um Abgabetermine einzuhalten.
+
+- **AK-05.1** Gegeben eine Aufgabe ohne Frist, wenn ich die Frist „20.12.2026“ setze, dann zeigt die Liste diese Frist an.
+- **AK-05.2** Gegeben eine beliebige Aufgabe, wenn ich die Frist „31.02.2026“ eingebe, dann wird die Eingabe als ungültiges Datum abgelehnt.
+- **AK-05.3** Gegeben eine Aufgabe mit Frist, wenn ich die Frist entferne, dann hat die Aufgabe keine Frist mehr.
+
+**US-06 – Status ändern**
+Als Nutzer möchte ich den Status einer Aufgabe auf „offen“, „in Bearbeitung“ oder „erledigt“ setzen, um meinen Fortschritt zu sehen.
+
+- **AK-06.1** Gegeben eine offene Aufgabe mit ID 1, wenn ich ihren Status auf „erledigt“ setze, dann zeigt die Liste für ID 1 den Status „erledigt“.
+
+### EP-03 Überblick behalten
+
+**US-07 – Aufgaben anzeigen**
+Als Nutzer möchte ich alle Aufgaben als Liste sehen, um zu wissen, was zu tun ist.
+
+- **AK-07.1** Gegeben drei gespeicherte Aufgaben, wenn ich die Liste aufrufe, dann sehe ich alle drei mit ID, Titel, Priorität, Frist und Status.
+- **AK-07.2** Gegeben keine gespeicherten Aufgaben, wenn ich die Liste aufrufe, dann erscheint der Hinweis „Keine Aufgaben vorhanden.“
+
+**US-08 – Aufgaben filtern**
+Als Nutzer möchte ich die Liste nach Status und Priorität filtern, um mich auf einen Teil meiner Aufgaben zu konzentrieren.
+
+- **AK-08.1** Gegeben zwei offene und eine erledigte Aufgabe, wenn ich nach Status „offen“ filtere, dann sehe ich genau die zwei offenen Aufgaben.
+- **AK-08.2** Gegeben Aufgaben mit verschiedenen Prioritäten und Status, wenn ich nach Status „offen“ **und** Priorität „hoch“ filtere, dann sehe ich nur Aufgaben, die beide Bedingungen erfüllen.
+
+**US-09 – Aufgaben sortieren**
+Als Nutzer möchte ich die Liste nach Frist oder Priorität sortieren, um das Dringendste oben zu sehen.
+
+- **AK-09.1** Gegeben Aufgaben mit den Fristen 20.12., 10.12. und ohne Frist, wenn ich nach Frist sortiere, dann ist die Reihenfolge 10.12., 20.12., ohne Frist.
+- **AK-09.2** Gegeben Aufgaben mit den Prioritäten niedrig, hoch und mittel, wenn ich nach Priorität sortiere, dann ist die Reihenfolge hoch, mittel, niedrig.
+
+**US-10 – Überfällige Aufgaben erkennen**
+Als Nutzer möchte ich überfällige Aufgaben in der Liste hervorgehoben sehen, um keine Frist zu verpassen.
+
+- **AK-10.1** Gegeben heute ist der 10.12.2026 und eine offene Aufgabe hat die Frist 09.12.2026, wenn ich die Liste aufrufe, dann ist diese Aufgabe als „ÜBERFÄLLIG“ gekennzeichnet.
+- **AK-10.2** Gegeben heute ist der 10.12.2026 und eine **erledigte** Aufgabe hat die Frist 09.12.2026, wenn ich die Liste aufrufe, dann ist sie **nicht** als überfällig gekennzeichnet.
+- **AK-10.3** Gegeben heute ist der 10.12.2026 und eine offene Aufgabe hat die Frist 10.12.2026, wenn ich die Liste aufrufe, dann ist sie **nicht** als überfällig gekennzeichnet.
+
+### EP-04 Daten sichern
+
+**US-11 – Aufgaben dauerhaft speichern**
+Als Nutzer möchte ich, dass meine Aufgaben nach dem Beenden des Programms erhalten bleiben, um sie beim nächsten Start wiederzufinden.
+
+- **AK-11.1** Gegeben ich habe eine Aufgabe angelegt und das Programm beendet, wenn ich das Programm neu starte und die Liste aufrufe, dann ist die Aufgabe mit allen Feldern vorhanden.
