@@ -10,7 +10,7 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 
 ## 2.1 Automatisierte Akzeptanztests
 
-### EP-01 Aufgaben verwalten
+### EP-01 Aufgaben erfassen und pflegen
 
 | TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
 |---|---|---|---|---|---|
@@ -25,7 +25,7 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 | TC-09 | AK-03.1 | Löschen nach Bestätigung | `test_delete_after_confirmation_shows_title_and_deletes_ak_03_1` | `test_delete_after_confirmation_ak_03_1` | bestanden |
 | TC-10 | AK-03.2 | andere Antwort als „j“ / Abbrechen → Aufgabe bleibt | `test_delete_with_other_answer_keeps_task_ak_03_2` | `test_delete_cancel_keeps_task_ak_03_2_ak_13_3` | bestanden |
 
-### EP-02 Aufgaben priorisieren und terminieren
+### EP-02 Aufgaben organisieren
 
 | TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
 |---|---|---|---|---|---|
@@ -36,13 +36,14 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 | TC-15 | AK-05.2 | 31.02.2026 als ungültig abgelehnt | `test_new_with_invalid_due_shows_format_and_example_ak_05_2` | `test_create_with_invalid_due_shows_example_ak_05_2` | bestanden |
 | TC-16 | AK-05.3 | Frist entfernen | `test_edit_removes_due_ak_05_3` | `test_edit_empty_due_removes_due_ak_05_3` | bestanden |
 
-### EP-03 Status und Überblick
-
-| TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
-|---|---|---|---|---|---|
 | TC-17 | AK-06.1 | Status „erledigt“ setzen | `test_status_done_ak_06_1` | `test_status_done_and_back_to_list_with_filters_ak_06_1` | bestanden |
 | TC-18 | AK-06.2 | „fertig“ abgelehnt, erlaubte Werte genannt | `test_status_unknown_value_names_allowed_values_ak_06_2` | `test_status_unknown_value_ak_06_2` | bestanden |
 | TC-19 | AK-06.3 | erledigt → offen (wieder öffnen) | `test_status_reopen_done_task_ak_06_3` | `test_status_reopen_ak_06_3` | bestanden |
+
+### EP-03 Überblick behalten
+
+| TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
+|---|---|---|---|---|---|
 | TC-20 | AK-07.1 | Liste mit allen Spalten, nach ID | `test_list_shows_table_sorted_by_id_ak_07_1` | `test_list_shows_all_columns_sorted_by_id_ak_07_1` | bestanden |
 | TC-21 | AK-07.2 | leere Liste → „Keine Aufgaben vorhanden.“ | `test_list_without_tasks_ak_07_2` | `test_list_without_tasks_ak_07_2` | bestanden |
 | TC-22 | AK-08.1 | Filter Status „offen“ | `test_list_filter_by_status_ak_08_1` | `test_list_filter_by_status_ak_08_1` | bestanden |
@@ -57,14 +58,14 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 | TC-31 | AK-12.2 | fehlende Werte als „–“ | `test_show_missing_values_as_dash_ak_12_2` | `test_details_missing_values_as_dash_ak_12_2` | bestanden |
 | TC-32 | AK-12.3 | unbekannte ID 99 in der Detailanzeige | `test_show_unknown_id_ak_12_3` | `test_details_unknown_id_ak_12_3` | bestanden |
 
-### EP-04 Daten dauerhaft speichern
+### EP-04 Daten sichern
 
 | TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
 |---|---|---|---|---|---|
 | TC-33 | AK-11.1 | Aufgabe übersteht Neustart | `test_main.py::test_task_survives_restart_ak_11_1` (echte Datei, jeder Aufruf ein Neustart) | `test_web_server.py::test_create_and_list_over_http_with_file_ak_11_1` (echte Datei über HTTP) | bestanden |
 | TC-34 | AK-11.2 | erster Start ohne Datei → kein Fehler | `test_main.py::test_first_start_without_data_file_ak_11_2` | `test_web_server.py::test_start_page_shows_list_and_form_ak_13_1` (leere Datei, „Keine Aufgaben vorhanden.“) | bestanden |
 
-### EP-05 Bedienung im Browser (CR-02)
+### EP-05 Im Browser bedienen (CR-02)
 
 | TC | AK | Kurzfassung | Automatisierter Test | Manuell | Ergebnis |
 |---|---|---|---|---|---|
