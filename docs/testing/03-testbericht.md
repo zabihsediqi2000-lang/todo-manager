@@ -7,18 +7,19 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | Merkmal | Wert |
 |---|---|
 | Datum | 08.12.2026 |
-| Stand | Branch `docs/31-testdokumentation` (Basis: `main` nach Merge von PR #27) |
-| Betriebssystem | Windows 11 Home (lokal) |
+| Stand | `main` nach Merge von PR #40 (CI und Performancetest) |
+| Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 |
 | Werkzeuge | pytest 9.2.0, pytest-cov, ruff 0.17.6 |
-| Ubuntu 24.04 | über GitHub Actions ([#28](https://github.com/zabihsediqi2000-lang/todo-manager/issues/28)); Ergebnis wird nach dem Merge von #28 nachgetragen |
+| CI | GitHub Actions, `.github/workflows/ci.yml` (#28, PR #40); läuft bei jedem Push und Pull Request |
 
 ## 3.2 Ergebnis der automatisierten Tests
 
-```text
-pytest
-305 passed in 4.87s
-```
+| Umgebung | Ergebnis |
+|---|---|
+| Windows 11, lokal | 308 passed |
+| GitHub Actions, Ubuntu 24.04 | 308 passed in 3.90s; `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| GitHub Actions, Windows | 308 passed in 5.99s; `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
 | Datei | Stufe | Tests (mit Parametrisierung) | Ergebnis |
 |---|---|---|---|
@@ -30,9 +31,8 @@ pytest
 | `tests/integration/test_main.py` | Integration / System (Kommandozeile, eigener Prozess) | 5 | bestanden |
 | `tests/integration/test_web_server.py` | Integration / System (echter Server, HTTP) | 9 | bestanden |
 | `tests/integration/test_web_main.py` | System (Start von `todo-web`) | 3 | bestanden |
-| **Summe** | | **305** | **0 fehlgeschlagen** |
-
-Der Performancetest `tests/integration/test_performance.py` (NFR-01) liegt im Branch von #28 und ist hier noch nicht enthalten (siehe 3.5).
+| `tests/integration/test_performance.py` | System (Antwortzeit, NFR-01) | 3 | bestanden |
+| **Summe** | | **308** | **0 fehlgeschlagen** |
 
 **Akzeptanztests:** 38 von 38 Testfällen bestanden ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Die manuellen Tests im Browser (M-01 bis M-06) und der Benutzbarkeitstest (NFR-03) sind noch durchzuführen.
 
@@ -72,14 +72,14 @@ Offene Issues mit Label `bug`: **keine**.
 
 | NFR | Nachweis | Ergebnis | Status |
 |---|---|---|---|
-| NFR-01 Antwortzeit ≤ 1 s bei 1.000 Aufgaben | `test_performance.py`: Liste über CLI und Web mit 1.000 Aufgaben in echter Datei | lokal ca. 0,03–0,04 s | erfüllt (Test im Branch von #28, Merge ausstehend) |
+| NFR-01 Antwortzeit ≤ 1 s bei 1.000 Aufgaben | `test_performance.py`: Liste über CLI und Web mit 1.000 Aufgaben in echter Datei | lokal ca. 0,03–0,04 s; besteht auch in der CI unter Windows und Ubuntu | erfüllt |
 | NFR-02 kein Datenverlust bei Abbruch | `test_abort_while_saving_keeps_old_file_nfr_02`, `test_damaged_data_file_is_reported_and_not_overwritten_nfr_02` | alte Datei unverändert lesbar | erfüllt |
 | NFR-03 Erstnutzer in ≤ 2 min | Benutzbarkeitstest mit 3 Personen ([Akzeptanztests 2.3](02-akzeptanztests.md#23-benutzbarkeitstest-nfr-03)); für die CLI zusätzlich `test_help_*_nfr_03` | – | **offen** (Durchführung durch den Entwickler) |
 | NFR-04 verständliche Fehlermeldungen | Tests zu AK-01.2, 01.5, 04.2, 05.2, 06.2 prüfen den Text der Meldung (betroffene Eingabe und erlaubte Werte bzw. Beispiel); `test_message_names_task_and_problem_in_german_nfr_04` | alle Meldungen nennen Eingabe und Beispiel/erlaubte Werte | erfüllt |
 | NFR-05 keine Daten an andere Rechner | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Code-Review der `import`-Zeilen | nur `http.server` (lokaler Server) und `urllib.parse` (nur Zerlegen von Text) in `web.py`/`web_views.py`; keine Bibliothek, die Verbindungen aufbaut | erfüllt |
 | NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % | erfüllt |
 | NFR-07 Linter ohne Fehler | `ruff check .` | 0 Fehler | erfüllt |
-| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows: 305 bestanden | **teilweise** (Ubuntu nach Merge von #28) |
+| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 308 bestanden (PR #40) | erfüllt |
 
 ## 3.6 Bekannte Einschränkungen
 
@@ -91,4 +91,4 @@ Offene Issues mit Label `bug`: **keine**.
 
 ## 3.7 Fazit
 
-Alle automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist in beiden Oberflächen nachgewiesen. Für die Abnahme von v0.9 fehlen noch: Benutzbarkeitstest (NFR-03), manuelle Browsertests M-01 bis M-06 und der Testlauf unter Ubuntu (NFR-08, nach Merge von #28).
+Alle automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist in beiden Oberflächen nachgewiesen. Für die Abnahme von v0.9 fehlen noch: Benutzbarkeitstest (NFR-03) und manuelle Browsertests M-01 bis M-06.
