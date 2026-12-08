@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 import pytest
 
+from todo_manager.__main__ import main
 from todo_manager.clock import SystemClock
 from todo_manager.repository import JsonTaskRepository
 from todo_manager.service import TaskService
@@ -54,12 +55,31 @@ def test_create_and_list_over_http_with_file_ak_11_1(server, tmp_path):
     assert "Einkaufen" in (tmp_path / "tasks.json").read_text(encoding="utf-8")
 
 
+def test_start_page_shows_list_and_form_ak_13_1(server):
+    status, _, body = request(server, "GET", "/")
+    assert status == 200
+    assert '<form method="post" action="/aufgaben"' in body
+    assert 'name="titel"' in body
+    assert "Keine Aufgaben vorhanden." in body
+
+
+def test_task_from_browser_appears_in_command_line_ak_13_2(server, tmp_path, monkeypatch, capsys):
+    status, _, _ = request(server, "POST", "/aufgaben", {"titel": "Steuer abgeben"})
+    assert status == 303
+    monkeypatch.setenv("TODO_MANAGER_FILE", str(tmp_path / "tasks.json"))
+    assert main(["liste"]) == 0
+    assert "Steuer abgeben" in capsys.readouterr().out
+
+
 def test_pages_are_utf8_with_security_headers(server):
     status, headers, body = request(server, "GET", "/")
     assert status == 200
     assert headers["Content-Type"] == "text/html; charset=utf-8"
     assert "frame-ancestors 'none'" in headers["Content-Security-Policy"]
     assert headers["X-Content-Type-Options"] == "nosniff"
+    # Regressionstest: Mit „no-referrer“ schicken Browser „Origin: null“, und die eigenen
+    # Formulare wurden als fremd abgelehnt (gefundener Fehler, siehe Testbericht).
+    assert headers["Referrer-Policy"] == "same-origin"
     assert "Keine Aufgaben vorhanden." in body
 
 
@@ -69,7 +89,7 @@ def test_post_from_own_page_is_accepted(server):
     assert status == 303
 
 
-def test_post_from_foreign_page_is_rejected(server, tmp_path):
+def test_post_from_foreign_page_is_rejected_ak_13_4(server, tmp_path):
     status, _, body = request(
         server, "POST", "/aufgaben", {"titel": "A"}, {"Origin": "https://boese.example"}
     )

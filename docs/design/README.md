@@ -4,8 +4,8 @@ Der Detailentwurf verfeinert die [Architektur](../architecture/) auf die Ebene v
 
 | Datei | Inhalt | Projektaufgabe Abschnitt 3 |
 |---|---|---|
-| [01-klassendiagramm.md](01-klassendiagramm.md) | UML-Klassendiagramm, Ausnahmen, Beschreibung jeder Klasse und Operation, Befehle der Kommandozeile, Zuordnung zu Dateien | Klassendiagramm der zentralen Klassen |
-| [02-sequenzdiagramme.md](02-sequenzdiagramme.md) | Sequenzdiagramme zu UC-01 (Anlegen), UC-05 (Anzeigen mit Filter/Sortierung), UC-03 (Löschen) und zum atomaren Speichern; Zustandsdiagramm des Status | mind. zwei zentrale Use Cases |
+| [01-klassendiagramm.md](01-klassendiagramm.md) | UML-Klassendiagramm, Ausnahmen, Beschreibung jeder Klasse und Operation, Befehle der Kommandozeile, Seiten der Weboberfläche (CR-02), Zuordnung zu Dateien | Klassendiagramm der zentralen Klassen |
+| [02-sequenzdiagramme.md](02-sequenzdiagramme.md) | Sequenzdiagramme zu UC-01 (Anlegen), UC-05 (Anzeigen mit Filter/Sortierung), UC-03 (Löschen), zum atomaren Speichern und zu UC-01 im Browser (CR-02); Zustandsdiagramm des Status | mind. zwei zentrale Use Cases |
 | [03-datenmodell.md](03-datenmodell.md) | ER-Sicht, Schema der JSON-Datei, Beispiel, Regeln für Lesen und Schreiben | Datenmodell |
 | [04-entwurfsprinzipien-und-muster.md](04-entwurfsprinzipien-und-muster.md) | Designprinzipien, SOLID, bewusst Weggelassenes (KISS), Muster Repository/DI/Strategy/Test Double, Selbstbewertung | Entwurfsprinzipien und Entwurfsmuster |
 

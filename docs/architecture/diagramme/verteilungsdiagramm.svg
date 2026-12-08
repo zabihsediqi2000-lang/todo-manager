@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 420" width="740" height="420" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#222">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 560" width="740" height="560" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#222">
   <title>UML-Verteilungsdiagramm To-do-Manager</title>
-  <rect width="740" height="420" fill="#ffffff"/>
+  <rect width="740" height="560" fill="#ffffff"/>
 
   <!-- Gerät -->
   <polygon points="40,60 60,40 700,40 680,60" fill="#e8eef6" stroke="#333" stroke-width="1.5"/>
-  <polygon points="680,60 700,40 700,360 680,380" fill="#dbe4ef" stroke="#333" stroke-width="1.5"/>
-  <rect x="40" y="60" width="640" height="320" fill="#f5f8fc" stroke="#333" stroke-width="1.5"/>
+  <polygon points="680,60 700,40 700,500 680,520" fill="#dbe4ef" stroke="#333" stroke-width="1.5"/>
+  <rect x="40" y="60" width="640" height="460" fill="#f5f8fc" stroke="#333" stroke-width="1.5"/>
   <text x="56" y="84" font-size="11">«device»</text>
   <text x="56" y="102" font-size="14" font-weight="bold">Rechner des Nutzers</text>
   <text x="56" y="120" font-size="11">Windows 11 oder Ubuntu 24.04</text>
@@ -16,12 +16,13 @@
   <rect x="70" y="150" width="260" height="190" fill="#fff" stroke="#333" stroke-width="1.5"/>
   <text x="84" y="172" font-size="11">«execution environment»</text>
   <text x="84" y="190" font-size="14" font-weight="bold">Python 3.12</text>
-  <rect x="90" y="215" width="220" height="95" fill="#fff" stroke="#333" stroke-width="1.5"/>
-  <path d="M290,221 h10 l6,6 v14 h-16 z M300,221 v6 h6" fill="#fff" stroke="#333"/>
-  <text x="200" y="240" text-anchor="middle" font-size="11">«artifact»</text>
-  <text x="200" y="260" text-anchor="middle" font-size="14" font-weight="bold">todo_manager</text>
-  <text x="200" y="280" text-anchor="middle" font-size="11">Python-Paket (src/todo_manager)</text>
-  <text x="200" y="296" text-anchor="middle" font-size="11">Start: python -m todo_manager</text>
+  <rect x="90" y="205" width="220" height="115" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <path d="M290,211 h10 l6,6 v14 h-16 z M300,211 v6 h6" fill="#fff" stroke="#333"/>
+  <text x="200" y="230" text-anchor="middle" font-size="11">«artifact»</text>
+  <text x="200" y="250" text-anchor="middle" font-size="14" font-weight="bold">todo_manager</text>
+  <text x="200" y="270" text-anchor="middle" font-size="11">Python-Paket (src/todo_manager)</text>
+  <text x="200" y="288" text-anchor="middle" font-size="11">Start Browser: todo-web</text>
+  <text x="200" y="304" text-anchor="middle" font-size="11">Start Kommandozeile: todo</text>
 
   <!-- Ausführungsumgebung Dateisystem -->
   <polygon points="420,150 432,138 667,138 655,150" fill="#eef2f7" stroke="#333"/>
@@ -35,8 +36,25 @@
   <text x="537" y="260" text-anchor="middle" font-size="14" font-weight="bold">tasks.json</text>
   <text x="537" y="280" text-anchor="middle" font-size="11">~/.todo-manager/tasks.json</text>
 
-  <!-- Kommunikationspfad -->
+  <!-- Kommunikationspfad Python – Dateisystem -->
   <line x1="330" y1="285" x2="420" y2="285" stroke="#333" stroke-width="1.5"/>
-  <text x="381" y="258" text-anchor="middle" font-size="11">Datei-E/A</text>
-  <text x="381" y="274" text-anchor="middle" font-size="11">(lokal, JSON)</text>
+  <text x="375" y="258" text-anchor="middle" font-size="11">Datei-E/A</text>
+  <text x="375" y="274" text-anchor="middle" font-size="11">(lokal, JSON)</text>
+
+  <!-- Ausführungsumgebung Webbrowser (CR-02) -->
+  <polygon points="70,400 82,388 342,388 330,400" fill="#eef2f7" stroke="#333"/>
+  <polygon points="330,400 342,388 342,478 330,490" fill="#e2e8f0" stroke="#333"/>
+  <rect x="70" y="400" width="260" height="90" fill="#fff" stroke="#333" stroke-width="1.5"/>
+  <text x="84" y="422" font-size="11">«execution environment»</text>
+  <text x="84" y="440" font-size="14" font-weight="bold">Webbrowser</text>
+  <text x="84" y="460" font-size="11">z. B. Edge, Chrome, Firefox</text>
+  <text x="84" y="476" font-size="11">zeigt die Seiten an (kein JavaScript nötig)</text>
+
+  <!-- Kommunikationspfad Browser – Python -->
+  <line x1="200" y1="340" x2="200" y2="400" stroke="#333" stroke-width="1.5"/>
+  <text x="212" y="364" font-size="11">«HTTP»</text>
+  <text x="212" y="380" font-size="11">nur 127.0.0.1:8000 (Loopback)</text>
+
+  <text x="420" y="430" font-size="11" fill="#4a6078">Keine Verbindung zu anderen Rechnern (NFR-05).</text>
+  <text x="420" y="446" font-size="11" fill="#4a6078">Der Datenverkehr verlässt den Rechner nicht.</text>
 </svg>
