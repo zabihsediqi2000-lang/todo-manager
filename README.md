@@ -18,6 +18,8 @@ Ein kleiner To-do-Manager zum Organisieren von Aufgaben mit Prioritäten, Friste
 | `docs/traceability.md` | Traceability-Matrix: Anforderung → Entwurf → Code → Test |
 | `docs/reflexion.md` | Reflexion zum Projekt |
 | `docs/ki-nutzung.md` | Offenlegung der KI-Nutzung |
+| `docs/coding-standard.md` | Coding-Standard (geprüft mit ruff) |
+| `pyproject.toml` | Projekt- und Werkzeugkonfiguration |
 | `src/todo_manager/` | Quellcode (Python) |
 | `tests/` | Automatisierte Tests |
 | `CHANGELOG.md` | Änderungen je Release |

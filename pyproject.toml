@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "todo-manager"
+version = "0.3.0.dev0"
+description = "Kleiner To-do-Manager für die Kommandozeile: Aufgaben mit Prioritäten, Fristen und Status."
+readme = "README.md"
+requires-python = ">=3.12"
+# Laufzeit ohne Drittanbieter-Pakete (ADR-003, ADR-005)
+dependencies = []
+
+[project.optional-dependencies]
+# Nur für die Entwicklung (ADR-005)
+dev = [
+    "pytest>=8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+todo = "todo_manager.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# --- Tests (ADR-005) ---------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-ra"
+
+# Messbereich für NFR-06: Kernlogik ohne Kommandozeilen-Oberfläche (ADR-005)
+[tool.coverage.run]
+source = ["todo_manager"]
+omit = [
+    "*/todo_manager/cli.py",
+    "*/todo_manager/__main__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+
+# --- Coding-Standard (docs/coding-standard.md, NFR-07) -------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle (PEP 8)
+    "F",       # pyflakes (z. B. unbenutzte Importe)
+    "I",       # Reihenfolge der Importe
+    "N",       # Namenskonventionen (PEP 8)
+    "UP",      # moderne Python-Syntax
+    "B",       # häufige Fehlerquellen (flake8-bugbear)
+    "SIM",     # Vereinfachungen
+    "D",       # Docstrings (pydocstyle)
+]
+ignore = [
+    "D105",  # keine Pflicht-Docstrings für __str__ usw.
+    "D107",  # __init__ wird im Klassen-Docstring beschrieben
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Testfunktionen erklären sich über ihren Namen
+"tests/**" = ["D"]

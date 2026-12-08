@@ -1,0 +1,308 @@
+"""Domänenmodell des To-do-Managers (Komponente „Domain“, Geschäftslogikschicht).
+
+Enthält die fachlichen Begriffe aus dem Glossar: Aufgabe, Priorität, Status und die
+Sammlung aller Aufgaben, dazu die fachlichen Ausnahmen. Das Modul importiert kein
+anderes Projektmodul (Detailentwurf 1.4).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date
+from enum import Enum
+from pathlib import Path
+
+# Glossar „Titel“ / „Beschreibung“; auch für Hilfetexte verwendet (DRY)
+MAX_TITLE_LENGTH = 100
+MAX_DESCRIPTION_LENGTH = 500
+
+
+# --- Ausnahmen (Detailentwurf 1.2) -------------------------------------------
+
+
+class TodoError(Exception):
+    """Oberklasse aller fachlichen Fehler; die CLI fängt sie an einer Stelle ab.
+
+    Attributes:
+        message: Deutsche Meldung für den Nutzer.
+    """
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class ValidationError(TodoError):
+    """Eine Eingabe oder ein gespeicherter Wert verletzt eine fachliche Regel."""
+
+
+class TaskNotFoundError(TodoError):
+    """Es gibt keine Aufgabe mit der angegebenen ID (REQ-08).
+
+    Attributes:
+        task_id: Die gesuchte, nicht vorhandene ID.
+    """
+
+    def __init__(self, task_id: int) -> None:
+        super().__init__(f"Aufgabe mit ID {task_id} nicht gefunden.")
+        self.task_id = task_id
+
+
+class StorageError(TodoError):
+    """Die Datendatei kann nicht gelesen oder geschrieben werden (NFR-02).
+
+    Attributes:
+        path: Pfad der betroffenen Datendatei.
+    """
+
+    def __init__(self, path: Path, message: str) -> None:
+        super().__init__(message)
+        self.path = path
+
+
+# --- Aufzählungen ---------------------------------------------------------------
+
+
+def _allowed_values(enum_class: type[Enum]) -> str:
+    """Liefert die erlaubten Werte einer Aufzählung für Fehlermeldungen."""
+    return ", ".join(member.value for member in enum_class)
+
+
+def _lookup(enum_class: type[Enum], text: str) -> Enum | None:
+    """Sucht ein Element anhand seines Textes ohne Beachtung der Groß-/Kleinschreibung."""
+    wanted = text.strip().casefold()
+    for member in enum_class:
+        if member.value.casefold() == wanted:
+            return member
+    return None
+
+
+class Priority(Enum):
+    """Priorität einer Aufgabe (REQ-10). Der Wert ist die Schreibweise aus dem Glossar."""
+
+    HIGH = "hoch"
+    MEDIUM = "mittel"
+    LOW = "niedrig"
+
+    def rank(self) -> int:
+        """Liefert die Rangfolge für die Sortierung: hoch = 0, mittel = 1, niedrig = 2 (REQ-17)."""
+        return list(Priority).index(self)
+
+    @classmethod
+    def from_text(cls, text: str) -> Priority:
+        """Wandelt eine Eingabe wie „HOCH“ in eine Priorität um (Glossar „Erlaubter Wert“).
+
+        Args:
+            text: Eingabe des Nutzers; Groß-/Kleinschreibung ist egal.
+
+        Returns:
+            Die passende Priorität.
+
+        Raises:
+            ValidationError: Wenn der Text keiner erlaubten Priorität entspricht.
+        """
+        member = _lookup(cls, text)
+        if member is None:
+            raise ValidationError(f"Ungültige Priorität „{text}“. Erlaubt: {_allowed_values(cls)}.")
+        return member
+
+
+class Status(Enum):
+    """Bearbeitungsstand einer Aufgabe (REQ-13). Der Wert ist die Schreibweise aus dem Glossar."""
+
+    OPEN = "offen"
+    IN_PROGRESS = "in Bearbeitung"
+    DONE = "erledigt"
+
+    @classmethod
+    def from_text(cls, text: str) -> Status:
+        """Wandelt eine Eingabe wie „Erledigt“ in einen Status um (Glossar „Erlaubter Wert“).
+
+        Args:
+            text: Eingabe des Nutzers; Groß-/Kleinschreibung ist egal.
+
+        Returns:
+            Der passende Status.
+
+        Raises:
+            ValidationError: Wenn der Text keinem erlaubten Status entspricht.
+        """
+        member = _lookup(cls, text)
+        if member is None:
+            raise ValidationError(f"Ungültiger Status „{text}“. Erlaubt: {_allowed_values(cls)}.")
+        return member
+
+
+class SortKey(Enum):
+    """Sortierkriterium der Aufgabenliste (REQ-17); der Wert ist der Text in der CLI."""
+
+    DUE = "frist"
+    PRIORITY = "prioritaet"
+
+
+# --- Aufgabe --------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Task:
+    """Eine Aufgabe (Glossar „Aufgabe“). Unveränderlich; Änderungen erzeugen ein neues Objekt.
+
+    Der Konstruktor prüft die Invarianten. Weil ``dataclasses.replace`` ihn erneut
+    durchläuft, gilt das auch für jede Änderung: Ein ungültiges ``Task``-Objekt gibt es nicht.
+
+    Attributes:
+        id: Eindeutige ID, mindestens 1 (REQ-03).
+        title: Titel ohne Leerzeichen am Rand, 1 bis 100 Zeichen (REQ-02).
+        description: Beschreibung mit höchstens 500 Zeichen, leer erlaubt (REQ-06).
+        priority: Priorität (REQ-05, REQ-10).
+        due: Frist oder ``None`` für „keine Frist“ (REQ-11).
+        status: Bearbeitungsstand (REQ-05, REQ-13).
+
+    Raises:
+        ValidationError: Wenn eine Invariante verletzt ist.
+    """
+
+    id: int
+    title: str
+    description: str = ""
+    priority: Priority = Priority.MEDIUM
+    due: date | None = None
+    status: Status = Status.OPEN
+
+    def __post_init__(self) -> None:
+        """Prüft die Invarianten (Detailentwurf 1.3, Notiz am Klassendiagramm)."""
+        if self.id < 1:
+            raise ValidationError(f"Ungültige ID {self.id}. Eine ID ist mindestens 1.")
+        if not self.title.strip():
+            raise ValidationError("Der Titel darf nicht leer sein.")
+        if self.title != self.title.strip():
+            raise ValidationError("Der Titel darf nicht mit Leerzeichen beginnen oder enden.")
+        if len(self.title) > MAX_TITLE_LENGTH:
+            raise ValidationError(
+                f"Der Titel darf höchstens {MAX_TITLE_LENGTH} Zeichen lang sein "
+                f"(eingegeben: {len(self.title)})."
+            )
+        if len(self.description) > MAX_DESCRIPTION_LENGTH:
+            raise ValidationError(
+                f"Die Beschreibung darf höchstens {MAX_DESCRIPTION_LENGTH} Zeichen lang sein "
+                f"(eingegeben: {len(self.description)})."
+            )
+
+    def is_overdue(self, today: date) -> bool:
+        """Prüft, ob die Aufgabe überfällig ist (Glossar „Überfällig“, REQ-18).
+
+        Args:
+            today: Das heutige Datum; wird übergeben, damit die Regel ohne Uhr testbar ist.
+
+        Returns:
+            ``True``, wenn eine Frist gesetzt ist, sie vor ``today`` liegt und die Aufgabe
+            nicht erledigt ist.
+        """
+        return self.due is not None and self.due < today and self.status is not Status.DONE
+
+
+@dataclass(frozen=True)
+class TaskInfo:
+    """Eine Aufgabe zusammen mit der berechneten Angabe, ob sie überfällig ist.
+
+    So braucht die Kommandozeile weder eine Uhr noch die Geschäftsregel (REQ-18, REQ-21).
+
+    Attributes:
+        task: Die Aufgabe.
+        is_overdue: Ob die Aufgabe am Abfragetag überfällig ist.
+    """
+
+    task: Task
+    is_overdue: bool
+
+
+# --- Sammlung aller Aufgaben ------------------------------------------------------
+
+
+class TaskCollection:
+    """Alle gespeicherten Aufgaben und der Zähler für die nächste ID.
+
+    Die Suche nach einer ID gibt es nur hier (DRY). IDs gelöschter Aufgaben werden nie
+    wiederverwendet, weil der Zähler beim Löschen nicht zurückgesetzt wird (REQ-03).
+
+    Args:
+        tasks: Vorhandene Aufgaben.
+        next_id: Nächste zu vergebende ID; muss größer als jede vorhandene ID sein.
+
+    Raises:
+        ValueError: Wenn IDs doppelt sind oder ``next_id`` nicht passt. Das ist ein
+            Programmier- oder Datenfehler, keine Nutzereingabe.
+    """
+
+    def __init__(self, tasks: Iterable[Task] = (), next_id: int = 1) -> None:
+        self._tasks: dict[int, Task] = {}
+        for task in tasks:
+            if task.id in self._tasks:
+                raise ValueError(f"ID {task.id} kommt mehrfach vor.")
+            self._tasks[task.id] = task
+        if next_id < 1 or any(task_id >= next_id for task_id in self._tasks):
+            raise ValueError(f"next_id {next_id} muss größer als jede vorhandene ID sein.")
+        self._next_id = next_id
+
+    def next_id(self) -> int:
+        """Liefert die nächste zu vergebende ID, ohne sie zu verbrauchen."""
+        return self._next_id
+
+    def issue_id(self) -> int:
+        """Gibt die nächste ID aus und erhöht den Zähler (REQ-03).
+
+        Returns:
+            Eine ID, die noch nie vergeben wurde.
+        """
+        task_id = self._next_id
+        self._next_id += 1
+        return task_id
+
+    def add(self, task: Task) -> None:
+        """Fügt eine neue Aufgabe hinzu.
+
+        Args:
+            task: Aufgabe mit einer zuvor über ``issue_id`` vergebenen ID.
+
+        Raises:
+            ValueError: Wenn die ID schon belegt ist oder nicht über ``issue_id`` vergeben wurde.
+        """
+        if task.id in self._tasks:
+            raise ValueError(f"ID {task.id} ist bereits vergeben.")
+        if task.id >= self._next_id:
+            raise ValueError(f"ID {task.id} wurde nicht über issue_id() vergeben.")
+        self._tasks[task.id] = task
+
+    def get(self, task_id: int) -> Task:
+        """Liefert die Aufgabe mit der angegebenen ID.
+
+        Raises:
+            TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
+        """
+        try:
+            return self._tasks[task_id]
+        except KeyError:
+            raise TaskNotFoundError(task_id) from None
+
+    def replace(self, task: Task) -> None:
+        """Ersetzt eine vorhandene Aufgabe durch ihre geänderte Fassung (gleiche ID).
+
+        Raises:
+            TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
+        """
+        self.get(task.id)
+        self._tasks[task.id] = task
+
+    def remove(self, task_id: int) -> None:
+        """Entfernt die Aufgabe mit der angegebenen ID; der ID-Zähler bleibt unverändert.
+
+        Raises:
+            TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
+        """
+        self.get(task_id)
+        del self._tasks[task_id]
+
+    def all(self) -> list[Task]:
+        """Liefert alle Aufgaben aufsteigend nach ID (REQ-14)."""
+        return [self._tasks[task_id] for task_id in sorted(self._tasks)]
