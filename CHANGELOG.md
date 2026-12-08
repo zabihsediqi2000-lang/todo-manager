@@ -18,6 +18,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - **Weboberfläche (CR-02, #26):** Bedienung im Browser mit modernem Design (Hell- und Dunkelmodus, auch auf schmalen Bildschirmen), gestartet mit `todo-web`. Neue Präsentationskomponente `web.py`, `web_views.py`, `web_main.py`, `static/style.css` mit `http.server` aus der Standardbibliothek (ADR-006). Nur über `127.0.0.1` erreichbar; Anfragen fremder Seiten werden abgelehnt. Geschäftslogik, Datenzugriff und Kommandozeile bleiben unverändert.
 - Änderungsanforderung CR-02 mit Impact-Analyse; RB-05, NFR-03, NFR-05, NFR-06, A-02, REQ-09 angepasst; neu REQ-22, EP-05, US-13 mit AK-13.1 bis AK-13.4
 - Tests der Weboberfläche (`tests/unit/test_web.py`) und Integrationstests mit echtem Server (`tests/integration/test_web_server.py`)
+- Traceability-Matrix `docs/traceability.md` (#38): Ziele → Epics, jede Anforderung REQ-01 bis REQ-22 und NFR-01 bis NFR-08 bis Code und Test, jedes Modul zurück zur Anforderung, CR-01 und CR-02
 - Impact-Analyse der Änderung CR-01 „Detailanzeige“ in `docs/change-request.md` (#10)
 - Zustandsdiagramm für den Status einer Aufgabe im Detailentwurf (#10)
 - Akzeptanzkriterien AK-01.6, AK-04.3, AK-06.2, AK-06.3, AK-11.2 (#10)
