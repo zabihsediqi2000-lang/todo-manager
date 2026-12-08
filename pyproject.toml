@@ -64,6 +64,10 @@ ignore = [
     "D107",  # __init__ wird im Klassen-Docstring beschrieben
 ]
 
+[tool.ruff.lint.isort]
+# tests/doubles.py ist ein Modul des Projekts, kein Drittanbieter-Paket
+known-first-party = ["todo_manager", "doubles"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
