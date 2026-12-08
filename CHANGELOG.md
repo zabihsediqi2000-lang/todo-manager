@@ -7,6 +7,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ### Hinzugefügt
 - Projektgerüst `pyproject.toml` mit Einstiegspunkt `todo`, Entwicklungswerkzeugen und Messbereich für NFR-06 (#15)
+- Datenzugriff (#18): `JsonTaskRepository` mit Schemaprüfung beim Laden und atomarem Speichern (NFR-02), `default_data_path()` mit `TODO_MANAGER_FILE`, `SystemClock`; Test-Doubles `InMemoryTaskRepository` und `FixedClock`; Tests inkl. simuliertem Abbruch beim Speichern und Vertragstests, die für Datei und Attrappe gleich gelten
 - Coding-Standard in `docs/coding-standard.md`, geprüft mit ruff (#15)
 - Domänenmodell `src/todo_manager/model.py` (Priority, Status, SortKey, Task mit Invarianten, TaskInfo, TaskCollection, Ausnahmen) mit Unit-Tests (#15)
 - Impact-Analyse der Änderung CR-01 „Detailanzeige“ in `docs/change-request.md` (#10)
