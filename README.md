@@ -1,5 +1,7 @@
 # To-do-Manager
 
+[![CI](https://github.com/zabihsediqi2000-lang/todo-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/zabihsediqi2000-lang/todo-manager/actions/workflows/ci.yml)
+
 Einzelprojekt im Modul **Software Engineering (WS 2026/27)**, Hochschule Flensburg, Prof. Dr. Kai Petersen.
 
 Ein kleiner To-do-Manager zum Organisieren von Aufgaben mit Prioritäten, Fristen und Status.
@@ -63,6 +65,8 @@ pytest --cov
 # Coding-Standard prüfen (docs/coding-standard.md, NFR-07)
 ruff check .
 ```
+
+Dieselben Prüfungen laufen bei jedem Push und Pull Request automatisch auf GitHub unter Windows und Ubuntu 24.04 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), NFR-08). Der Lauf schlägt fehl, wenn die Abdeckung der Kernlogik unter 80 % fällt (NFR-06).
 
 ## Start im Browser
 
