@@ -4,7 +4,7 @@ Einzelprojekt im Modul **Software Engineering (WS 2026/27)**, Hochschule Flensbu
 
 Ein kleiner To-do-Manager zum Organisieren von Aufgaben mit Prioritäten, Fristen und Status.
 
-> Status: in Entwicklung. Installation und Tests sind unten beschrieben; Start und Bedienung werden ergänzt, sobald die Kommandozeilen-Oberfläche existiert.
+> Status: in Entwicklung (Version 0.3). Alle Befehle aus dem Detailentwurf sind lauffähig.
 
 ## Repository-Struktur
 
@@ -66,4 +66,37 @@ ruff check .
 
 ## Start und Bedienung
 
-_Folgt mit Release v0.3._ Die Kommandozeilen-Oberfläche (Befehl `todo`) ist noch nicht implementiert.
+Bei aktivierter virtueller Umgebung startet das Programm mit `todo` (alternativ `python -m todo_manager`). Jeder Aufruf führt einen Befehl aus:
+
+| Befehl | Wirkung | Beispiel |
+|---|---|---|
+| `neu TITEL [-b TEXT] [-p PRIORITÄT] [-f TT.MM.JJJJ]` | Aufgabe anlegen (Standard: Priorität „mittel“, Status „offen“) | `todo neu "Steuer abgeben" -p hoch -f 31.07.2027` |
+| `bearbeiten ID [-t TITEL] [-b TEXT] [-p PRIORITÄT] [-f TT.MM.JJJJ \| --keine-frist]` | nur die angegebenen Felder ändern | `todo bearbeiten 1 -f 01.08.2027` |
+| `status ID STATUS` | Status setzen: offen, in Bearbeitung, erledigt | `todo status 1 erledigt` |
+| `liste [--status STATUS] [--prioritaet PRIORITÄT] [--sortieren {frist,prioritaet}]` | Aufgaben als Tabelle, gefiltert und sortiert | `todo liste --status offen --sortieren frist` |
+| `zeigen ID` | eine Aufgabe mit allen Feldern | `todo zeigen 1` |
+| `loeschen ID` | Aufgabe löschen, nur nach Bestätigung mit „j“ | `todo loeschen 1` |
+
+Priorität und Status dürfen groß oder klein geschrieben werden. Texte mit Leerzeichen gehören in Anführungszeichen. Die Hilfe zeigt `todo --help` bzw. `todo BEFEHL --help`.
+
+Beispiel:
+
+```text
+> todo neu "Steuer abgeben" -p hoch -f 31.07.2027
+Aufgabe 1 angelegt.
+> todo neu Einkaufen -f 05.12.2026
+Aufgabe 2 angelegt.
+> todo liste
+ID | Titel          | Priorität | Frist                 | Status
+---+----------------+-----------+-----------------------+-------
+ 1 | Steuer abgeben | hoch      | 31.07.2027            | offen
+ 2 | Einkaufen      | mittel    | 05.12.2026 ÜBERFÄLLIG | offen
+```
+
+**Datendatei:** Die Aufgaben stehen in `~/.todo-manager/tasks.json` (unter Windows `C:\Users\NAME\.todo-manager\tasks.json`). Mit der Umgebungsvariable `TODO_MANAGER_FILE` lässt sich eine andere Datei wählen, z. B. zum Ausprobieren:
+
+```powershell
+$env:TODO_MANAGER_FILE = "$env:TEMP\todo-test.json"
+```
+
+**Exit-Codes:** 0 = Erfolg, 1 = fachlicher Fehler (z. B. unbekannte ID, ungültige Frist), 2 = falsche Befehlssyntax.

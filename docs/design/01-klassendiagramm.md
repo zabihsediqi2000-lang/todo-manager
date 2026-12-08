@@ -263,7 +263,15 @@ Gestartet wird mit `todo` (Eintrag in `pyproject.toml`) oder `python -m todo_man
 | `liste [--status STATUS] [--prioritaet PRIORITÄT] [--sortieren {frist,prioritaet}]` | `todo liste --status offen --sortieren frist` | UC-05, 07, 08; REQ-14–18 |
 | `zeigen ID` | `todo zeigen 3` | UC-09; REQ-08, 21 |
 
-Optionen haben eine Kurz- und eine Langform (`-p` / `--prioritaet`, `-f` / `--frist`, `-b` / `--beschreibung`, `-t` / `--titel`). Ausgaben bei Erfolg: „Aufgabe 3 angelegt.“, „Aufgabe 3 geändert.“, „Aufgabe 3 gelöscht.“, „Löschen abgebrochen.“, „Status von Aufgabe 3: erledigt.“
+Optionen haben eine Kurz- und eine Langform (`-p` / `--prioritaet`, `-f` / `--frist`, `-b` / `--beschreibung`, `-t` / `--titel`).
+
+**Festlegungen bei der Implementierung (#24):**
+- `status ID STATUS` nimmt den Status auch ohne Anführungszeichen an (`todo status 3 in Bearbeitung`); die Wörter werden zusammengesetzt.
+- `bearbeiten ID` ohne jede Option ist ein Fehler mit Beispiel („Keine Änderung angegeben. …“, Exit-Code 1). `-f` und `--keine-frist` zugleich lehnt `argparse` ab (Exit-Code 2).
+- Eine ID, die keine Zahl ist, lehnt `argparse` mit deutscher Meldung ab („ungültige ID „abc“ …“, Exit-Code 2). Die übrigen Syntaxfehler von `argparse` bleiben englisch ([ADR-003](../architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md), Konsequenzen); Überschriften und Hilfetexte sind deutsch.
+- Die Löschbestätigung ignoriert Leerzeichen am Rand und ein Byte-Order-Mark, das Windows PowerShell beim Weiterleiten (`"j" | todo loeschen 3`) voranstellt. Ohne Eingabe (Dateiende) wird abgebrochen.
+- In der Tabelle steht eine fehlende Frist wie in der Detailanzeige als „–“.
+- Zusätzliche private Hilfen, die das Diagramm der Lesbarkeit halber nicht zeigt: `_add_field_options` (gemeinsame Optionen von `neu` und `bearbeiten`, DRY), `_format_due` (Frist mit „ÜBERFÄLLIG“ für Tabelle und Details), `_print`/`_print_error` sowie die Modulfunktion `_parse_id` und die Klassen `_Parser`/`_GermanHelpFormatter` für deutsche Hilfetexte. Ausgaben bei Erfolg: „Aufgabe 3 angelegt.“, „Aufgabe 3 geändert.“, „Aufgabe 3 gelöscht.“, „Löschen abgebrochen.“, „Status von Aufgabe 3: erledigt.“
 
 **Tabellenausgabe (REQ-14, REQ-18):** Spalten `ID | Titel | Priorität | Frist | Status`, Frist als TT.MM.JJJJ. Bei überfälligen Aufgaben steht hinter der Frist „ÜBERFÄLLIG“, z. B. `05.12.2026 ÜBERFÄLLIG`. Ist die Liste leer, erscheint ohne Filter „Keine Aufgaben vorhanden.“ (REQ-15) und mit Filter „Keine Aufgaben passend zum Filter.“. Die zweite Meldung legt der Entwurf fest, weil REQ-15 nur den Fall „keine Aufgaben gespeichert“ regelt.
 **Detailausgabe (REQ-21):** eine Zeile je Feld, fehlende Werte als „–“:
