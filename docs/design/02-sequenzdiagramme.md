@@ -11,6 +11,7 @@ Die Sequenzdiagramme zeigen, wie die Objekte aus dem [Klassendiagramm](01-klasse
 | [2.3 sd Aufgabe löschen](#23-sd-aufgabe-löschen-uc-03) | UC-03 | einzige Aktion, die nicht rückgängig zu machen ist; Dialog mit dem Nutzer |
 | [2.4 sd Speichern](#24-sd-speichern-atomares-schreiben) | Teil von UC-01 bis UC-04 | wichtigster Qualitätsmechanismus (NFR-02) |
 | [2.5 Zustandsdiagramm Status](#25-zustandsdiagramm-status-einer-aufgabe) | UC-01, UC-03, UC-04 | Lebenszyklus einer Aufgabe; macht REQ-13 (jeder Wechsel erlaubt) sichtbar |
+| [2.6 sd Aufgabe anlegen im Browser](#26-sd-aufgabe-anlegen-im-browser-uc-01-cr-02) | UC-01 über die Weboberfläche | zeigt, dass Web denselben `TaskService` aufruft wie die CLI, dazu Schutz vor fremden Seiten und Post/Redirect/Get (CR-02) |
 
 ## 2.1 sd Aufgabe anlegen (UC-01)
 
@@ -180,5 +181,46 @@ stateDiagram-v2
 |---|---|
 | Jede neue Aufgabe beginnt im Zustand **offen**. | REQ-05 |
 | Von jedem Zustand ist jeder andere erreichbar, auch zurück von **erledigt** (Wiederöffnen). Das Setzen des bereits aktuellen Status ist erlaubt und ändert nichts. | REQ-13, AK-06.3 |
-| Gelöscht werden kann in jedem Zustand, nur nach Bestätigung mit „j“. | REQ-09 |
+| Gelöscht werden kann in jedem Zustand, nur nach Bestätigung (CLI: „j“, Web: „Ja, löschen“). | REQ-09 |
 | „Überfällig“ ist **kein** eigener Zustand, sondern wird bei jeder Anzeige aus Frist, Status und aktuellem Datum berechnet (`Task.is_overdue`). Deshalb wird es nicht gespeichert und kann nicht veralten. | REQ-18, Glossar |
+
+## 2.6 sd Aufgabe anlegen im Browser (UC-01, CR-02)
+
+```mermaid
+sequenceDiagram
+    actor N as Nutzer
+    participant B as Webbrowser
+    participant H as :Handler
+    participant W as :WebInterface
+    participant S as :TaskService
+
+    N->>B: Formular ausfüllen, „Anlegen“ klicken
+    B->>H: POST /aufgaben (titel, prioritaet, frist)
+    H->>H: Host und Origin prüfen, Größe ≤ 64 KB
+    alt fremde Seite oder zu groß
+        H-->>B: 403 bzw. 413 mit Fehlerseite (nichts gespeichert)
+    else Anfrage in Ordnung
+        H->>W: handle("POST", "/aufgaben", form)
+        W->>W: Priority.from_text(...), parse_due(...)
+        W->>S: create_task("Einkaufen", "", Priority.HIGH, 2026-12-18)
+        Note over S: weiter wie in sd Aufgabe anlegen (2.1): laden, ID, Task prüfen, speichern
+        alt ValidationError (Format oder Regel)
+            S-->>W: ValidationError
+            W-->>H: Response 400: Liste mit Meldung und eingegebenen Werten
+            H-->>B: 400
+        else gültig
+            S-->>W: task (ID 3)
+            W-->>H: Response 303, Location: /?erfolg=angelegt&id=3
+            H-->>B: 303
+            B->>H: GET /?erfolg=angelegt&id=3
+            H->>W: handle("GET", "/?erfolg=angelegt&id=3")
+            W->>S: list_tasks(None, None, None)
+            S-->>W: list[TaskInfo]
+            W-->>H: Response 200: Liste mit „Aufgabe 3 angelegt.“
+            H-->>B: 200
+            B-->>N: Seite anzeigen
+        end
+    end
+```
+
+**Bezug:** REQ-22 (Bedienung im Browser), NFR-05 (nur eigene Seite, [ADR-006](../architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)) sowie dieselben REQs wie in 2.1. Der Vergleich mit 2.1 zeigt den Nutzen der Schichten: Ab dem Aufruf `create_task` ist der Ablauf **identisch**; nur Eingabe und Ausgabe unterscheiden sich. Der `Handler` übersetzt nur zwischen HTTP und `WebInterface`. Darum lässt sich `WebInterface.handle` ohne Server testen. Die Weiterleitung (303) verhindert, dass „Neu laden“ die Aufgabe ein zweites Mal anlegt.

@@ -2,7 +2,7 @@
 
 | Feld | Inhalt |
 |---|---|
-| **Status** | Akzeptiert (07.12.2026) |
+| **Status** | Akzeptiert (07.12.2026); Nachtrag zu CR-02 (08.12.2026) |
 | **Entscheidungsebene** | Architekturstil |
 | **Betrifft** | NFR-04, NFR-06, QS-1, QS-3 |
 
@@ -46,3 +46,7 @@ Wir verwenden eine **Schichtenarchitektur mit drei Schichten**: **Präsentation*
 - − Einfache Änderungen (z. B. ein neues Feld) können **alle drei Schichten** betreffen: Eingabe, Regel, Speicherung.
 - − Jeder Aufruf läuft durch alle Schichten (Overhead durch Schichtwechsel). Bei 1.000 Aufgaben ist das vernachlässigbar (NFR-01).
 - − Die Schichtregeln werden nicht automatisch erzwungen. Sie müssen im Code-Review eingehalten werden.
+
+## Nachtrag zu CR-02 (08.12.2026)
+
+Der Kontext oben beschreibt den Stand vom 07.12.2026 („Kommandozeilenprogramm“) und bleibt als Entscheidungsgrundlage unverändert stehen. Mit [CR-02](../../change-request.md#cr-02-bedienung-im-browser) kam die Bedienung im Browser hinzu. Die Präsentationsschicht hat jetzt **zwei Komponenten**, CLI und Web ([ADR-006](ADR-006-weboberflaeche-mit-http-server.md)). Die oben vorhergesagte positive Konsequenz „eine spätere grafische Oberfläche … ohne die Logik zu ändern“ ist eingetreten: Geschäftslogik und Datenzugriff blieben unverändert (siehe [02-architekturstil.md, 2.5](../02-architekturstil.md#25-bewährung-bei-der-änderung-cr-02)). Die Entscheidung bleibt deshalb gültig.
