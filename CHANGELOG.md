@@ -6,6 +6,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 ## [Unreleased]
 
 ### Hinzugefügt
+- Projektgerüst `pyproject.toml` mit Einstiegspunkt `todo`, Entwicklungswerkzeugen und Messbereich für NFR-06 (#15)
+- Coding-Standard in `docs/coding-standard.md`, geprüft mit ruff (#15)
+- Domänenmodell `src/todo_manager/model.py` (Priority, Status, SortKey, Task mit Invarianten, TaskInfo, TaskCollection, Ausnahmen) mit Unit-Tests (#15)
 - Impact-Analyse der Änderung CR-01 „Detailanzeige“ in `docs/change-request.md` (#10)
 - Zustandsdiagramm für den Status einer Aufgabe im Detailentwurf (#10)
 - Akzeptanzkriterien AK-01.6, AK-04.3, AK-06.2, AK-06.3, AK-11.2 (#10)
