@@ -18,7 +18,7 @@ Das Modalverb drückt die Verbindlichkeit aus. Hier wird durchgängig **„muss�
 | **REQ-06** | Das System muss dem Nutzer die Möglichkeit bieten, einer Aufgabe optional eine Beschreibung mit höchstens 500 Zeichen zu geben. Falls die Beschreibung länger als 500 Zeichen ist, muss das System das Anlegen bzw. Ändern ablehnen und die erlaubte Höchstlänge anzeigen. | US-01, US-02 | UC-01, UC-02 |
 | **REQ-07** | Das System muss dem Nutzer die Möglichkeit bieten, Titel, Beschreibung, Priorität und Frist einer bestehenden Aufgabe über ihre ID zu ändern, ohne die übrigen Felder zu verändern. | US-02 | UC-02 |
 | **REQ-08** | Falls keine Aufgabe mit der angegebenen ID existiert, muss das System die Meldung „Aufgabe mit ID ‹ID› nicht gefunden.“ anzeigen und darf keine Daten verändern. | US-02, US-03, US-06, US-12 | UC-06 |
-| **REQ-09** | Das System muss dem Nutzer die Möglichkeit bieten, eine Aufgabe über ihre ID zu löschen. Vor dem Löschen muss das System den Titel anzeigen und eine Bestätigung verlangen. Das System darf die Aufgabe nur löschen, falls der Nutzer „j“ eingibt; bei jeder anderen Eingabe muss das System das Löschen abbrechen. | US-03 | UC-03 |
+| **REQ-09** | Das System muss dem Nutzer die Möglichkeit bieten, eine Aufgabe über ihre ID zu löschen. Vor dem Löschen muss das System den Titel anzeigen und eine Bestätigung verlangen. Das System darf die Aufgabe nur löschen, falls der Nutzer „j“ eingibt; bei jeder anderen Eingabe muss das System das Löschen abbrechen. In der Weboberfläche ersetzt die Schaltfläche „Ja, löschen“ die Eingabe „j“, „Abbrechen“ jede andere Eingabe. *(ergänzt durch CR-02)* | US-03 | UC-03 |
 | **REQ-10** | Das System muss dem Nutzer die Möglichkeit bieten, die Priorität einer Aufgabe auf genau einen der Werte „hoch“, „mittel“ oder „niedrig“ zu setzen (Groß-/Kleinschreibung beliebig, siehe Glossar „Erlaubter Wert“). Falls ein anderer Wert eingegeben wird, muss das System die Eingabe ablehnen und die erlaubten Werte anzeigen. | US-04 | UC-01, UC-02 |
 | **REQ-11** | Das System muss dem Nutzer die Möglichkeit bieten, einer Aufgabe eine Frist als Datum im Format TT.MM.JJJJ zu geben, die Frist zu ändern oder zu entfernen. | US-05 | UC-01, UC-02 |
 | **REQ-12** | Falls die eingegebene Frist kein gültiges Kalenderdatum im Format TT.MM.JJJJ ist, muss das System die Eingabe ablehnen und das erwartete Format mit einem Beispiel anzeigen. | US-05 | UC-01, UC-02 |
@@ -31,6 +31,7 @@ Das Modalverb drückt die Verbindlichkeit aus. Hier wird durchgängig **„muss�
 | **REQ-19** | Das System muss jede erfolgreiche Änderung (Anlegen, Bearbeiten, Löschen, Statuswechsel) sofort im Datenspeicher sichern. | US-11 | UC-01 bis UC-04 |
 | **REQ-20** | Das System muss beim Start alle gespeicherten Aufgaben aus dem Datenspeicher laden. Falls noch kein Datenspeicher existiert, muss das System mit einer leeren Aufgabenliste starten. | US-11 | UC-01 bis UC-05, UC-09 |
 | **REQ-21** | Das System muss dem Nutzer die Möglichkeit bieten, eine einzelne Aufgabe über ihre ID mit allen Feldern (ID, Titel, Beschreibung, Priorität, Frist, Status) anzuzeigen. Fehlende Werte (keine Beschreibung, keine Frist) muss das System als „–“ anzeigen. Falls die Aufgabe überfällig ist, muss das System sie mit „ÜBERFÄLLIG“ kennzeichnen. | US-12 | UC-09 |
+| **REQ-22** | Das System muss dem Nutzer die Möglichkeit bieten, alle Funktionen aus REQ-01 bis REQ-21 in einem Webbrowser zu nutzen. Kommandozeile und Weboberfläche müssen denselben Datenspeicher verwenden. *(neu durch CR-02)* | US-13 | UC-01 bis UC-09 |
 
 ## Verfeinerung: User Story → detaillierte Anforderungen
 
@@ -48,3 +49,4 @@ Das Modalverb drückt die Verbindlichkeit aus. Hier wird durchgängig **„muss�
 | US-10 Überfällige erkennen | REQ-18 |
 | US-11 Dauerhaft speichern | REQ-19, REQ-20 |
 | US-12 Aufgabe im Detail anzeigen | REQ-08, REQ-21 |
+| US-13 Im Browser bedienen | REQ-22, NFR-05 |

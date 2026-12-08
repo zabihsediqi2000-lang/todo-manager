@@ -55,6 +55,9 @@ Durchschnitt bei 4 Epics: 100 / 4 = **25 $**.
 | REQ-19 | Sofort speichern | **Must** | Ohne Speichern gehen alle Daten beim Beenden verloren (R). |
 | REQ-20 | Beim Start laden | **Must** | Gegenstück zu REQ-19 (A). |
 | REQ-21 | Aufgabe im Detail anzeigen | **Could** | Macht die Beschreibung (REQ-06, ebenfalls Could) sichtbar; ohne REQ-06 überflüssig (A). Geringer Aufwand (K). |
+| REQ-22 | Bedienung im Browser | **Must** | Vorgabe des Lehrenden (CR-02). Ohne sie wird das Projekt nicht abgenommen (A). Die Schichtenarchitektur hält den Aufwand klein: nur eine neue Präsentationskomponente (K). |
+
+EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, weil es keine neue Funktion bringt, sondern eine zweite Bedienung derselben Funktionen. Es ist als Vorgabe des Lehrenden immer **Must**.
 
 ### Qualitätsanforderungen
 
@@ -62,9 +65,9 @@ Durchschnitt bei 4 Epics: 100 / 4 = **25 $**.
 |---|---|---|---|
 | NFR-01 | Liste in ≤ 1 s bei 1.000 Aufgaben | **Should** | Bei Einzelnutzung sind 1.000 Aufgaben eine großzügige Obergrenze; mit einfacher Dateispeicherung leicht erreichbar (K). |
 | NFR-02 | Kein Datenverlust bei Abbruch | **Must** | Datenverlust widerspricht direkt Ziel Z-4 (R). |
-| NFR-03 | Erstnutzer in ≤ 2 min erfolgreich | **Should** | Wichtig für Akzeptanz; bei einer Kommandozeile hängt viel an einer guten Hilfe-Ausgabe (N). |
+| NFR-03 | Erstnutzer in ≤ 2 min erfolgreich | **Should** | Wichtig für Akzeptanz; in der Weboberfläche müssen Formular und Beschriftungen selbsterklärend sein, in der Kommandozeile hängt viel an einer guten Hilfe-Ausgabe (N). |
 | NFR-04 | Verständliche Fehlermeldungen | **Must** | Ohne Hinweis auf die richtige Eingabe bleibt der Nutzer stecken (N); Voraussetzung für NFR-03 (A). |
-| NFR-05 | Keine Netzwerkübertragung | **Must** | Persönliche Aufgaben sind private Daten; Versprechen der Produktvision (R). |
+| NFR-05 | Keine Übertragung an andere Rechner | **Must** | Persönliche Aufgaben sind private Daten; Versprechen der Produktvision (R). |
 | NFR-06 | ≥ 80 % Testabdeckung der Kernlogik | **Must** | Projektaufgabe verlangt Unit-Tests; hohe Abdeckung senkt das Fehlerrisiko (R). |
 | NFR-07 | Linter ohne Fehler | **Must** | Projektaufgabe verlangt einen festgelegten Coding-Standard (RB-04). |
 | NFR-08 | Windows und Linux | **Could** | Entwicklung erfolgt unter Windows; Linux-Lauffähigkeit ist mit Python wahrscheinlich, wird aber nur bei Zeit geprüft (K). |
@@ -77,4 +80,4 @@ Durchschnitt bei 4 Epics: 100 / 4 = **25 $**.
 | Mehrere Nutzer, Anmeldung | Widerspricht der Annahme A-01; kein Nutzen für die Zielgruppe (N). |
 | Synchronisation zwischen Geräten | Erfordert Netzwerk und Server; widerspricht NFR-05 (R). |
 | Wiederkehrende Aufgaben | Komplexe Datums-Logik; geringer Nutzen im Verhältnis zum Aufwand (K). |
-| Grafische Oberfläche | Siehe Randbedingung RB-05 (K). |
+| Eigenes Desktop-Programm mit Fenstern | Durch CR-02 wird im Browser bedient (RB-05). Ein zusätzliches Fenster-Programm brächte keinen weiteren Nutzen (K). *(geändert durch CR-02; bisher: „Grafische Oberfläche“)* |

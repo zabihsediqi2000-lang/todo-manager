@@ -4,7 +4,7 @@
 
 **Problem:** Studierende und Berufstätige haben viele parallele Aufgaben mit unterschiedlicher Wichtigkeit und unterschiedlichen Fristen. Werden diese Aufgaben im Kopf, auf Zetteln oder verstreut in verschiedenen Apps verwaltet, gehen Aufgaben verloren, Fristen werden übersehen und Unwichtiges wird vor Wichtigem erledigt.
 
-**Zielgruppe:** Einzelpersonen (z. B. Studierende), die ihre eigenen Aufgaben auf ihrem eigenen Rechner organisieren wollen und mit einer Kommandozeile umgehen können.
+**Zielgruppe:** Einzelpersonen (z. B. Studierende), die ihre eigenen Aufgaben auf ihrem eigenen Rechner organisieren wollen, bequem im Browser oder alternativ über die Kommandozeile *(geändert durch CR-02)*.
 
 **Nutzen:** Der To-do-Manager bündelt alle Aufgaben an einem Ort. Jede Aufgabe hat eine **Priorität**, optional eine **Frist** und einen **Status**. Der Nutzer sieht auf einen Blick, was als Nächstes zu tun ist und welche Aufgaben überfällig sind. Die Daten bleiben ausschließlich lokal auf dem eigenen Rechner.
 

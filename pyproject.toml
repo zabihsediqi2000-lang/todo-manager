@@ -21,9 +21,14 @@ dev = [
 
 [project.scripts]
 todo = "todo_manager.__main__:main"
+todo-web = "todo_manager.web_main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# Stylesheet der Weboberfläche gehört zum Paket (CR-02)
+[tool.setuptools.package-data]
+todo_manager = ["static/*.css"]
 
 # --- Tests (ADR-005) ---------------------------------------------------------
 [tool.pytest.ini_options]
@@ -31,12 +36,15 @@ testpaths = ["tests"]
 pythonpath = ["src", "tests"]
 addopts = "-ra"
 
-# Messbereich für NFR-06: Kernlogik ohne Kommandozeilen-Oberfläche (ADR-005)
+# Messbereich für NFR-06: Kernlogik ohne Benutzeroberflächen (ADR-005, CR-02)
 [tool.coverage.run]
 source = ["todo_manager"]
 omit = [
     "*/todo_manager/cli.py",
     "*/todo_manager/__main__.py",
+    "*/todo_manager/web.py",
+    "*/todo_manager/web_views.py",
+    "*/todo_manager/web_main.py",
 ]
 
 [tool.coverage.report]
