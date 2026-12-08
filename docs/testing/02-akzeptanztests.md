@@ -1,0 +1,114 @@
+# 2 Akzeptanztests
+
+Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-user-stories.md) ist ein Testfall. Gegeben, Wenn und Dann stehen im AK selbst; die Tabelle nennt die Tests, die es nachweisen. Ein Test gilt für ein AK, wenn sein Kürzel im Testnamen steht.
+
+- **CLI:** `tests/unit/test_cli.py` (Kommandozeile mit Attrappen)
+- **Web:** `tests/unit/test_web.py` (Weboberfläche ohne Netzwerk)
+- Andere Dateien sind ausgeschrieben.
+
+**Stand:** 08.12.2026, Commit dieses Dokuments, Ergebnis aller automatisierten Tests siehe [Testbericht](03-testbericht.md). „bestanden“ heißt: alle genannten Tests laufen grün.
+
+## 2.1 Automatisierte Akzeptanztests
+
+### EP-01 Aufgaben verwalten
+
+| TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
+|---|---|---|---|---|---|
+| TC-01 | AK-01.1 | Anlegen mit Standardwerten | `test_new_creates_task_with_defaults_and_prints_id_ak_01_1` | `test_create_with_defaults_ak_01_1` | bestanden |
+| TC-02 | AK-01.2 | leerer Titel → nichts angelegt, Meldung | `test_new_with_empty_title_creates_nothing_ak_01_2` | `test_create_with_empty_title_keeps_input_and_saves_nothing_ak_01_2` | bestanden |
+| TC-03 | AK-01.3 | Priorität „hoch“, Frist 18.12.2026 | `test_new_with_priority_and_due_ak_01_3` | `test_create_with_priority_and_due_from_date_picker_ak_01_3` | bestanden |
+| TC-04 | AK-01.4 | Leerzeichen am Rand des Titels entfernt | `test_new_strips_title_ak_01_4` | `test_create_strips_title_ak_01_4` | bestanden |
+| TC-05 | AK-01.5 | Beschreibung 501 Zeichen → Höchstlänge genannt | `test_new_with_too_long_description_names_maximum_ak_01_5` | `test_create_with_too_long_description_ak_01_5` | bestanden |
+| TC-06 | AK-01.6 | ID nach Löschen nie wieder vergeben | `test_new_after_deleting_last_task_gets_new_id_ak_01_6`; über Neustart: `test_repository.py::test_next_id_survives_reload_ak_01_6` | `test_create_after_delete_gets_new_id_ak_01_6` | bestanden |
+| TC-07 | AK-02.1 | Titel ändern, übrige Felder bleiben | `test_edit_title_keeps_other_fields_ak_02_1` | `test_edit_title_keeps_other_fields_ak_02_1` | bestanden |
+| TC-08 | AK-02.2 | unbekannte ID 99 → Meldung, nichts geändert | `test_edit_unknown_id_changes_nothing_ak_02_2` | `test_edit_unknown_id_ak_02_2` | bestanden |
+| TC-09 | AK-03.1 | Löschen nach Bestätigung | `test_delete_after_confirmation_shows_title_and_deletes_ak_03_1` | `test_delete_after_confirmation_ak_03_1` | bestanden |
+| TC-10 | AK-03.2 | andere Antwort als „j“ / Abbrechen → Aufgabe bleibt | `test_delete_with_other_answer_keeps_task_ak_03_2` | `test_delete_cancel_keeps_task_ak_03_2_ak_13_3` | bestanden |
+
+### EP-02 Aufgaben priorisieren und terminieren
+
+| TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
+|---|---|---|---|---|---|
+| TC-11 | AK-04.1 | Priorität mittel → hoch | `test_edit_priority_ak_04_1` | `test_edit_priority_ak_04_1` | bestanden |
+| TC-12 | AK-04.2 | „dringend“ abgelehnt, erlaubte Werte genannt | `test_new_with_unknown_priority_names_allowed_values_ak_04_2` | `test_create_with_unknown_priority_ak_04_2` | bestanden |
+| TC-13 | AK-04.3 | „HOCH“ akzeptiert, als „hoch“ gespeichert | `test_new_accepts_priority_in_capitals_ak_04_3` | `test_create_accepts_priority_in_capitals_ak_04_3` | bestanden |
+| TC-14 | AK-05.1 | Frist 20.12.2026 setzen | `test_edit_sets_due_ak_05_1` | `test_edit_sets_due_ak_05_1` | bestanden |
+| TC-15 | AK-05.2 | 31.02.2026 als ungültig abgelehnt | `test_new_with_invalid_due_shows_format_and_example_ak_05_2` | `test_create_with_invalid_due_shows_example_ak_05_2` | bestanden |
+| TC-16 | AK-05.3 | Frist entfernen | `test_edit_removes_due_ak_05_3` | `test_edit_empty_due_removes_due_ak_05_3` | bestanden |
+
+### EP-03 Status und Überblick
+
+| TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
+|---|---|---|---|---|---|
+| TC-17 | AK-06.1 | Status „erledigt“ setzen | `test_status_done_ak_06_1` | `test_status_done_and_back_to_list_with_filters_ak_06_1` | bestanden |
+| TC-18 | AK-06.2 | „fertig“ abgelehnt, erlaubte Werte genannt | `test_status_unknown_value_names_allowed_values_ak_06_2` | `test_status_unknown_value_ak_06_2` | bestanden |
+| TC-19 | AK-06.3 | erledigt → offen (wieder öffnen) | `test_status_reopen_done_task_ak_06_3` | `test_status_reopen_ak_06_3` | bestanden |
+| TC-20 | AK-07.1 | Liste mit allen Spalten, nach ID | `test_list_shows_table_sorted_by_id_ak_07_1` | `test_list_shows_all_columns_sorted_by_id_ak_07_1` | bestanden |
+| TC-21 | AK-07.2 | leere Liste → „Keine Aufgaben vorhanden.“ | `test_list_without_tasks_ak_07_2` | `test_list_without_tasks_ak_07_2` | bestanden |
+| TC-22 | AK-08.1 | Filter Status „offen“ | `test_list_filter_by_status_ak_08_1` | `test_list_filter_by_status_ak_08_1` | bestanden |
+| TC-23 | AK-08.2 | Filter Status **und** Priorität | `test_list_filter_by_status_and_priority_ak_08_2` | `test_list_filter_by_status_and_priority_ak_08_2` | bestanden |
+| TC-24 | AK-09.1 | Sortieren nach Frist, ohne Frist ans Ende | `test_list_sort_by_due_ak_09_1` | `test_list_sort_by_due_ak_09_1` | bestanden |
+| TC-25 | AK-09.2 | Sortieren nach Priorität | `test_list_sort_by_priority_ak_09_2` | `test_list_sort_by_priority_ak_09_2` | bestanden |
+| TC-26 | AK-09.3 | erst filtern, dann sortieren | `test_list_filter_then_sort_ak_09_3` | `test_list_filter_then_sort_ak_09_3` | bestanden |
+| TC-27 | AK-10.1 | Frist gestern, offen → „ÜBERFÄLLIG“ | `test_list_marks_overdue_ak_10` (Fall 1) | `test_list_marks_overdue_ak_10` (Fall 1) | bestanden |
+| TC-28 | AK-10.2 | Frist gestern, erledigt → nicht überfällig | `test_list_marks_overdue_ak_10` (Fall 2) | `test_list_marks_overdue_ak_10` (Fall 2) | bestanden |
+| TC-29 | AK-10.3 | Frist heute → nicht überfällig (Grenzwert) | `test_list_marks_overdue_ak_10` (Fall 3) | `test_list_marks_overdue_ak_10` (Fall 3) | bestanden |
+| TC-30 | AK-12.1 | Detailanzeige mit allen Feldern | `test_show_prints_all_fields_ak_12_1` | `test_details_show_all_fields_ak_12_1` | bestanden |
+| TC-31 | AK-12.2 | fehlende Werte als „–“ | `test_show_missing_values_as_dash_ak_12_2` | `test_details_missing_values_as_dash_ak_12_2` | bestanden |
+| TC-32 | AK-12.3 | unbekannte ID 99 in der Detailanzeige | `test_show_unknown_id_ak_12_3` | `test_details_unknown_id_ak_12_3` | bestanden |
+
+### EP-04 Daten dauerhaft speichern
+
+| TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
+|---|---|---|---|---|---|
+| TC-33 | AK-11.1 | Aufgabe übersteht Neustart | `test_main.py::test_task_survives_restart_ak_11_1` (echte Datei, jeder Aufruf ein Neustart) | `test_web_server.py::test_create_and_list_over_http_with_file_ak_11_1` (echte Datei über HTTP) | bestanden |
+| TC-34 | AK-11.2 | erster Start ohne Datei → kein Fehler | `test_main.py::test_first_start_without_data_file_ak_11_2` | `test_web_server.py::test_start_page_shows_list_and_form_ak_13_1` (leere Datei, „Keine Aufgaben vorhanden.“) | bestanden |
+
+### EP-05 Bedienung im Browser (CR-02)
+
+| TC | AK | Kurzfassung | Automatisierter Test | Manuell | Ergebnis |
+|---|---|---|---|---|---|
+| TC-35 | AK-13.1 | `todo-web` zeigt Liste und Formular | `test_web_main.py::test_start_prints_address_opens_browser_and_ends_with_ctrl_c_ak_13_1`, `test_web_server.py::test_start_page_shows_list_and_form_ak_13_1` | M-01 | automatisiert bestanden; M-01 offen |
+| TC-36 | AK-13.2 | im Browser angelegt → in `todo liste` sichtbar | `test_web_server.py::test_task_from_browser_appears_in_command_line_ak_13_2` | M-02 | automatisiert bestanden; M-02 offen |
+| TC-37 | AK-13.3 | Löschen erst nach Rückfrage mit Titel | `test_delete_asks_with_title_before_deleting_req_09`, `test_delete_cancel_keeps_task_ak_03_2_ak_13_3`, `test_delete_after_confirmation_ak_03_1` | M-03 | automatisiert bestanden; M-03 offen |
+| TC-38 | AK-13.4 | Formular einer fremden Seite abgelehnt, nichts gespeichert | `test_web_server.py::test_post_from_foreign_page_is_rejected_ak_13_4`, `test_request_with_foreign_host_name_is_rejected` | – | bestanden |
+
+**Abdeckung der Akzeptanzkriterien:** 38 von 38 Testfällen haben automatisierte Tests, alle bestanden. Für EP-01 bis EP-04 gibt es je einen Test für **beide** Oberflächen.
+
+## 2.2 Manuelle Abnahmetests im Browser
+
+Die automatisierten Tests prüfen das HTML, das der Server schickt. Ob ein **echter** Browser es richtig darstellt, prüfen nur diese manuellen Tests. Durchführung mit einer leeren Testdatei:
+
+```powershell
+$env:TODO_MANAGER_FILE = "$env:TEMP\todo-abnahme.json"
+todo-web
+```
+
+| ID | AK | Schritte | Erwartetes Ergebnis | Datum, Tester | Ergebnis |
+|---|---|---|---|---|---|
+| M-01 | AK-13.1 | `todo-web` starten | Browser öffnet `http://127.0.0.1:8000/`; Liste „Keine Aufgaben vorhanden.“ und Formular „Neue Aufgabe“ sichtbar | | |
+| M-02 | AK-13.2 | Im Browser „Steuer abgeben“, Priorität hoch, Frist 31.07.2027 anlegen; in einem zweiten Terminal mit derselben Umgebungsvariable `todo liste` | Aufgabe erscheint mit denselben Werten in der Tabelle | | |
+| M-03 | AK-13.3 | Bei der Aufgabe „Löschen“ klicken, dann „Abbrechen“; erneut „Löschen“, dann „Ja, löschen“ | Rückfrage nennt ID und Titel; nach „Abbrechen“ ist die Aufgabe noch da, nach „Ja, löschen“ weg mit Meldung „Aufgabe 1 gelöscht.“ | | |
+| M-04 | – (Design, CR-02) | Fenster schmal ziehen (< 720 px); Dunkelmodus des Betriebssystems einschalten | Tabelle wird zu Karten, nichts wird abgeschnitten; Seite erscheint dunkel und gut lesbar | | |
+| M-05 | REQ-08, NFR-04 | Adresse `http://127.0.0.1:8000/aufgaben/99` aufrufen | Fehlerseite „Aufgabe mit ID 99 nicht gefunden.“ mit Link zurück | | |
+| M-06 | – (Betrieb) | im Terminal Strg+C drücken | „Beendet.“; die Seite ist danach nicht mehr erreichbar | | |
+
+## 2.3 Benutzbarkeitstest (NFR-03)
+
+**Ziel:** Alle 3 Testpersonen, die das Programm nicht kennen, legen **ohne Anleitung** in der Weboberfläche innerhalb von **2 Minuten** eine Aufgabe mit Priorität und Frist an.
+
+**Ablauf:**
+
+1. Programm mit leerer Testdatei starten (wie in 2.2), Browser ist offen.
+2. Aufgabe vorlesen: *„Lege die Aufgabe ‚Zahnarzt anrufen‘ mit der Priorität hoch und der Frist 15.01.2027 an.“*
+3. Zeit ab dem Ende des Satzes stoppen; keine Hilfe geben, keine Fragen beantworten.
+4. Erfolgreich, wenn die Aufgabe mit allen drei Werten in der Liste steht. Zeit und Beobachtungen notieren (Zögern, Fehlklicks, Fragen).
+5. Optional dieselbe Aufgabe in der Kommandozeile nur mit `todo --help` (zweiter Teil von NFR-03).
+
+| Person (anonym) | Vorkenntnis | Oberfläche | Zeit | Erfolgreich? | Beobachtungen |
+|---|---|---|---|---|---|
+| P1 | | Browser | | | |
+| P2 | | Browser | | | |
+| P3 | | Browser | | | |
+
+**Auswertung:** NFR-03 ist erfüllt, wenn alle drei Zeilen „ja“ und eine Zeit ≤ 2:00 haben. Gefundene Probleme werden als Issue mit Label `bug` (oder als Verbesserung) angelegt und im [Testbericht](03-testbericht.md) eingetragen.

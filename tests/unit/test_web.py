@@ -79,6 +79,23 @@ def test_list_shows_all_columns_sorted_by_id_ak_07_1():
     assert "niedrig" in page
 
 
+def test_list_filter_by_status_ak_08_1():
+    browser = Browser([Task(1, "A"), Task(2, "B", status=Status.DONE), Task(3, "C")])
+    assert row_titles(browser.get("/?status=offen").body) == ["A", "C"]
+
+
+def test_list_filter_then_sort_ak_09_3():
+    browser = Browser(
+        [
+            Task(1, "20.12.", due=date(2026, 12, 20)),
+            Task(2, "10.12.", due=date(2026, 12, 10)),
+            Task(3, "erledigt", due=date(2026, 12, 5), status=Status.DONE),
+        ]
+    )
+    body = browser.get("/?status=offen&sortieren=frist").body
+    assert row_titles(body) == ["10.12.", "20.12."]
+
+
 def test_list_filter_by_status_and_priority_ak_08_2():
     browser = Browser(
         [
@@ -171,6 +188,13 @@ def test_create_with_priority_and_due_from_date_picker_ak_01_3():
     browser = Browser()
     browser.post("/aufgaben", titel="A", prioritaet="hoch", frist="2026-12-18", beschreibung="B")
     assert browser.stored(1) == Task(1, "A", "B", Priority.HIGH, date(2026, 12, 18))
+
+
+def test_create_accepts_priority_in_capitals_ak_04_3():
+    browser = Browser()
+    browser.post("/aufgaben", titel="A", prioritaet="HOCH")
+    assert browser.stored(1).priority is Priority.HIGH
+    assert "Priorität hoch" in text(browser.get("/aufgaben/1").body)
 
 
 def test_create_strips_title_ak_01_4():
@@ -289,6 +313,19 @@ def test_edit_priority_ak_04_1():
     assert browser.stored(3).priority is Priority.HIGH
 
 
+def test_edit_sets_due_ak_05_1():
+    browser = Browser([Task(1, "A")])
+    browser.post(
+        "/aufgaben/1/bearbeiten",
+        titel="A",
+        beschreibung="",
+        prioritaet="mittel",
+        frist="2026-12-20",
+    )
+    assert browser.stored(1).due == date(2026, 12, 20)
+    assert "20.12.2026" in browser.get("/").body
+
+
 def test_edit_empty_due_removes_due_ak_05_3():
     browser = Browser([ORIGINAL])
     browser.post("/aufgaben/3/bearbeiten", **edit_form(frist=""))
@@ -342,6 +379,16 @@ def test_delete_asks_with_title_before_deleting_req_09():
     response = browser.get("/aufgaben/2/loeschen")
     assert "Aufgabe 2 „Einkaufen“ wirklich löschen?" in response.body
     assert browser.stored_ids() == [2]
+
+
+def test_delete_cancel_keeps_task_ak_03_2_ak_13_3():
+    browser = Browser([Task(2, "Einkaufen")])
+    body = browser.get("/aufgaben/2/loeschen").body
+    # Nur „Ja, löschen“ schickt das Formular ab; „Abbrechen“ führt ohne Formular zur Liste.
+    assert '<button class="knopf gefahr voll" type="submit">Ja, löschen</button>' in body
+    assert '<a class="knopf leise" href="/">Abbrechen</a>' in body
+    assert "Einkaufen" in browser.get("/").body
+    assert browser.repository.save_count == 0
 
 
 def test_delete_after_confirmation_ak_03_1():
