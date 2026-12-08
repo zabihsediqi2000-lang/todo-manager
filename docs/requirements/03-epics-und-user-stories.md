@@ -25,6 +25,7 @@ Als Nutzer möchte ich eine Aufgabe mit einem Titel anlegen, um keine Aufgabe zu
 - **AK-01.3** Gegeben eine beliebige Aufgabenliste, wenn ich beim Anlegen zusätzlich Priorität „hoch“ und Frist „18.12.2026“ angebe, dann wird die Aufgabe mit genau diesen Werten gespeichert.
 - **AK-01.4** Gegeben eine beliebige Aufgabenliste, wenn ich eine Aufgabe mit dem Titel „␣␣Einkaufen␣“ (mit Leerzeichen am Anfang und Ende) anlege, dann wird sie mit dem Titel „Einkaufen“ gespeichert.
 - **AK-01.5** Gegeben eine beliebige Aufgabenliste, wenn ich eine Beschreibung mit 501 Zeichen angebe, dann wird keine Aufgabe angelegt und die Höchstlänge von 500 Zeichen wird genannt.
+- **AK-01.6** Gegeben Aufgaben mit den IDs 1 und 2, von denen ich Aufgabe 2 gelöscht habe, wenn ich eine neue Aufgabe anlege, dann erhält sie die ID 3 (eine ID wird nie erneut vergeben).
 
 **US-02 – Aufgabe bearbeiten**
 Als Nutzer möchte ich Titel und Beschreibung einer Aufgabe ändern, um meine Aufgaben aktuell zu halten.
@@ -45,6 +46,7 @@ Als Nutzer möchte ich einer Aufgabe die Priorität „hoch“, „mittel“ ode
 
 - **AK-04.1** Gegeben eine Aufgabe mit Priorität „mittel“, wenn ich die Priorität auf „hoch“ setze, dann zeigt die Liste „hoch“.
 - **AK-04.2** Gegeben eine beliebige Aufgabe, wenn ich die Priorität „dringend“ eingebe, dann wird die Eingabe abgelehnt und die erlaubten Werte werden genannt.
+- **AK-04.3** Gegeben eine beliebige Aufgabe, wenn ich die Priorität „HOCH“ eingebe, dann wird sie akzeptiert und als „hoch“ gespeichert und angezeigt.
 
 **US-05 – Frist setzen**
 Als Nutzer möchte ich einer Aufgabe eine Frist geben, um Abgabetermine einzuhalten.
@@ -57,13 +59,15 @@ Als Nutzer möchte ich einer Aufgabe eine Frist geben, um Abgabetermine einzuhal
 Als Nutzer möchte ich den Status einer Aufgabe auf „offen“, „in Bearbeitung“ oder „erledigt“ setzen, um meinen Fortschritt zu sehen.
 
 - **AK-06.1** Gegeben eine offene Aufgabe mit ID 1, wenn ich ihren Status auf „erledigt“ setze, dann zeigt die Liste für ID 1 den Status „erledigt“.
+- **AK-06.2** Gegeben eine beliebige Aufgabe, wenn ich den Status „fertig“ eingebe, dann wird die Eingabe abgelehnt und die erlaubten Werte „offen“, „in Bearbeitung“, „erledigt“ werden genannt.
+- **AK-06.3** Gegeben eine erledigte Aufgabe mit ID 1, wenn ich ihren Status auf „offen“ setze, dann zeigt die Liste für ID 1 wieder den Status „offen“.
 
 ### EP-03 Überblick behalten
 
 **US-07 – Aufgaben anzeigen**
 Als Nutzer möchte ich alle Aufgaben als Liste sehen, um zu wissen, was zu tun ist.
 
-- **AK-07.1** Gegeben drei gespeicherte Aufgaben, wenn ich die Liste aufrufe, dann sehe ich alle drei mit ID, Titel, Priorität, Frist und Status.
+- **AK-07.1** Gegeben drei gespeicherte Aufgaben, wenn ich die Liste aufrufe, dann sehe ich alle drei mit ID, Titel, Priorität, Frist und Status, aufsteigend nach ID geordnet.
 - **AK-07.2** Gegeben keine gespeicherten Aufgaben, wenn ich die Liste aufrufe, dann erscheint der Hinweis „Keine Aufgaben vorhanden.“
 
 **US-08 – Aufgaben filtern**
@@ -99,3 +103,4 @@ Als Nutzer möchte ich alle Angaben einer einzelnen Aufgabe einschließlich ihre
 Als Nutzer möchte ich, dass meine Aufgaben nach dem Beenden des Programms erhalten bleiben, um sie beim nächsten Start wiederzufinden.
 
 - **AK-11.1** Gegeben ich habe eine Aufgabe angelegt und das Programm beendet, wenn ich das Programm neu starte und die Liste aufrufe, dann ist die Aufgabe mit allen Feldern vorhanden.
+- **AK-11.2** Gegeben es existiert noch kein Datenspeicher (erster Start), wenn ich die Liste aufrufe, dann erscheint „Keine Aufgaben vorhanden.“ und es tritt kein Fehler auf.

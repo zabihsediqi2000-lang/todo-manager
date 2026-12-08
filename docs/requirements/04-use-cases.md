@@ -82,9 +82,9 @@ flowchart LR
 | **Vorbedingungen** | Das Programm ist gestartet. |
 | **Nachbedingungen** | Die geänderten Felder sind gespeichert; nicht geänderte Felder sind unverändert. |
 | **Hauptszenario** | 1. Nutzer wählt die Aufgabe per ID aus (**include** UC-06). 2. Nutzer gibt die neuen Werte für die zu ändernden Felder ein. 3. System prüft die Eingaben. 4. System übernimmt die Änderungen und speichert. 5. System bestätigt die Änderung. |
-| **Alternativszenarien** | 1a. Keine Aufgabe mit dieser ID: siehe UC-06, Ende. 3a. Eine Eingabe ist ungültig (wie UC-01, 2a–2c): Fehlermeldung, keine Änderung, Ende. |
+| **Alternativszenarien** | 1a. Keine Aufgabe mit dieser ID: siehe UC-06, Ende. 3a. Eine Eingabe ist ungültig (wie UC-01, 2a–2d): Fehlermeldung, keine Änderung, Ende. |
 | **Includes** | UC-06 Aufgabe auswählen |
-| **Anforderungen** | REQ-07, REQ-08, REQ-10, REQ-11, REQ-12, REQ-19 |
+| **Anforderungen** | REQ-02, REQ-06, REQ-07, REQ-08, REQ-10, REQ-11, REQ-12, REQ-19 |
 
 ### UC-03 Aufgabe löschen
 
@@ -172,10 +172,10 @@ flowchart TD
         S((Start)) --> A1(Titel und optionale Angaben eingeben)
     end
     subgraph SY["To-do-Manager"]
-        A1 --> D1{Titel gültig?<br/>1–100 Zeichen}
-        D1 -- nein --> F1(Fehlermeldung anzeigen)
-        D1 -- ja --> D2{Priorität und Frist<br/>gültig?}
-        D2 -- nein --> F2(Fehlermeldung mit<br/>erlaubten Werten anzeigen)
+        A1 --> D1{Priorität und Frist<br/>gültig?}
+        D1 -- nein --> F1(Fehlermeldung mit erlaubten<br/>Werten bzw. Beispiel anzeigen)
+        D1 -- ja --> D2{Titel 1–100 Zeichen und<br/>Beschreibung ≤ 500 Zeichen?}
+        D2 -- nein --> F2(Fehlermeldung anzeigen)
         D2 -- ja --> A2(Neue ID vergeben,<br/>Standardwerte setzen)
         A2 --> A3(Aufgabe speichern)
         A3 --> D3{Speichern<br/>erfolgreich?}

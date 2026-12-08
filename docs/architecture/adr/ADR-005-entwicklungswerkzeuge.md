@@ -30,6 +30,8 @@ pytest --cov=todo_manager --cov-report=term-missing
 ruff check .
 ```
 
+**Messbereich für NFR-06:** NFR-06 verlangt 80 % Abdeckung der **Kernlogik ohne Kommandozeilen-Oberfläche**. Deshalb werden `cli.py` und `__main__.py` in `pyproject.toml` von der Abdeckungsmessung ausgeschlossen (`[tool.coverage.run] omit`). Gemessen werden also `model.py`, `service.py`, `repository.py` und `clock.py`. Die CLI wird trotzdem getestet (Integrations- und Akzeptanztests), zählt aber nicht in diese Kennzahl. So kann eine gut getestete Oberfläche keine schwach getestete Kernlogik „schönrechnen“.
+
 **Begründung:** pytest ist der Standard für Python-Tests. Tests sind einfache Funktionen mit `assert`, und Fixtures (z. B. `tmp_path` für temporäre Dateien) passen gut zu den Attrappen aus [ADR-004](ADR-004-schnittstellen-und-dependency-injection.md). pytest-cov liefert die Abdeckungszahl für NFR-06 direkt im Testlauf. ruff vereint Linter und Formatierer in einem schnellen Werkzeug mit einer Konfiguration.
 
 **Betrachtete Alternativen**

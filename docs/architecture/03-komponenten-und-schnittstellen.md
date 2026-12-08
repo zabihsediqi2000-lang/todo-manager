@@ -22,8 +22,8 @@
 | Komponente | Schicht | Verantwortlich für | Nicht verantwortlich für | Anforderungen |
 |---|---|---|---|---|
 | **CLI** | Präsentation | Befehle und Optionen einlesen (`argparse`), Text in Datentypen umwandeln (Datum, Priorität, Status), Löschbestätigung abfragen, Tabelle und Meldungen ausgeben, Hilfe (`--help`) | Geschäftsregeln, Dateizugriff | REQ-04, 08, 09, 14, 15, 18 (Darstellung), 21, NFR-03, NFR-04 |
-| **TaskService** | Geschäftslogik | Validierung (Titel, Beschreibung), ID-Vergabe, Standardwerte, Ändern, Löschen, Status wechseln, Filtern, Sortieren, Überfällig-Prüfung, Speichern nach jeder Änderung anstoßen | Text-Ein-/Ausgabe, Dateiformat | REQ-01–03, 05–07, 10–13, 16–19 |
-| **Domain** | Geschäftslogik | Datentypen `Task`, `Priority`, `Status` und die Ausnahmen `ValidationError`, `TaskNotFoundError` | Ein-/Ausgabe, Speicherung | Glossar |
+| **TaskService** | Geschäftslogik | Abläufe der Use Cases: ID-Vergabe anstoßen, Standardwerte, Ändern, Löschen, Status wechseln, Filtern, Sortieren, Überfällig-Prüfung, Speichern nach jeder Änderung anstoßen | Text-Ein-/Ausgabe, Dateiformat | REQ-01–03, 05–07, 10–13, 16–19 |
+| **Domain** | Geschäftslogik | Datentypen `Task`, `Priority`, `Status` und die Ausnahmen `ValidationError`, `TaskNotFoundError`; die Regeln einer gültigen Aufgabe (Titel, Beschreibung) als Invarianten von `Task` | Ein-/Ausgabe, Speicherung | Glossar, REQ-02, REQ-06 |
 | **JsonTaskRepository** | Datenzugriff | Datei lesen, in Datentypen umwandeln, atomar schreiben, fehlende Datei als „leer“ behandeln | Geschäftsregeln | REQ-19, REQ-20, NFR-02 |
 | **SystemClock** | Datenzugriff / Infrastruktur | aktuelles Datum der Systemuhr liefern | – | REQ-18 (über IClock), A-03 |
 
@@ -67,7 +67,7 @@ Im Test wird eine `FixedClock` übergeben, die ein festes Datum liefert, z. B. d
 | Fehler | Entsteht in | Wird behandelt in | Ausgabe / Verhalten |
 |---|---|---|---|
 | Formatfehler (z. B. Datum „31.02.2026“, Priorität „dringend“) | CLI beim Umwandeln | CLI | Meldung mit erlaubten Werten bzw. Beispiel (NFR-04), Exit-Code ≠ 0 |
-| `ValidationError` (Geschäftsregel verletzt) | TaskService | CLI | Meldungstext des Fehlers, Exit-Code ≠ 0, nichts gespeichert |
+| `ValidationError` (Geschäftsregel verletzt) | Domain (`Task`), ausgelöst über den TaskService | CLI | Meldungstext des Fehlers, Exit-Code ≠ 0, nichts gespeichert |
 | `TaskNotFoundError` | TaskService | CLI | „Aufgabe mit ID ‹ID› nicht gefunden.“ (REQ-08) |
 | Datei unlesbar / beschädigt | JsonTaskRepository | CLI | verständliche Meldung mit Dateipfad; Datei wird **nicht** überschrieben |
 

@@ -56,8 +56,8 @@ Die Taktiken „Zuständigkeiten trennen“ und „Datenzugriff kapseln“ führ
 | Modul | Schicht | Verantwortlichkeit |
 |---|---|---|
 | **CLI** | Präsentation | Befehle und Eingaben einlesen, Texte in Datentypen umwandeln, Ergebnisse und Fehlermeldungen ausgeben, Löschbestätigung abfragen |
-| **TaskService** | Geschäftslogik | Geschäftsregeln: Validierung, ID-Vergabe, Standardwerte, Filtern, Sortieren, Überfällig-Prüfung |
-| **Domain** | Geschäftslogik | Fachbegriffe als Datentypen: Aufgabe (`Task`), Priorität (`Priority`), Status (`Status`) |
+| **TaskService** | Geschäftslogik | Abläufe der Use Cases: ID-Vergabe, Standardwerte, Filtern, Sortieren, Überfällig-Prüfung anstoßen |
+| **Domain** | Geschäftslogik | Fachbegriffe als Datentypen: Aufgabe (`Task`), Priorität (`Priority`), Status (`Status`); Regeln einer gültigen Aufgabe |
 | **JsonTaskRepository** | Datenzugriff | Aufgaben aus der JSON-Datei laden und atomar speichern |
 | **SystemClock** | Datenzugriff / Infrastruktur | Aktuelles Datum der Systemuhr liefern |
 
@@ -69,7 +69,7 @@ Siehe [03-komponenten-und-schnittstellen.md](03-komponenten-und-schnittstellen.m
 
 | Use Case | Durchlauf durch die Architektur | Szenario erfüllt? |
 |---|---|---|
-| **UC-01 Aufgabe anlegen** | CLI liest Titel/Priorität/Frist und wandelt sie in Datentypen um → `TaskService.create_task()` prüft Titel und Beschreibung (REQ-02, REQ-06), vergibt ID und Standardwerte (REQ-03, REQ-05) → `ITaskRepository.save()` schreibt atomar (REQ-19) → CLI zeigt die ID (REQ-04). | QS-1 ✓ (Service ohne CLI und Datei testbar), QS-2 ✓ (atomares Speichern) |
+| **UC-01 Aufgabe anlegen** | CLI liest Titel/Priorität/Frist und wandelt sie in Datentypen um → `TaskService.create_task()` vergibt ID und Standardwerte (REQ-03, REQ-05) und erzeugt die `Task`, die Titel und Beschreibung prüft (REQ-02, REQ-06) → `ITaskRepository.save()` schreibt atomar (REQ-19) → CLI zeigt die ID (REQ-04). | QS-1 ✓ (Service ohne CLI und Datei testbar), QS-2 ✓ (atomares Speichern) |
 | **UC-05 Aufgaben anzeigen** | CLI liest Filter/Sortierung → `TaskService.list_tasks()` lädt über das Repository, filtert, sortiert und markiert überfällige Aufgaben mit dem Datum von `IClock` (REQ-16 bis REQ-18) → CLI formatiert die Tabelle (REQ-14, REQ-15). | QS-1 ✓ (Datum im Test frei wählbar, z. B. 10.12.2026 für AK-10.1) |
 | **Fehlerfall UC-02** (unbekannte ID) | `TaskService` meldet „nicht gefunden“ als Fehler → CLI gibt die Meldung nach REQ-08 aus; nichts wird gespeichert. | NFR-04 ✓ |
 

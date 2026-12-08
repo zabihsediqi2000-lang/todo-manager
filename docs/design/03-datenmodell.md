@@ -75,6 +75,6 @@ Aufgabe 2 wurde gelöscht; ihre ID wird nicht wieder vergeben (`next_id` ist 4).
 | Situation | Verhalten | Anforderung |
 |---|---|---|
 | Datei existiert nicht | leere Sammlung mit `next_id = 1`; die Datei wird erst beim ersten Speichern angelegt | REQ-20 |
-| Datei ist kein gültiges JSON, ein Feld fehlt, hat den falschen Typ oder verletzt eine Regel aus 3.2 | `StorageError` mit Dateipfad; die Datei wird **nicht** überschrieben, damit der Nutzer sie retten kann | NFR-02, NFR-04 |
+| Datei ist kein gültiges JSON, ein Feld fehlt, hat den falschen Typ oder verletzt eine Regel aus 3.2 | `StorageError` mit Dateipfad; die Datei wird **nicht** überschrieben, damit der Nutzer sie retten kann. Die Regeln für Titel und Beschreibung prüft dabei nicht das Repository selbst: Es erzeugt jede Aufgabe über den Konstruktor von `Task`, der dieselben Invarianten prüft wie bei einer Eingabe (DRY). Das Repository wandelt den `ValidationError` in einen `StorageError` um. | NFR-02, NFR-04 |
 | unbekannte `version` | `StorageError` („Datenformat Version X wird nicht unterstützt“) | Erweiterbarkeit |
 | Schreiben | UTF-8, eingerückt (2 Leerzeichen), Umlaute im Klartext (`ensure_ascii=False`), Aufgaben nach ID sortiert; atomar laut [sd Speichern](02-sequenzdiagramme.md#24-sd-speichern-atomares-schreiben) | NFR-02, NFR-08 |
