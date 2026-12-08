@@ -12,6 +12,7 @@ User Stories folgen der Vorlage **„Als ROLLE möchte ich FUNKTION, um NUTZEN�
 | EP-02 | **Aufgaben organisieren** | Als Nutzer möchte ich jeder Aufgabe eine Priorität, eine Frist und einen Status geben. | Z-2, Z-3 |
 | EP-03 | **Überblick behalten** | Als Nutzer möchte ich meine Aufgaben übersichtlich angezeigt, gefiltert und sortiert sehen und einzelne Aufgaben im Detail nachlesen. | Z-0, Z-2, Z-3 |
 | EP-04 | **Daten sichern** | Als Nutzer möchte ich, dass meine Aufgaben dauerhaft gespeichert bleiben. | Z-4 |
+| EP-05 | **Im Browser bedienen** *(neu durch CR-02)* | Als Nutzer möchte ich den To-do-Manager in einer übersichtlichen Oberfläche im Browser bedienen. | Z-0 |
 
 ## 3.2 User Stories
 
@@ -104,3 +105,15 @@ Als Nutzer möchte ich, dass meine Aufgaben nach dem Beenden des Programms erhal
 
 - **AK-11.1** Gegeben ich habe eine Aufgabe angelegt und das Programm beendet, wenn ich das Programm neu starte und die Liste aufrufe, dann ist die Aufgabe mit allen Feldern vorhanden.
 - **AK-11.2** Gegeben es existiert noch kein Datenspeicher (erster Start), wenn ich die Liste aufrufe, dann erscheint „Keine Aufgaben vorhanden.“ und es tritt kein Fehler auf.
+
+### EP-05 Im Browser bedienen *(neu durch CR-02)*
+
+**US-13 – Im Browser bedienen**
+Als Nutzer möchte ich meine Aufgaben in einer übersichtlichen Oberfläche im Browser verwalten, um keine Befehle lernen zu müssen.
+
+Die Akzeptanzkriterien AK-01 bis AK-12 gelten in der Weboberfläche genauso; „eingeben“ bedeutet dort „in das Formular eintragen“.
+
+- **AK-13.1** Gegeben das Programm wurde mit `todo-web` gestartet, wenn ich `http://127.0.0.1:8000` im Browser öffne, dann sehe ich die Aufgabenliste und ein Formular zum Anlegen.
+- **AK-13.2** Gegeben ich habe im Browser eine Aufgabe angelegt, wenn ich danach in der Kommandozeile `todo liste` aufrufe, dann erscheint sie dort ebenfalls.
+- **AK-13.3** Gegeben ich will im Browser eine Aufgabe löschen, wenn ich auf „Löschen“ klicke, dann erscheint zuerst eine Rückfrage mit dem Titel, und erst „Ja, löschen“ löscht die Aufgabe.
+- **AK-13.4** Gegeben eine fremde Webseite schickt ein Formular an den To-do-Manager, dann wird die Anfrage abgelehnt und nichts gespeichert.

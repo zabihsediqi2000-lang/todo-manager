@@ -4,7 +4,7 @@
 
 Laut Projektaufgabe (Abschnitt 3, Punkt 6) war für den 13.11.2026 eine Änderungsanforderung des Lehrenden vorgesehen. Laut Nachricht von Prof. Dr. Petersen (Stud.IP) wird **keine** Änderungsanforderung gestellt; sie ist nicht Teil der Bewertung.
 
-Um trotzdem zu zeigen, wie eine Änderung nachvollziehbar durch alle Artefakte gezogen wird (Lernziel LZ6), dokumentiert diese Datei eine **im Projekt selbst entstandene Änderung**.
+Um trotzdem zu zeigen, wie eine Änderung nachvollziehbar durch alle Artefakte gezogen wird (Lernziel LZ6), dokumentiert diese Datei eine **im Projekt selbst entstandene Änderung** (CR-01). Später kam mit **CR-02** eine Vorgabe des Lehrenden hinzu: die Bedienung im Browser.
 
 ## CR-01: Detailanzeige einer Aufgabe
 
@@ -40,3 +40,39 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | README (Bedienung) | ja | Befehl `zeigen` | offen (v0.3) |
 
 **Bewertung:** Die Änderung ist klein und lokal. Dank der Schichtenarchitektur betrifft sie nur die Präsentation (neuer Befehl) und eine lesende Operation im Service. Datenzugriff, Datenformat und Architekturentscheidungen bleiben unverändert. Die Spalte „Stand“ wird bei den nächsten Meilensteinen fortgeschrieben.
+
+## CR-02: Bedienung im Browser
+
+| Feld | Inhalt |
+|---|---|
+| **ID** | CR-02 |
+| **Datum** | 08.12.2026 |
+| **Auslöser** | Vorgabe des Lehrenden: Die Anwendung soll im Browser laufen, mit modernem Design. Bisher legte RB-05 ausdrücklich eine reine Kommandozeilenanwendung fest. |
+| **Art** | Änderung einer Randbedingung (RB-05) und neue Anforderung (REQ-22) |
+| **Entscheidung** | Angenommen am 08.12.2026. Die Kommandozeile bleibt erhalten; die Weboberfläche kommt als zweite Präsentationskomponente hinzu (Entscheidung des Entwicklers, siehe [ADR-006](architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)). |
+| **Issue / PR** | [#26](https://github.com/zabihsediqi2000-lang/todo-manager/issues/26) |
+| **Priorität** | Must (Vorgabe des Lehrenden) |
+
+### Impact-Analyse
+
+**Kernaussage:** Weil die Architektur in Schichten aufgebaut ist und die Präsentation den `TaskService` nur über seine Operationen nutzt ([ADR-001](architecture/adr/ADR-001-schichtenarchitektur.md), [ADR-004](architecture/adr/ADR-004-schnittstellen-und-dependency-injection.md)), betrifft die Änderung **nur die Präsentationsschicht**. Geschäftslogik, Domain, Datenzugriff und Datenformat bleiben unverändert. Der vorhandene Code (`model.py`, `service.py`, `repository.py`, `clock.py`, `cli.py`, `__main__.py`) wird nicht angefasst.
+
+| Artefakt | Betroffen? | Änderung | Stand |
+|---|---|---|---|
+| Vision ([01](requirements/01-vision-und-ziele.md)) | gering | Zielgruppe: Bedienung im Browser oder über die Kommandozeile | erledigt |
+| Epics und User Stories ([03](requirements/03-epics-und-user-stories.md)) | ja | neu: **EP-05**, **US-13** mit AK-13.1 bis AK-13.4; AK-01 bis AK-12 gelten auch im Browser | erledigt |
+| Use Cases ([04](requirements/04-use-cases.md)) | nein | Die Use Cases beschreiben Ziele und Abläufe unabhängig von der Oberfläche | – |
+| Funktionale Anforderungen ([05](requirements/05-funktionale-anforderungen.md)) | ja | neu: **REQ-22**; REQ-09 um die Bestätigung per Schaltfläche ergänzt | erledigt |
+| Qualitätsanforderungen, Randbedingungen ([06](requirements/06-nichtfunktionale-anforderungen.md)) | ja | **RB-05** geändert; **NFR-03** (Usability-Test in der Weboberfläche), **NFR-05** (nur `127.0.0.1`, fremde Anfragen ablehnen), **NFR-06** (Messbereich ohne beide Oberflächen), Annahme **A-02** | erledigt |
+| Priorisierung ([07](requirements/07-priorisierung.md)) | ja | REQ-22 als Must; Won't-Liste angepasst | erledigt |
+| Architekturentscheidungen | ja | neu: **ADR-006**. ADR-003 (argparse) gilt weiter für die CLI | erledigt |
+| Architekturstil, Komponenten, NFR-Zuordnung ([architecture/](architecture/)) | ja | neue Komponente **Web** im Komponentendiagramm; Browser im Verteilungsdiagramm; Zuordnung NFR-05 → ADR-006 | offen (v0.9) |
+| Detailentwurf ([design/](design/)) | ja | Klassen `WebInterface`, `Response`; Seiten in `web_views.py`; Sequenzdiagramm „Aufgabe anlegen im Browser“ | offen (v0.9) |
+| Datenmodell ([03](design/03-datenmodell.md)) | nein | gleiche Datei, gleiches Format | – |
+| Code (`src/`) | ja | neu: `web.py`, `web_views.py`, `web_main.py`, `static/style.css`; Einstiegspunkt `todo-web` in `pyproject.toml` | erledigt |
+| Tests (`tests/`) | ja | neu: `tests/unit/test_web.py` (entlang AK-01 bis AK-12), `tests/integration/test_web_server.py` (echter Server, Sicherheit) | erledigt |
+| Akzeptanztests, Testbericht (`docs/testing/`) | ja | Akzeptanztests zu AK-13.x; Usability-Test NFR-03 in der Weboberfläche | offen (v0.9) |
+| Traceability ([traceability.md](traceability.md)) | ja | Zeilen für REQ-22 und US-13 | offen (v1.0) |
+| README | ja | Start im Browser | erledigt |
+
+**Bewertung:** Die Änderung ist groß für den Nutzer (neue Bedienung), aber klein für den Code: eine neue Komponente in der obersten Schicht, keine Änderung an den unteren Schichten. Das bestätigt die Entscheidung für die Schichtenarchitektur (QS-1, Wartbarkeit).

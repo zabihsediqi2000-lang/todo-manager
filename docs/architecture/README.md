@@ -22,6 +22,7 @@ Dieser Ordner beschreibt die Softwarearchitektur des To-do-Managers (Meilenstein
 | [ADR-003](adr/ADR-003-argparse-fuer-die-kommandozeile.md) | `argparse` für die Kommandozeile | Technologie-Stack, Herkunft von Komponenten | Akzeptiert |
 | [ADR-004](adr/ADR-004-schnittstellen-und-dependency-injection.md) | Schnittstellen und Dependency Injection | Integrationsansatz | Akzeptiert |
 | [ADR-005](adr/ADR-005-entwicklungswerkzeuge.md) | pytest, pytest-cov und ruff | Technologie-Stack, Herkunft von Komponenten | Akzeptiert |
+| [ADR-006](adr/ADR-006-weboberflaeche-mit-http-server.md) | Weboberfläche mit `http.server` (CR-02) | Technologie-Stack, Verteilung, Herkunft von Komponenten | Akzeptiert |
 
 Jeder ADR enthält **Kontext, Entscheidung mit Begründung und Alternativen, Status und Konsequenzen** (positiv und negativ). Wird eine Entscheidung später geändert, bekommt der alte ADR den Status „Ersetzt durch ADR-xxx“ und wird nicht gelöscht.
 
