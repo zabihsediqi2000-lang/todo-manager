@@ -10,6 +10,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Coding-Standard in `docs/coding-standard.md`, geprüft mit ruff (#15)
 - Domänenmodell `src/todo_manager/model.py` (Priority, Status, SortKey, Task mit Invarianten, TaskInfo, TaskCollection, Ausnahmen) mit Unit-Tests (#15)
 - Datenzugriff (#18): `JsonTaskRepository` mit Schemaprüfung beim Laden und atomarem Speichern (NFR-02), `default_data_path()` mit `TODO_MANAGER_FILE`, `SystemClock`; Test-Doubles `InMemoryTaskRepository` und `FixedClock`; Tests inkl. simuliertem Abbruch beim Speichern und Vertragstests, die für Datei und Attrappe gleich gelten
+- Geschäftslogik (#22): `TaskService` in `src/todo_manager/service.py` mit den Schnittstellen `ITaskRepository` und `IClock` (`typing.Protocol`, ADR-004); Sortierung als Tabelle `SortKey → Schlüsselfunktion` (Entwurf 4.3); Tests mit Attrappen für REQ-02 bis REQ-19 und ein Test, der die Abhängigkeitsumkehr (Entwurf 1.4) über die `import`-Zeilen prüft
+- README: Abschnitte „Installation“ und „Tests und Code-Prüfung“
 - Impact-Analyse der Änderung CR-01 „Detailanzeige“ in `docs/change-request.md` (#10)
 - Zustandsdiagramm für den Status einer Aufgabe im Detailentwurf (#10)
 - Akzeptanzkriterien AK-01.6, AK-04.3, AK-06.2, AK-06.3, AK-11.2 (#10)
