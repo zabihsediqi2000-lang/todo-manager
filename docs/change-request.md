@@ -34,10 +34,10 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Architektur ([03](architecture/03-komponenten-und-schnittstellen.md), [ADR-003](architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md)) | gering | neue Operation `get_task_info` in `ITaskService`; Befehl `zeigen` in ADR-003. Keine neue Komponente, keine neue Abhängigkeit, kein neuer ADR nötig | erledigt |
 | Detailentwurf ([01](design/01-klassendiagramm.md)) | ja | `TaskService.get_task_info`, `CommandLineInterface._cmd_show` und `_format_details`; `TaskListItem` umbenannt in `TaskInfo`, weil es nicht mehr nur in der Liste vorkommt; Befehl `zeigen`, Format der Detailausgabe | erledigt |
 | Datenmodell ([03](design/03-datenmodell.md)) | nein | Die Beschreibung ist bereits gespeichert | – |
-| Code (`src/`) | ja | `service.py`, `cli.py`, `model.py` | offen (v0.3) |
-| Tests (`tests/`, `docs/testing/`) | ja | Unit-Test für `get_task_info`, Akzeptanztests zu AK-12.1 bis AK-12.3 | offen (v0.3 / v0.9) |
+| Code (`src/`) | ja | `service.py`, `cli.py`, `model.py` | erledigt (#22, #24) |
+| Tests (`tests/`, `docs/testing/`) | ja | Unit-Test für `get_task_info`, Akzeptanztests zu AK-12.1 bis AK-12.3 | Tests erledigt (`test_service.py`, `test_cli.py`, `test_web.py`); Akzeptanztest-Dokument offen (v0.9) |
 | Traceability ([traceability.md](traceability.md)) | ja | Zeile für REQ-21 | offen (v1.0) |
-| README (Bedienung) | ja | Befehl `zeigen` | offen (v0.3) |
+| README (Bedienung) | ja | Befehl `zeigen` | erledigt (#24) |
 
 **Bewertung:** Die Änderung ist klein und lokal. Dank der Schichtenarchitektur betrifft sie nur die Präsentation (neuer Befehl) und eine lesende Operation im Service. Datenzugriff, Datenformat und Architekturentscheidungen bleiben unverändert. Die Spalte „Stand“ wird bei den nächsten Meilensteinen fortgeschrieben.
 
@@ -66,8 +66,8 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Qualitätsanforderungen, Randbedingungen ([06](requirements/06-nichtfunktionale-anforderungen.md)) | ja | **RB-05** geändert; **NFR-03** (Usability-Test in der Weboberfläche), **NFR-05** (nur `127.0.0.1`, fremde Anfragen ablehnen), **NFR-06** (Messbereich ohne beide Oberflächen), Annahme **A-02** | erledigt |
 | Priorisierung ([07](requirements/07-priorisierung.md)) | ja | REQ-22 als Must; Won't-Liste angepasst | erledigt |
 | Architekturentscheidungen | ja | neu: **ADR-006**. ADR-003 (argparse) gilt weiter für die CLI | erledigt |
-| Architekturstil, Komponenten, NFR-Zuordnung ([architecture/](architecture/)) | ja | neue Komponente **Web** im Komponentendiagramm; Browser im Verteilungsdiagramm; Zuordnung NFR-05 → ADR-006 | offen (v0.9) |
-| Detailentwurf ([design/](design/)) | ja | Klassen `WebInterface`, `Response`; Seiten in `web_views.py`; Sequenzdiagramm „Aufgabe anlegen im Browser“ | offen (v0.9) |
+| Architekturstil, Komponenten, NFR-Zuordnung ([architecture/](architecture/)) | ja | neue Komponente **Web** im Komponentendiagramm; Browser im Verteilungsdiagramm; Zuordnung NFR-03/04/05 und RB-05 → ADR-006; ADD-Schritte 5 und 7; Nachtrag in ADR-001 | erledigt (#29) |
+| Detailentwurf ([design/](design/)) | ja | Klassen `WebInterface`, `Response`; Seiten in `web_views.py`; Sequenzdiagramm „Aufgabe anlegen im Browser“; Entwurfsprinzipien und Selbstbewertung | erledigt (#29) |
 | Datenmodell ([03](design/03-datenmodell.md)) | nein | gleiche Datei, gleiches Format | – |
 | Code (`src/`) | ja | neu: `web.py`, `web_views.py`, `web_main.py`, `static/style.css`; Einstiegspunkt `todo-web` in `pyproject.toml` | erledigt |
 | Tests (`tests/`) | ja | neu: `tests/unit/test_web.py` (entlang AK-01 bis AK-12), `tests/integration/test_web_server.py` (echter Server, Sicherheit) | erledigt |

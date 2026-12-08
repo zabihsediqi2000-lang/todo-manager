@@ -20,11 +20,16 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - CI mit GitHub Actions (#28): `ruff`, `pytest` und Mindestabdeckung 80 % unter Windows und Ubuntu 24.04 (NFR-06, NFR-07, NFR-08)
 - Performancetest für NFR-01: Liste mit 1.000 Aufgaben über Kommandozeile und Weboberfläche (#28)
 - Tests der Weboberfläche (`tests/unit/test_web.py`) und Integrationstests mit echtem Server (`tests/integration/test_web_server.py`)
+- Traceability-Matrix `docs/traceability.md` (#38): Ziele → Epics, jede Anforderung REQ-01 bis REQ-22 und NFR-01 bis NFR-08 bis Code und Test, jedes Modul zurück zur Anforderung, CR-01 und CR-02
 - Impact-Analyse der Änderung CR-01 „Detailanzeige“ in `docs/change-request.md` (#10)
 - Zustandsdiagramm für den Status einer Aufgabe im Detailentwurf (#10)
 - Akzeptanzkriterien AK-01.6, AK-04.3, AK-06.2, AK-06.3, AK-11.2 (#10)
+- Testdokumentation in `docs/testing/` (#31): Testkonzept (Teststufen, Testfallableitung, Endekriterien), Akzeptanztests (alle 38 Akzeptanzkriterien mit Tests für CLI und Web, manuelle Browsertests, Protokoll für den Benutzbarkeitstest NFR-03), Testbericht (Ergebnisse, Abdeckung, Nachweis NFR-01 bis NFR-08)
+- Während der Entwicklung gefundene Fehler als Issues mit Label `bug` dokumentiert (#32 bis #36)
+- Tests für bisher nicht abgedeckte Akzeptanzkriterien (#31): AK-13.1 und AK-13.2 (Browser → Kommandozeile) über echten Server, in der Weboberfläche AK-03.2, AK-04.3, AK-05.1, AK-08.1, AK-09.3; Start von `todo-web` (`tests/integration/test_web_main.py`, u. a. belegter Port); Regressionstest für die Referrer-Policy (#32)
 
 ### Geändert
+- Architektur und Detailentwurf um die Weboberfläche ergänzt (CR-02, #29): Komponente Web im Komponentendiagramm, Browser im Verteilungsdiagramm, Schnittstellen- und Fehlerkonzept für beide Oberflächen, NFR-Zuordnung (NFR-03/04/05, RB-05 → ADR-006), ADD-Schritte, Abschnitt 2.5 „Bewährung bei CR-02“, Nachtrag in ADR-001; Klassendiagramm mit `WebInterface`, `Response`, `web_views`, Seitenübersicht, Sequenzdiagramm 2.6 „Aufgabe anlegen im Browser“, Entwurfsprinzipien und Selbstbewertung
 - Entwurf: Regeln für Titel und Beschreibung sind jetzt Invarianten von `Task` statt privater Prüfungen im `TaskService`. Sie gelten damit auch beim Laden der Datei, ohne doppelt programmiert zu werden (DRY) (#10)
 - REQ-13 präzisiert: jeder Statuswechsel ist erlaubt, auch zurück von „erledigt“ (#10)
 - UC-02 um REQ-02/REQ-06 und Alternativszenario 2d ergänzt; Aktivitätsdiagramm UC-01 um die Prüfung der Beschreibung ergänzt und an die Prüfreihenfolge des Entwurfs angeglichen (#10)
