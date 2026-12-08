@@ -68,7 +68,7 @@ Im Test wird eine `FixedClock` übergeben, die ein festes Datum liefert, z. B. d
 |---|---|---|---|
 | Formatfehler (z. B. Datum „31.02.2026“, Priorität „dringend“) | CLI beim Umwandeln | CLI | Meldung mit erlaubten Werten bzw. Beispiel (NFR-04), Exit-Code ≠ 0 |
 | `ValidationError` (Geschäftsregel verletzt) | Domain (`Task`), ausgelöst über den TaskService | CLI | Meldungstext des Fehlers, Exit-Code ≠ 0, nichts gespeichert |
-| `TaskNotFoundError` | TaskService | CLI | „Aufgabe mit ID ‹ID› nicht gefunden.“ (REQ-08) |
+| `TaskNotFoundError` | Domain (`TaskCollection`), ausgelöst über den TaskService | CLI | „Aufgabe mit ID ‹ID› nicht gefunden.“ (REQ-08) |
 | Datei unlesbar / beschädigt | JsonTaskRepository | CLI | verständliche Meldung mit Dateipfad; Datei wird **nicht** überschrieben |
 
 Grundsatz: Fehler werden dort **erkannt**, wo das Wissen liegt, und **an einer Stelle** (CLI) in Text für den Nutzer übersetzt.
@@ -81,20 +81,21 @@ src/todo_manager/
 ├── __main__.py      # Einstiegspunkt: python -m todo_manager; verdrahtet die Komponenten
 ├── cli.py           # CLI                 (Präsentation)
 ├── service.py       # TaskService, ITaskRepository, IClock   (Geschäftslogik)
-├── model.py         # Domain: Task, Priority, Status, Ausnahmen
+├── model.py         # Domain: Task, TaskCollection, Priority, Status, Ausnahmen
 ├── repository.py    # JsonTaskRepository  (Datenzugriff)
 └── clock.py         # SystemClock         (Datenzugriff / Infrastruktur)
 tests/
-├── unit/            # Tests je Modul, mit Attrappen für Repository und Uhr
+├── doubles.py       # Attrappen für Repository und Uhr (InMemoryTaskRepository, FixedClock)
+├── unit/            # Tests je Modul
 └── integration/     # Tests über alle Schichten mit temporärer Datei
 ```
 
-**Verdrahtung (Composition Root):** Nur `__main__.py` erzeugt die konkreten Objekte und steckt sie zusammen:
+**Verdrahtung (Composition Root):** Nur `main()` in `__main__.py` erzeugt die konkreten Objekte und steckt sie zusammen ([Detailentwurf 1.3](../design/01-klassendiagramm.md#präsentation-clipy-und-einstiegspunkt-__main__py)):
 
 ```python
-repository = JsonTaskRepository(path)
-service = TaskService(repository, SystemClock())
-cli.run(service, sys.argv[1:])
+service = TaskService(JsonTaskRepository(default_data_path()), SystemClock())
+cli = CommandLineInterface(service, input, sys.stdout, sys.stderr)
+return cli.run(argv)
 ```
 
 Alle anderen Module kennen nur Schnittstellen. Das ist der Ort, an dem in QS-3 ein `SqliteTaskRepository` eingesetzt würde.

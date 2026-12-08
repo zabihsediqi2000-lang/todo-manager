@@ -50,6 +50,7 @@ classDiagram
         +JsonTaskRepository(path: Path)
         +load() TaskCollection
         +save(collection: TaskCollection) None
+        -_collection_from_json(text: str) TaskCollection
         -_task_to_dict(task: Task) dict
         -_task_from_dict(data: dict) Task
     }
@@ -188,7 +189,7 @@ classDiagram
 |---|---|---|---|
 | `ValidationError` | `Task` beim Erzeugen (Titel, Beschreibung), `Priority.from_text`, `Status.from_text`, `CommandLineInterface._parse_date` | „Ungültige Priorität „dringend“. Erlaubt: hoch, mittel, niedrig.“ | REQ-02, 06, 10, 12, 13, NFR-04 |
 | `TaskNotFoundError` | `TaskCollection.get`, `.replace`, `.remove` | „Aufgabe mit ID 7 nicht gefunden.“ | REQ-08 |
-| `StorageError` | `JsonTaskRepository` | „Datendatei C:\…\tasks.json ist beschädigt und wurde nicht verändert.“ | NFR-02 |
+| `StorageError` | `JsonTaskRepository` | „Datendatei C:\…\tasks.json ist beschädigt und wurde nicht verändert (Aufgabe 3: Frist „2027-02-30“ ist kein gültiges Datum).“ | NFR-02 |
 
 Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachlichen Fehler abfangen (`except TodoError`), die Meldung ausgeben und den Exit-Code 1 liefern. Vererbung ist hier passend, weil es eine echte und stabile „ist-ein“-Beziehung ist (Folie 35: Vererbung nur für echte ist-ein-Beziehungen).
 
@@ -202,7 +203,7 @@ Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachli
 | **`Status`** | Aufzählung `OPEN = "offen"`, `IN_PROGRESS = "in Bearbeitung"`, `DONE = "erledigt"`; `from_text` wie bei `Priority`. Gespeichert und angezeigt wird die Schreibweise aus dem Glossar. |
 | **`SortKey`** | Aufzählung `DUE = "frist"`, `PRIORITY = "prioritaet"` für REQ-17. |
 | **`Task`** | Eine Aufgabe (Glossar „Aufgabe“). Unveränderlich (`@dataclass(frozen=True)`). `is_overdue(today)` ist genau die Glossar-Definition: `due is not None and due < today and status is not Status.DONE`. Die Regel steht in der Klasse, die die Daten besitzt (Information Expert), und damit an genau einer Stelle (DRY). **Invarianten:** `__post_init__` prüft beim Erzeugen, dass `id ≥ 1` ist, der Titel keine Leerzeichen am Rand hat und 1–100 Zeichen lang ist und die Beschreibung höchstens 500 Zeichen hat. Sonst wirft der Konstruktor `ValidationError`. Weil `dataclasses.replace` den Konstruktor erneut durchläuft, gilt das auch für jede Änderung. **Ein ungültiges `Task`-Objekt kann es damit nicht geben**, egal ob es aus einer Eingabe oder aus der Datei stammt. |
-| **`TaskCollection`** | Alle Aufgaben plus Zähler für die nächste ID. `issue_id()` gibt die nächste ID aus und erhöht den Zähler. IDs gelöschter Aufgaben werden so nie wiederverwendet (REQ-03, Glossar). `get`, `replace` und `remove` werfen `TaskNotFoundError` (REQ-08). Die Suche nach einer ID gibt es nur hier (DRY). `all()` liefert die Aufgaben aufsteigend nach ID (REQ-14). Der Konstruktor prüft die Invarianten (IDs eindeutig, `next_id` größer als jede ID) und wirft sonst `ValueError`. |
+| **`TaskCollection`** | Alle Aufgaben plus Zähler für die nächste ID. `issue_id()` gibt die nächste ID aus und erhöht den Zähler. IDs gelöschter Aufgaben werden so nie wiederverwendet (REQ-03, Glossar). `get`, `replace` und `remove` werfen `TaskNotFoundError` (REQ-08). Die Suche nach einer ID gibt es nur hier (DRY). `all()` liefert die Aufgaben aufsteigend nach ID (REQ-14). Der Konstruktor prüft die Invarianten (IDs eindeutig, `next_id` größer als jede ID) und wirft sonst `ValueError`; ebenso `add`, wenn die ID schon belegt ist oder nicht über `issue_id()` vergeben wurde. `ValueError` statt `ValidationError`, weil das ein Programmier- oder Datenfehler ist, keine falsche Eingabe des Nutzers. |
 | **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe und ob sie überfällig ist. So braucht die CLI keine Uhr und keine Geschäftsregel. |
 | **Konstanten** | `MAX_TITLE_LENGTH = 100`, `MAX_DESCRIPTION_LENGTH = 500` (Glossar). Sie werden für Prüfung **und** Hilfetexte verwendet (DRY). |
 

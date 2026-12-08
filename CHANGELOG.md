@@ -7,9 +7,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ### Hinzugefügt
 - Projektgerüst `pyproject.toml` mit Einstiegspunkt `todo`, Entwicklungswerkzeugen und Messbereich für NFR-06 (#15)
-- Datenzugriff (#18): `JsonTaskRepository` mit Schemaprüfung beim Laden und atomarem Speichern (NFR-02), `default_data_path()` mit `TODO_MANAGER_FILE`, `SystemClock`; Test-Doubles `InMemoryTaskRepository` und `FixedClock`; Tests inkl. simuliertem Abbruch beim Speichern und Vertragstests, die für Datei und Attrappe gleich gelten
 - Coding-Standard in `docs/coding-standard.md`, geprüft mit ruff (#15)
 - Domänenmodell `src/todo_manager/model.py` (Priority, Status, SortKey, Task mit Invarianten, TaskInfo, TaskCollection, Ausnahmen) mit Unit-Tests (#15)
+- Datenzugriff (#18): `JsonTaskRepository` mit Schemaprüfung beim Laden und atomarem Speichern (NFR-02), `default_data_path()` mit `TODO_MANAGER_FILE`, `SystemClock`; Test-Doubles `InMemoryTaskRepository` und `FixedClock`; Tests inkl. simuliertem Abbruch beim Speichern und Vertragstests, die für Datei und Attrappe gleich gelten
 - Impact-Analyse der Änderung CR-01 „Detailanzeige“ in `docs/change-request.md` (#10)
 - Zustandsdiagramm für den Status einer Aufgabe im Detailentwurf (#10)
 - Akzeptanzkriterien AK-01.6, AK-04.3, AK-06.2, AK-06.3, AK-11.2 (#10)
@@ -20,6 +20,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - UC-02 um REQ-02/REQ-06 und Alternativszenario 2d ergänzt; Aktivitätsdiagramm UC-01 um die Prüfung der Beschreibung ergänzt und an die Prüfreihenfolge des Entwurfs angeglichen (#10)
 - REQ-20 allen Use Cases zugeordnet, die Daten laden; NFR-04 nennt REQ-06; Formulierungen in NFR-03 und RB-01 (#10)
 - ADR-005: Messbereich der Testabdeckung für NFR-06 festgelegt (ohne `cli.py`, `__main__.py`) (#10)
+- Meldungen bei beschädigter Datendatei durchgängig deutsch, mit betroffener Aufgabe und Fundstelle; `"version": true` wird nicht mehr als Version 1 akzeptiert (#20)
+- Tests nach Teststufen geordnet (`tests/unit/`), wie in Architektur 3.3 vorgesehen (#20)
+- Architektur und Entwurf an den Code angeglichen: Composition Root, Herkunft von `TaskNotFoundError`, Separation of Concerns, `_collection_from_json`, `ValueError` von `TaskCollection.add` (#20)
 
 ## [0.2.0] – 2026-12-07
 

@@ -12,6 +12,7 @@ import os
 import re
 import tempfile
 from datetime import date
+from enum import Enum
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +29,7 @@ FORMAT_VERSION = 1
 ENV_DATA_FILE = "TODO_MANAGER_FILE"
 
 _TASK_FIELDS = {"id", "title", "description", "priority", "due", "status"}
-_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 def default_data_path() -> Path:
@@ -75,22 +76,25 @@ class JsonTaskRepository:
             text = self._path.read_text(encoding="utf-8")
         except OSError as error:
             raise StorageError(
-                self._path, f"Datendatei {self._path} kann nicht gelesen werden ({error})."
+                self._path,
+                f"Datendatei {self._path} kann nicht gelesen werden "
+                f"(Systemmeldung: {error.strerror or error}).",
             ) from error
         except UnicodeDecodeError as error:
-            raise StorageError(
-                self._path,
-                f"Datendatei {self._path} ist beschädigt und wurde nicht verändert "
-                f"(kein gültiger UTF-8-Text).",
-            ) from error
+            raise self._broken("kein gültiger UTF-8-Text") from error
         try:
             return self._collection_from_json(text)
-        except (_FormatError, ValidationError, ValueError) as error:
-            detail = error.message if isinstance(error, ValidationError) else str(error)
-            raise StorageError(
-                self._path,
-                f"Datendatei {self._path} ist beschädigt und wurde nicht verändert ({detail}).",
-            ) from error
+        except _FormatError as error:
+            raise self._broken(str(error)) from error
+        except ValueError as error:  # aus TaskCollection: doppelte ID oder next_id zu klein
+            raise self._broken(str(error).rstrip(".")) from error
+
+    def _broken(self, detail: str) -> StorageError:
+        """Erzeugt die Meldung für eine Datei, die nicht dem Datenmodell entspricht."""
+        return StorageError(
+            self._path,
+            f"Datendatei {self._path} ist beschädigt und wurde nicht verändert ({detail}).",
+        )
 
     def save(self, collection: TaskCollection) -> None:
         """Speichert alle Aufgaben atomar: danach gilt der neue oder der alte Stand, nie halb.
@@ -126,8 +130,8 @@ class JsonTaskRepository:
                 Path(temp_name).unlink(missing_ok=True)
             raise StorageError(
                 self._path,
-                f"Datendatei {self._path} konnte nicht gespeichert werden; "
-                f"der bisherige Stand ist unverändert ({error}).",
+                f"Datendatei {self._path} konnte nicht gespeichert werden; der bisherige "
+                f"Stand ist unverändert (Systemmeldung: {error.strerror or error}).",
             ) from error
 
     # --- Umwandlung Datei <-> Objekte -------------------------------------------
@@ -137,10 +141,12 @@ class JsonTaskRepository:
         try:
             data = json.loads(text)
         except json.JSONDecodeError as error:
-            raise _FormatError(f"kein gültiges JSON: {error.msg}, Zeile {error.lineno}") from error
+            raise _FormatError(
+                f"kein gültiges JSON in Zeile {error.lineno}, Spalte {error.colno}"
+            ) from error
         if not isinstance(data, dict):
             raise _FormatError("oberste Ebene ist kein Objekt")
-        version = data.get("version")
+        version = _require(data, "version", int)
         if version != FORMAT_VERSION:
             raise _FormatError(f"Datenformat Version {version} wird nicht unterstützt")
         next_id = _require(data, "next_id", int)
@@ -172,24 +178,19 @@ class JsonTaskRepository:
             raise _FormatError(
                 f"Aufgabe hat die Felder {sorted(data)}, erwartet {sorted(_TASK_FIELDS)}"
             )
-        due_text = data["due"]
-        if due_text is not None and not (
-            isinstance(due_text, str) and _ISO_DATE.fullmatch(due_text)
-        ):
-            raise _FormatError(f"Frist „{due_text}“ ist kein Datum JJJJ-MM-TT")
+        task_id = _require(data, "id", int)
         try:
-            priority = Priority(_require(data, "priority", str))
-            status = Status(_require(data, "status", str))
-        except ValueError as error:
-            raise _FormatError(str(error)) from error
-        return Task(
-            id=_require(data, "id", int),
-            title=_require(data, "title", str),
-            description=_require(data, "description", str),
-            priority=priority,
-            due=date.fromisoformat(due_text) if due_text is not None else None,
-            status=status,
-        )
+            return Task(
+                id=task_id,
+                title=_require(data, "title", str),
+                description=_require(data, "description", str),
+                priority=_enum_value(Priority, data, "priority"),
+                due=_due_date(data["due"]),
+                status=_enum_value(Status, data, "status"),
+            )
+        except (_FormatError, ValidationError) as error:
+            detail = error.message if isinstance(error, ValidationError) else str(error)
+            raise _FormatError(f"Aufgabe {task_id}: {detail.rstrip('.')}") from error
 
 
 def _require(data: dict[str, Any], key: str, expected: type) -> Any:
@@ -200,3 +201,29 @@ def _require(data: dict[str, Any], key: str, expected: type) -> Any:
     if not isinstance(value, expected) or (expected is int and isinstance(value, bool)):
         raise _FormatError(f"Feld „{key}“ hat den falschen Typ")
     return value
+
+
+def _enum_value(enum_class: type[Enum], data: dict[str, Any], key: str) -> Any:
+    """Liest Priorität oder Status in genau der gespeicherten Schreibweise (Datenmodell 3.2).
+
+    Anders als ``from_text`` wird die Groß-/Kleinschreibung hier nicht ausgeglichen: Die
+    Datei enthält immer die Schreibweise aus dem Glossar.
+    """
+    value = _require(data, key, str)
+    for member in enum_class:
+        if member.value == value:
+            return member
+    allowed = ", ".join(member.value for member in enum_class)
+    raise _FormatError(f"Wert „{value}“ im Feld „{key}“ ist nicht erlaubt (erlaubt: {allowed})")
+
+
+def _due_date(value: Any) -> date | None:
+    """Liest eine Frist im Format JJJJ-MM-TT oder ``null`` (Datenmodell 3.2)."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
+        raise _FormatError(f"Frist „{value}“ hat nicht das Format JJJJ-MM-TT")
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise _FormatError(f"Frist „{value}“ ist kein gültiges Datum") from None
