@@ -140,6 +140,8 @@ def broken_contents():
         "Liste statt Objekt": [],
         "Version fehlt": {"next_id": 1, "tasks": []},
         "unbekannte Version": {"version": 2, "next_id": 1, "tasks": []},
+        "Version ist bool": {"version": True, "next_id": 1, "tasks": []},
+        "Version ist Kommazahl": {"version": 1.0, "next_id": 1, "tasks": []},
         "next_id fehlt": {"version": 1, "tasks": []},
         "next_id ist Text": {"version": 1, "next_id": "1", "tasks": []},
         "next_id ist bool": {"version": 1, "next_id": True, "tasks": []},
@@ -207,6 +209,36 @@ def test_unsupported_version_is_named_in_message(tmp_path):
     path = tmp_path / "tasks.json"
     write_json(path, {"version": 2, "next_id": 1, "tasks": []})
     with pytest.raises(StorageError, match="Version 2 wird nicht unterstützt"):
+        JsonTaskRepository(path).load()
+
+
+@pytest.mark.parametrize(
+    ("change", "expected_detail"),
+    [
+        ({"due": "2027-02-30"}, "(Aufgabe 1: Frist „2027-02-30“ ist kein gültiges Datum)."),
+        ({"due": "31.07.2027"}, "(Aufgabe 1: Frist „31.07.2027“ hat nicht das Format JJJJ-MM-TT)."),
+        (
+            {"priority": "HOCH"},
+            "(Aufgabe 1: Wert „HOCH“ im Feld „priority“ ist nicht erlaubt "
+            "(erlaubt: hoch, mittel, niedrig)).",
+        ),
+        ({"title": ""}, "(Aufgabe 1: Der Titel darf nicht leer sein)."),
+    ],
+)
+def test_message_names_task_and_problem_in_german_nfr_04(tmp_path, change, expected_detail):
+    path = tmp_path / "tasks.json"
+    content = valid_file_content()
+    content["tasks"][0].update(change)
+    write_json(path, content)
+    with pytest.raises(StorageError) as error:
+        JsonTaskRepository(path).load()
+    assert error.value.message.endswith(expected_detail)
+
+
+def test_message_for_invalid_json_names_position(tmp_path):
+    path = tmp_path / "tasks.json"
+    path.write_text('{\n  "version": 1,\n  kaputt\n}', encoding="utf-8")
+    with pytest.raises(StorageError, match="kein gültiges JSON in Zeile 3, Spalte 3"):
         JsonTaskRepository(path).load()
 
 
