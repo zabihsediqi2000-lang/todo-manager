@@ -4,7 +4,7 @@ Einzelprojekt im Modul **Software Engineering (WS 2026/27)**, Hochschule Flensbu
 
 Ein kleiner To-do-Manager zum Organisieren von Aufgaben mit Prioritäten, Fristen und Status.
 
-> Status: in Entwicklung (Version 0.3). Alle Befehle aus dem Detailentwurf sind lauffähig.
+> Status: in Entwicklung (Version 0.3). Bedienung im Browser oder über die Kommandozeile.
 
 ## Repository-Struktur
 
@@ -64,9 +64,26 @@ pytest --cov
 ruff check .
 ```
 
-## Start und Bedienung
+## Start im Browser
 
-Bei aktivierter virtueller Umgebung startet das Programm mit `todo` (alternativ `python -m todo_manager`). Jeder Aufruf führt einen Befehl aus:
+Bei aktivierter virtueller Umgebung:
+
+```powershell
+todo-web
+```
+
+Der Browser öffnet sich mit `http://127.0.0.1:8000/`. Dort lassen sich Aufgaben anlegen, filtern, sortieren, im Detail ansehen, bearbeiten, im Status ändern und löschen. Das Terminal muss geöffnet bleiben, solange die Seite benutzt wird. **Beenden** mit `Strg+C` im Terminal.
+
+| Option | Wirkung |
+|---|---|
+| `--port 8001` | anderer Port, falls 8000 belegt ist |
+| `--kein-browser` | Browser nicht automatisch öffnen |
+
+Die Seite ist nur auf dem eigenen Rechner erreichbar (`127.0.0.1`). Browser und Kommandozeile verwenden dieselbe Datendatei.
+
+## Bedienung über die Kommandozeile
+
+Alternativ startet das Programm mit `todo` (oder `python -m todo_manager`). Jeder Aufruf führt einen Befehl aus:
 
 | Befehl | Wirkung | Beispiel |
 |---|---|---|
