@@ -6,9 +6,9 @@ Die sechs Designprinzipien aus Kursbuch Kap. 4 und wo sie im Entwurf konkret umg
 
 | Prinzip | Umsetzung im Entwurf | Beleg |
 |---|---|---|
-| **Modularität** | fünf Module mit je einer klaren Aufgabe, ein Modul je Komponente der Architektur | [Zuordnung 1.4](01-klassendiagramm.md#14-zuordnung-klassen--komponenten--dateien) |
+| **Modularität** | Module mit je einer klaren Aufgabe, ein Modul je Komponente der Architektur; die Komponente Web hat zwei (Ablauf `web.py`, Seiten `web_views.py`) | [Zuordnung 1.4](01-klassendiagramm.md#14-zuordnung-klassen--komponenten--dateien) |
 | **Abstraktion** | Der `TaskService` kennt nur „etwas, das laden und speichern kann“ (`ITaskRepository`) und „etwas, das das Datum kennt“ (`IClock`), nicht Datei oder Systemuhr | `service.py` |
-| **Separation of Concerns** | Ein-/Ausgabe (CLI), Regeln (Service, Domain) und Speicherung (Repository) sind getrennt. Die Löschbestätigung ist Dialog und liegt deshalb in der CLI, nicht im Service. | [sd Löschen](02-sequenzdiagramme.md#23-sd-aufgabe-löschen-uc-03) |
+| **Separation of Concerns** | Ein-/Ausgabe (CLI, Web), Regeln (Service, Domain) und Speicherung (Repository) sind getrennt. Die Löschbestätigung ist Dialog und liegt deshalb in der Präsentation (CLI: „j“, Web: Rückfrageseite), nicht im Service. Im Web ist zusätzlich HTTP (`Handler`) von den Use Cases (`WebInterface`) getrennt. | [sd Löschen](02-sequenzdiagramme.md#23-sd-aufgabe-löschen-uc-03) |
 | **Information Hiding** | `TaskCollection` verbirgt ihre interne Speicherform (`_tasks` als Dictionary) und den Zähler (`_next_id`); von außen gibt es nur Operationen wie `issue_id()` oder `get()`. Niemand kann eine ID „von Hand“ vergeben. `Task` ist unveränderlich (`frozen`) und prüft seine Invarianten selbst: Die Attribute sind lesbar, aber nicht änderbar, und ein ungültiges `Task`-Objekt kann nicht entstehen. Das Dateiformat kennt nur das Repository. | `model.py`, `repository.py` |
 | **Hohe Kohäsion, geringe Kopplung** | Jede Klasse enthält nur, was zu ihrer Aufgabe gehört (z. B. alle Regeln zur ID-Vergabe in `TaskCollection`). Gekoppelt wird nur über kleine Schnittstellen; `service.py` importiert weder `repository.py` noch `clock.py`. | Abhängigkeitsrichtung in 1.4 |
 | **DRY** | Jede Regel steht genau einmal: die Regeln einer gültigen Aufgabe (Titel, Beschreibung) im Konstruktor von `Task`. Sie gelten für Eingaben **und** für das Laden der Datei. „Überfällig“ steht in `Task.is_overdue`, die Suche nach einer ID in `TaskCollection.get`, die erlaubten Werte in den Aufzählungen `Priority`/`Status` (daraus entstehen auch die Fehlermeldungen), die Höchstlängen als Konstanten (für Prüfung **und** Hilfetext). | `model.py` |
@@ -17,8 +17,8 @@ Die sechs Designprinzipien aus Kursbuch Kap. 4 und wo sie im Entwurf konkret umg
 
 | Prinzip | Umsetzung | Grenze / ehrliche Einschätzung |
 |---|---|---|
-| **SRP** – eine Klasse, ein Grund zur Änderung | `TaskService` ändert sich nur bei neuen Geschäftsregeln, `JsonTaskRepository` nur bei Änderungen am Dateiformat, `CommandLineInterface` nur bei Änderungen an der Bedienung. | Die CLI hat drei verwandte Aufgaben (Befehle lesen, Dialog, Tabelle formatieren). Alle gehören zur Präsentation. Wird die Tabellenausgabe komplexer, wird sie in eine eigene Klasse `TableFormatter` ausgelagert (siehe Selbstbewertung). |
-| **OCP** – offen für Erweiterung, geschlossen für Änderung | Eine neue Speicherart (z. B. `SqliteTaskRepository`) ist eine **neue** Klasse, die `ITaskRepository` erfüllt. `TaskService` bleibt unverändert (QS-3). | Ein neues Sortierkriterium erfordert einen neuen Eintrag in `SortKey` und in der Sortiertabelle, also eine kleine Änderung. Das ist bei zwei Kriterien bewusst einfacher als eine Klassenhierarchie (KISS). |
+| **SRP** – eine Klasse, ein Grund zur Änderung | `TaskService` ändert sich nur bei neuen Geschäftsregeln, `JsonTaskRepository` nur bei Änderungen am Dateiformat, `CommandLineInterface` nur bei Änderungen an der Bedienung im Terminal, `WebInterface` nur bei neuen Seiten oder Abläufen im Browser, `web_views` nur bei Änderungen an der Darstellung. | Die CLI hat drei verwandte Aufgaben (Befehle lesen, Dialog, Tabelle formatieren). Alle gehören zur Präsentation. Wird die Tabellenausgabe komplexer, wird sie in eine eigene Klasse `TableFormatter` ausgelagert (siehe Selbstbewertung). |
+| **OCP** – offen für Erweiterung, geschlossen für Änderung | Eine neue Speicherart (z. B. `SqliteTaskRepository`) ist eine **neue** Klasse, die `ITaskRepository` erfüllt. `TaskService` bleibt unverändert (QS-3). **Bei CR-02 tatsächlich eingetreten:** Die Weboberfläche kam als neue Komponente hinzu, ohne eine bestehende Quelldatei zu ändern ([Architektur 2.5](../architecture/02-architekturstil.md#25-bewährung-bei-der-änderung-cr-02)). | Ein neues Sortierkriterium erfordert einen neuen Eintrag in `SortKey` und in der Sortiertabelle, also eine kleine Änderung. Das ist bei zwei Kriterien bewusst einfacher als eine Klassenhierarchie (KISS). |
 | **LSP** – Unterklassen/Implementierungen sind austauschbar | Jede Implementierung von `ITaskRepository` muss denselben Vertrag erfüllen (leere Sammlung bei fehlenden Daten, `save` alles-oder-nichts). Deshalb laufen dieselben Vertragstests gegen `JsonTaskRepository` **und** `InMemoryTaskRepository`. | – |
 | **ISP** – kleine, spezifische Schnittstellen | `ITaskRepository` hat zwei Operationen, `IClock` eine. Der Service hängt von keiner Operation ab, die er nicht nutzt. | – |
 | **DIP** – Abhängigkeit von Abstraktionen | `TaskService` hängt von `ITaskRepository` und `IClock` ab, nicht von `JsonTaskRepository` und `SystemClock`. Die konkreten Objekte setzt nur `main()` zusammen. Das entspricht dem Schalter-und-Lampe-Beispiel der Vorlesung: Service = Schalter, `ITaskRepository` = `ISwitchable`. | – |
@@ -29,10 +29,12 @@ Ein Entwurf wird nicht besser, je mehr Abstraktion er hat (Folie „DRY vermeide
 
 | Weggelassen | Begründung |
 |---|---|
-| eigenes `Protocol` für `ITaskService` | Es gibt nur **eine** Implementierung, und auch die Tests der CLI können den echten `TaskService` mit `InMemoryTaskRepository` verwenden. Ein Interface ist nur dort sinnvoll, wo es Varianten oder Austauschbedarf gibt (vgl. Musterlösung Übungsblatt 4, Aufgabe 2c). Bei Repository und Uhr gibt es diese Varianten (Datei/Test, Systemuhr/feste Uhr). |
+| eigenes `Protocol` für `ITaskService` | Es gibt nur **eine** Implementierung, und auch die Tests von CLI und Web können den echten `TaskService` mit `InMemoryTaskRepository` verwenden. Ein Interface ist nur dort sinnvoll, wo es Varianten oder Austauschbedarf gibt (vgl. Musterlösung Übungsblatt 4, Aufgabe 2c). Bei Repository und Uhr gibt es diese Varianten (Datei/Test, Systemuhr/feste Uhr). |
 | Fabrikklassen (Factory) | Objekte werden an genau einer Stelle (`main()`) mit einer Zeile erzeugt. |
+| Web-Framework (Flask, Django) | `http.server` aus der Standardbibliothek reicht für sieben Seiten eines Nutzers; keine zusätzliche Abhängigkeit ([ADR-006](../architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)) |
+| JavaScript im Browser | Alle Seiten entstehen auf dem Server; Formulare genügen. Das hält den Code klein und erlaubt eine strenge Content-Security-Policy. |
 | DI-Framework | drei Objekte lassen sich von Hand verdrahten ([ADR-004](../architecture/adr/ADR-004-schnittstellen-und-dependency-injection.md)) |
-| Observer / Ereignisse | Jeder Befehl ist ein kurzer Prozess; es gibt keine Anzeige, die sich von selbst aktualisieren müsste. |
+| Observer / Ereignisse | Jeder Befehl ist ein kurzer Prozess; auch die Webseite wird nur nach einer Aktion des Nutzers neu geladen. Es gibt keine Anzeige, die sich von selbst aktualisieren müsste. |
 | Getter/Setter für `Task` | Ein unveränderlicher `dataclass` ist kürzer und sicherer: Änderungen laufen nur über den Service, der dabei validiert. |
 | Klassenhierarchie für Sortierstrategien | zwei Kriterien → zwei Schlüsselfunktionen in einer Tabelle (4.3) |
 
@@ -79,7 +81,7 @@ classDiagram
 | Teil | Inhalt |
 |---|---|
 | **Intent** | Ein Objekt erzeugt seine Abhängigkeiten nicht selbst, sondern bekommt sie von außen übergeben. |
-| **Umsetzung** | `TaskService(repository, clock)`; `CommandLineInterface(service, input_func, out, err)`. Erzeugt wird alles in `main()` (Composition Root). |
+| **Umsetzung** | `TaskService(repository, clock)`; `CommandLineInterface(service, input_func, out, err)`; `WebInterface(service)`. Erzeugt wird alles in `main()` (Composition Root; `__main__.py` bzw. `web_main.py`). |
 | **Consequences** | **+** Im Test werden `FixedClock` und `InMemoryTaskRepository` übergeben, die CLI bekommt vorbereitete Eingaben und eine Textpuffer-Ausgabe. **−** Man muss in `main()` nachsehen, welche Implementierung zur Laufzeit verwendet wird. |
 
 ### 4.3 Strategy in funktionaler Form (Sortierung)
@@ -96,7 +98,7 @@ classDiagram
 
 ### 4.5 Verhältnis zu MVC
 
-MVC wurde in der Architektur als eigener Stil verworfen ([02-architekturstil.md](../architecture/02-architekturstil.md#21-betrachtete-alternativen)). Die Grundidee ist trotzdem erkennbar: `TaskService` und Domain entsprechen dem **Model** (Daten und Geschäftslogik), `CommandLineInterface` übernimmt **Controller** (Eingabe verarbeiten) und **View** (Ausgabe) zusammen. Bei einer Kommandozeile gibt es keine dauerhafte Anzeige, die das Model über Änderungen benachrichtigen müsste. Eine Trennung von View und Controller brächte daher keinen Nutzen. Wie in MVC kennt das Model die Präsentation nicht.
+MVC wurde in der Architektur als eigener Stil verworfen ([02-architekturstil.md](../architecture/02-architekturstil.md#21-betrachtete-alternativen)). Die Grundidee ist trotzdem erkennbar: `TaskService` und Domain entsprechen dem **Model** (Daten und Geschäftslogik), `CommandLineInterface` übernimmt **Controller** (Eingabe verarbeiten) und **View** (Ausgabe) zusammen. Bei einer Kommandozeile gibt es keine dauerhafte Anzeige, die das Model über Änderungen benachrichtigen müsste. Eine Trennung von View und Controller brächte daher keinen Nutzen. In der Weboberfläche (CR-02) sind die Rollen dagegen auf zwei Module verteilt: `WebInterface` ist der **Controller** (Anfrage auswerten, Service aufrufen), `web_views` die **View** (HTML erzeugen). Das ist die serverseitige Form von MVC: Die Seite wird nach jeder Aktion neu erzeugt statt über Ereignisse aktualisiert. Wie in MVC kennt das Model die Präsentation nicht.
 
 ## 5 Selbstbewertung des Entwurfs
 
@@ -109,4 +111,6 @@ Bewertung nach dem Vorgehen der Vorlesung (Prinzip → Befund → Verbesserung):
 | Information Hiding | `Task`-Attribute sind öffentlich lesbar. | Akzeptiert: `frozen` verhindert Änderungen, Lesen ist für die Anzeige nötig. |
 | DRY | Datum wird an zwei Stellen umgewandelt (TT.MM.JJJJ in der CLI, ISO in der Datei). | Akzeptiert: zwei verschiedene Formate für zwei Zwecke (Nutzer vs. Datei), keine doppelte Regel. |
 | DRY (im Review gefunden) | Im ersten Entwurf prüfte der Service Titel und Beschreibung. Beim Laden der Datei hätten dieselben Regeln ein zweites Mal im Repository stehen müssen. | **Verbessert:** Die Regeln sind Invarianten von `Task` und werden im Konstruktor geprüft. Service und Repository erzeugen Aufgaben nur über diesen Konstruktor. |
+| DRY (bei CR-02 bewusst hingenommen) | Ein Datum im Format TT.MM.JJJJ wird an zwei Stellen gelesen: `CommandLineInterface._parse_date` und `web.parse_due`. | Akzeptiert: Die Vorgabe zu CR-02 war, den bestehenden Code nicht zu ändern und nur eine Präsentationskomponente zu ergänzen. Außerdem nimmt das Web zusätzlich das Format des Datumsfelds (JJJJ-MM-TT) an. Die Regel selbst (gültiges Kalenderdatum) prüft in beiden Fällen Python. **Mögliche Verbesserung:** eine gemeinsame Funktion in einem Modul der Präsentation, die beide nutzen. |
+| SRP (Web) | `web.py` enthält Use-Case-Ablauf (`WebInterface`) **und** die Anbindung an HTTP (`make_server`, `Handler`). | Akzeptiert: Beides ist Präsentation, der `Handler` ist kurz und nur ein Übersetzer. Würde der Schutz vor fremden Seiten umfangreicher, käme er in ein eigenes Modul. |
 | Separation of Concerns | Format- und Regelprüfung sind auf CLI und Domain verteilt. | Bewusst ([Schichtregel 5](../architecture/02-architekturstil.md#23-schichtregeln)): Die CLI prüft nur, ob ein Text *lesbar* ist; *fachlich zulässig* entscheidet die Domain (`Task`, `TaskCollection`). |

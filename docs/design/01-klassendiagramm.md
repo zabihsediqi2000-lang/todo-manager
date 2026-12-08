@@ -23,6 +23,37 @@ classDiagram
         -_format_details(info: TaskInfo) str
     }
 
+    class WebInterface {
+        -_service: TaskService
+        +WebInterface(service: TaskService)
+        +handle(method: str, target: str, form: Mapping) Response
+        -_show_list() Response
+        -_create() Response
+        -_show_details(task_id: int) Response
+        -_show_edit(task_id: int) Response
+        -_edit(task_id: int) Response
+        -_change_status(task_id: int) Response
+        -_confirm_delete(task_id: int) Response
+        -_delete(task_id: int) Response
+    }
+
+    class Response {
+        <<dataclass frozen>>
+        +status: int
+        +body: str
+        +content_type: str
+        +headers: dict~str, str~
+    }
+
+    class web_views {
+        <<module>>
+        +list_page(items, filters, form, success, error) str
+        +detail_page(info: TaskInfo, success: str) str
+        +edit_page(task_id: int, values: Mapping, error: str) str
+        +delete_page(task: Task) str
+        +error_page(title: str, message: str) str
+    }
+
     class TaskService {
         +TaskService(repository: ITaskRepository, clock: IClock)
         +create_task(title: str, description: str, priority: Priority, due: date) Task
@@ -125,6 +156,10 @@ classDiagram
     }
 
     CommandLineInterface --> "1" TaskService : nutzt
+    WebInterface --> "1" TaskService : nutzt
+    WebInterface ..> Response : «create»
+    WebInterface ..> web_views : «use»
+    web_views ..> TaskInfo : «use»
     TaskService --> "1" ITaskRepository : lädt und speichert über
     TaskService --> "1" IClock : fragt Datum ab
     JsonTaskRepository ..|> ITaskRepository
@@ -157,6 +192,7 @@ classDiagram
 | Notiz (Kasten mit Eselsohr) | Einschränkung (Constraint), hier die Invarianten von `Task` |
 | `[0..1]` | optionaler Wert (`None` erlaubt), z. B. eine Aufgabe ohne Frist |
 | `«test double»` | Klasse liegt nur in `tests/`, nicht im ausgelieferten Programm |
+| `«module»` | keine Klasse, sondern ein Python-Modul mit Funktionen (`web_views.py`); so dargestellt, damit die Abhängigkeit sichtbar ist |
 
 **Vereinfachungen im Diagramm:** Standardwerte von Parametern (z. B. `priority = Priority.MEDIUM`) und optionale Parameter (`[0..1]`) der Service-Operationen stehen in Abschnitt 1.3, damit das Diagramm lesbar bleibt. Die Ausnahmeklassen zeigt Abschnitt 1.2.
 
@@ -187,11 +223,11 @@ classDiagram
 
 | Ausnahme | Wird geworfen von | Beispielmeldung | Anforderung |
 |---|---|---|---|
-| `ValidationError` | `Task` beim Erzeugen (Titel, Beschreibung), `Priority.from_text`, `Status.from_text`, `CommandLineInterface._parse_date` | „Ungültige Priorität „dringend“. Erlaubt: hoch, mittel, niedrig.“ | REQ-02, 06, 10, 12, 13, NFR-04 |
+| `ValidationError` | `Task` beim Erzeugen (Titel, Beschreibung), `Priority.from_text`, `Status.from_text`, `CommandLineInterface._parse_date`, `web.parse_due` | „Ungültige Priorität „dringend“. Erlaubt: hoch, mittel, niedrig.“ | REQ-02, 06, 10, 12, 13, NFR-04 |
 | `TaskNotFoundError` | `TaskCollection.get`, `.replace`, `.remove` | „Aufgabe mit ID 7 nicht gefunden.“ | REQ-08 |
 | `StorageError` | `JsonTaskRepository` | „Datendatei C:\…\tasks.json ist beschädigt und wurde nicht verändert (Aufgabe 3: Frist „2027-02-30“ ist kein gültiges Datum).“ | NFR-02 |
 
-Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachlichen Fehler abfangen (`except TodoError`), die Meldung ausgeben und den Exit-Code 1 liefern. Vererbung ist hier passend, weil es eine echte und stabile „ist-ein“-Beziehung ist (Folie 35: Vererbung nur für echte ist-ein-Beziehungen).
+Alle drei erben von `TodoError`. So können CLI und Web je an **einer** Stelle alle fachlichen Fehler abfangen (`except TodoError`): die CLI gibt die Meldung aus und liefert Exit-Code 1, das Web zeigt eine Fehlerseite mit passendem HTTP-Status. Vererbung ist hier passend, weil es eine echte und stabile „ist-ein“-Beziehung ist (Folie 35: Vererbung nur für echte ist-ein-Beziehungen).
 
 ## 1.3 Klassen im Einzelnen
 
@@ -204,7 +240,7 @@ Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachli
 | **`SortKey`** | Aufzählung `DUE = "frist"`, `PRIORITY = "prioritaet"` für REQ-17. |
 | **`Task`** | Eine Aufgabe (Glossar „Aufgabe“). Unveränderlich (`@dataclass(frozen=True)`). `is_overdue(today)` ist genau die Glossar-Definition: `due is not None and due < today and status is not Status.DONE`. Die Regel steht in der Klasse, die die Daten besitzt (Information Expert), und damit an genau einer Stelle (DRY). **Invarianten:** `__post_init__` prüft beim Erzeugen, dass `id ≥ 1` ist, der Titel keine Leerzeichen am Rand hat und 1–100 Zeichen lang ist und die Beschreibung höchstens 500 Zeichen hat. Sonst wirft der Konstruktor `ValidationError`. Weil `dataclasses.replace` den Konstruktor erneut durchläuft, gilt das auch für jede Änderung. **Ein ungültiges `Task`-Objekt kann es damit nicht geben**, egal ob es aus einer Eingabe oder aus der Datei stammt. |
 | **`TaskCollection`** | Alle Aufgaben plus Zähler für die nächste ID. `issue_id()` gibt die nächste ID aus und erhöht den Zähler. IDs gelöschter Aufgaben werden so nie wiederverwendet (REQ-03, Glossar). `get`, `replace` und `remove` werfen `TaskNotFoundError` (REQ-08). Die Suche nach einer ID gibt es nur hier (DRY). `all()` liefert die Aufgaben aufsteigend nach ID (REQ-14). Der Konstruktor prüft die Invarianten (IDs eindeutig, `next_id` größer als jede ID) und wirft sonst `ValueError`; ebenso `add`, wenn die ID schon belegt ist oder nicht über `issue_id()` vergeben wurde. `ValueError` statt `ValidationError`, weil das ein Programmier- oder Datenfehler ist, keine falsche Eingabe des Nutzers. |
-| **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe und ob sie überfällig ist. So braucht die CLI keine Uhr und keine Geschäftsregel. |
+| **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe und ob sie überfällig ist. So brauchen CLI und Web keine Uhr und keine Geschäftsregel. |
 | **Konstanten** | `MAX_TITLE_LENGTH = 100`, `MAX_DESCRIPTION_LENGTH = 500` (Glossar). Sie werden für Prüfung **und** Hilfetexte verwendet (DRY). |
 
 ### TaskService und Schnittstellen (`service.py`, Geschäftslogikschicht)
@@ -215,9 +251,9 @@ Alle drei erben von `TodoError`. So kann die CLI an **einer** Stelle alle fachli
 | `create_task(title, description="", priority=Priority.MEDIUM, due=None)` | laden → `issue_id()` → `Task(id, title.strip(), ..., status=Status.OPEN)`; der Konstruktor prüft die Invarianten → `add` → speichern. Bei `ValidationError` wird nichts gespeichert. | REQ-01–03, 05, 06, 19 |
 | `get_task(task_id)` | laden → `get` | REQ-08, REQ-09 (Titel vor dem Löschen anzeigen) |
 | `get_task_info(task_id)` | laden → `get` → `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-08, REQ-21 |
-| `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | Nur übergebene Felder ändern (`None` = unverändert); `clear_due=True` entfernt die Frist. Ein neuer Titel wird getrimmt. `dataclasses.replace` erzeugt die geänderte `Task` und prüft dabei die Invarianten → `replace` → speichern. `due` und `clear_due=True` zugleich ist ein Programmierfehler (`ValueError`); die CLI lässt nur eines zu. | REQ-02, 06, 07, 10, 11, 19 |
+| `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | Nur übergebene Felder ändern (`None` = unverändert); `clear_due=True` entfernt die Frist. Ein neuer Titel wird getrimmt. `dataclasses.replace` erzeugt die geänderte `Task` und prüft dabei die Invarianten → `replace` → speichern. `due` und `clear_due=True` zugleich ist ein Programmierfehler (`ValueError`); CLI und Web lassen nur eines zu. | REQ-02, 06, 07, 10, 11, 19 |
 | `change_status(task_id, status)` | laden → neue `Task` mit Status → `replace` → speichern | REQ-13, 19 |
-| `delete_task(task_id)` | laden → `remove` → speichern. Die **Bestätigung** fragt vorher die CLI ab (Dialog = Präsentation). | REQ-09, 19 |
+| `delete_task(task_id)` | laden → `remove` → speichern. Die **Bestätigung** fragt vorher die Präsentation ab (Dialog): CLI mit „j“, Web mit einer Rückfrageseite. | REQ-09, 19 |
 | `list_tasks(status=None, priority=None, sort_by=None)` | laden → `all()` → filtern (beide Filter mit UND) → sortieren → je Aufgabe `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-14, 16, 17, 18, 20 |
 
 **Sortierung (REQ-17):** Die Sortierregeln stehen in einer Tabelle `SortKey → Schlüsselfunktion` (Strategy in funktionaler Form, siehe [04](04-entwurfsprinzipien-und-muster.md#43-strategy-in-funktionaler-form-sortierung)):
@@ -287,6 +323,35 @@ Status:       offen
 
 Bei einer überfälligen Aufgabe steht hinter der Frist „ÜBERFÄLLIG“, wie in der Tabelle.
 
+### Präsentation Web (`web.py`, `web_views.py`) und Einstiegspunkt (`web_main.py`) *(CR-02)*
+
+| Element | Beschreibung |
+|---|---|
+| **`WebInterface`** | Setzt die Use Cases im Browser um: **eine Anfrage rein, eine `Response` raus**. `handle(method, target, form)` sucht in einer Routentabelle (Methode + Pfad) die passende private Operation, wandelt Formularwerte in Datentypen um (`Priority.from_text`, `Status.from_text`, `parse_due`) und ruft den `TaskService` auf. Wie `CommandLineInterface.run` fängt `handle` alle `TodoError` an **einer** Stelle ab und macht daraus eine Fehlerseite: `TaskNotFoundError` → 404, `StorageError` → 500, übrige → 400. Unbekannter Pfad → 404, falsche Methode → 405. `handle` braucht kein Netzwerk und ist deshalb ohne Server testbar (`tests/unit/test_web.py`). |
+| **`Response`** | unveränderliche Antwort: Statuscode, Inhalt, MIME-Typ, weitere Header (z. B. `Location`). |
+| **`parse_due(text)`** | Modulfunktion: leer → `None`; `JJJJ-MM-TT` (Datumsfeld des Browsers) oder `TT.MM.JJJJ` → `date`; sonst `ValidationError` mit Beispiel (REQ-11, REQ-12). |
+| **`make_server(web, port)`** | erzeugt einen `HTTPServer` auf `127.0.0.1` mit einer inneren Klasse `Handler`, die nur zwischen HTTP und `WebInterface` übersetzt ([ADR-006](../architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)). Der `Handler` lehnt Anfragen mit fremdem `Host` oder `Origin` mit 403 ab, Formulare über 64 KB mit 413, und setzt bei jeder Antwort die Sicherheits-Header (Content-Security-Policy, `nosniff`, Referrer-Policy) (NFR-05). |
+| **`web_views`** | Modul mit Funktionen, die HTML-Text erzeugen (Liste mit Formular, Details, Bearbeiten, Löschrückfrage, Fehlerseite). Jeder Text aus den Daten wird mit `html.escape` maskiert. Die Seiten enthalten **kein JavaScript**. Getrennt von `web.py`, damit Ablauf (Controller-Teil) und Darstellung (View-Teil) je eine Datei haben (SRP). |
+| **`static/style.css`** | Design: Farben als CSS-Variablen, Hell- und Dunkelmodus (`prefers-color-scheme`), Tabelle wird auf schmalen Bildschirmen zu Karten. |
+| **`main(argv=None)`** in `web_main.py` | **zweite Composition Root:** verdrahtet dieselben Objekte wie `__main__.main`, aber mit `WebInterface` statt CLI, startet den Server und öffnet den Browser (`--port`, `--kein-browser`). Bei belegtem Port deutsche Meldung und Rückgabe 1. |
+
+### Seiten der Weboberfläche
+
+| Methode und Pfad | Wirkung | Use Case / REQ |
+|---|---|---|
+| `GET /` (optional `?status=…&prioritaet=…&sortieren=…`) | Liste mit Filter, Sortierung und Formular „Neue Aufgabe“ | UC-05, 07, 08; REQ-14–18, 22 |
+| `POST /aufgaben` | Aufgabe anlegen, danach Weiterleitung auf `/` mit Meldung | UC-01; REQ-01–06, 10–12 |
+| `GET /aufgaben/ID` | Detailanzeige | UC-09; REQ-08, 21 |
+| `GET` / `POST /aufgaben/ID/bearbeiten` | Formular mit allen Feldern / speichern; leere Frist entfernt die Frist | UC-02; REQ-02, 06–08, 10–12 |
+| `POST /aufgaben/ID/status` | Status aus der Auswahlliste in der Tabelle setzen, Filter bleiben erhalten | UC-04; REQ-13 |
+| `GET` / `POST /aufgaben/ID/loeschen` | Rückfrage mit Titel / erst nach „Ja, löschen“ wirklich löschen | UC-03; REQ-08, 09 |
+
+**Festlegungen bei der Implementierung (#26):**
+- Nach jedem erfolgreichen `POST` antwortet der Server mit einer Weiterleitung (303, **Post/Redirect/Get**). „Neu laden“ im Browser legt deshalb nichts doppelt an.
+- Die Erfolgsmeldung („Aufgabe 3 angelegt.“) steht als fester **Code** in der Adresse (`?erfolg=angelegt&id=3`). Der Text entsteht auf dem Server; Text aus der Adresse wird nie ausgegeben.
+- Bei einer ungültigen Eingabe erscheint dasselbe Formular erneut mit Meldung und den eingegebenen Werten (Status 400); gespeichert wird nichts.
+- Bearbeiten im Browser schickt immer **alle** Felder. Deshalb heißt eine leere Frist „Frist entfernen“ (`clear_due=True`); in der CLI ist das die Option `--keine-frist`.
+
 ## 1.4 Zuordnung Klassen → Komponenten → Dateien
 
 | Komponente (Architektur) | Klassen | Datei | Schicht |
@@ -296,7 +361,9 @@ Bei einer überfälligen Aufgabe steht hinter der Frist „ÜBERFÄLLIG“, wie 
 | Domain | `Task`, `TaskCollection`, `TaskInfo`, `Priority`, `Status`, `SortKey`, Ausnahmen | `src/todo_manager/model.py` | Geschäftslogik |
 | JsonTaskRepository | `JsonTaskRepository`, `default_data_path()` | `src/todo_manager/repository.py` | Datenzugriff |
 | SystemClock | `SystemClock` | `src/todo_manager/clock.py` | Datenzugriff / Infrastruktur |
-| (Verdrahtung) | `main()` | `src/todo_manager/__main__.py` | – |
+| Web *(CR-02)* | `WebInterface`, `Response`, `parse_due()`, `make_server()` | `src/todo_manager/web.py` | Präsentation |
+| Web *(CR-02)* | Seitenfunktionen | `src/todo_manager/web_views.py`, `src/todo_manager/static/style.css` | Präsentation |
+| (Verdrahtung) | `main()` | `src/todo_manager/__main__.py` (Kommandozeile), `src/todo_manager/web_main.py` (Browser) | – |
 | (Test-Attrappen) | `InMemoryTaskRepository`, `FixedClock` | `tests/doubles.py` | – |
 
-**Abhängigkeitsrichtung:** `cli` → `service` → `model`; `repository` → `model`; `clock` importiert kein Projektmodul. `JsonTaskRepository` erfüllt `ITaskRepository` strukturell (`Protocol`) und muss `service.py` dafür nicht importieren. `service.py` importiert **weder** `repository.py` **noch** `clock.py`. Das ist die Abhängigkeitsumkehr aus der Architektur und lässt sich im Code-Review mit einem Blick auf die `import`-Zeilen prüfen.
+**Abhängigkeitsrichtung:** `cli` → `service` → `model`; `web` → `service` und `web_views` → `model`; `repository` → `model`; `clock` importiert kein Projektmodul. `JsonTaskRepository` erfüllt `ITaskRepository` strukturell (`Protocol`) und muss `service.py` dafür nicht importieren. `service.py` importiert **weder** `repository.py` **noch** `clock.py`. Das ist die Abhängigkeitsumkehr aus der Architektur und lässt sich im Code-Review mit einem Blick auf die `import`-Zeilen prüfen. Ebenso importiert kein Modul der Geschäftslogik oder des Datenzugriffs `cli.py` oder `web.py`: Die Präsentation kennt die Logik, nicht umgekehrt.
