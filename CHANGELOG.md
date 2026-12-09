@@ -5,6 +5,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+### Hinzugefügt
+- Reflexion `docs/reflexion.md` (Stand 09.12.2026): was gut lief, was ich anders machen würde, Erfahrung mit KI, hilfreichste Artefakte; Ergänzung um den Benutzbarkeitstest folgt (#60)
+
 ### Geändert
 - CR-02 ehrlich eingeordnet: Die Bedienung im Browser ist eine Entscheidung des Entwicklers, keine schriftliche Vorgabe des Lehrenden (in Aufgabenstellung und Kursunterlagen nicht zu finden). Angepasst in Change Request, RB-05, Priorisierung, ADR-006 und Entwurfsprinzipien (#54)
 - Veraltete Angaben auf Stand 09.12.2026 gebracht: Anzahl der Epics, User Stories und Anforderungen in der Übersicht, Spalte „Stand“ im Change Request, Nachweise in der NFR-Zuordnung, NFR-08 in der Priorisierung (#58)
