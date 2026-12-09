@@ -39,6 +39,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Tests nach Teststufen geordnet (`tests/unit/`), wie in Architektur 3.3 vorgesehen (#20)
 - Architektur und Entwurf an den Code angeglichen: Composition Root, Herkunft von `TaskNotFoundError`, Separation of Concerns, `_collection_from_json`, `ValueError` von `TaskCollection.add` (#20)
 
+### Behoben
+- Weboberfläche: Bei erledigten Aufgaben waren auch die Knöpfe „Bearbeiten“ und „Löschen“ durchgestrichen; jetzt nur noch der Titel (#43, gefunden beim manuellen Browsertest)
+
 ## [0.2.0] – 2026-12-07
 
 Meilenstein: **Architektur und Detailentwurf**

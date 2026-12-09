@@ -419,6 +419,20 @@ def test_stylesheet_is_served():
     assert ".karte" in response.body
 
 
+def test_done_task_strikes_through_only_title_not_buttons():
+    """#43: Bearbeiten und Löschen sollen bei erledigten Aufgaben nicht durchgestrichen sein."""
+    browser = Browser([Task(1, "Fertig", status=Status.DONE)])
+    body = browser.get("/").body
+    assert '<tr class="erledigt">' in body
+    assert '<td class="titel" data-label="Titel"><a href="/aufgaben/1">Fertig</a>' in body
+    css = browser.get("/static/style.css").body
+    strike_rules = [line for line in css.splitlines() if "line-through" in line]
+    assert strike_rules == [
+        ".tabelle tr.erledigt td.titel a { color: var(--text-leise); "
+        "text-decoration: line-through; }"
+    ]
+
+
 @pytest.mark.parametrize("target", ["/unbekannt", "/aufgaben/abc", "/aufgaben/1/x"])
 def test_unknown_page_returns_404(target):
     assert Browser().get(target).status == 404

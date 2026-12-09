@@ -54,7 +54,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 ## 3.4 Gefundene Fehler
 
-Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in `main` behoben (Ausnahme: #36, gefunden im Code-Review nach dem Merge) und durch einen Regressionstest abgesichert. Jeder Fehler ist als Issue mit Label `bug` dokumentiert.
+Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in `main` behoben (Ausnahmen: #36, gefunden im Code-Review, und #43, gefunden beim manuellen Browsertest, jeweils nach dem Merge) und durch einen Regressionstest abgesichert. Jeder Fehler ist als Issue mit Label `bug` dokumentiert.
 
 | Issue | Fehler | Gefunden durch | Ursache | Behoben in | Regressionstest |
 |---|---|---|---|---|---|
@@ -63,8 +63,9 @@ Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in 
 | [#34](https://github.com/zabihsediqi2000-lang/todo-manager/issues/34) | Fehlerseite 413/403 kam unter Windows nicht an | Integrationstest mit echtem Server (sporadisch) | Antwort ohne den Inhalt der Anfrage zu lesen | PR #27 | `test_too_large_form_is_rejected`, `test_post_from_foreign_page_is_rejected_ak_13_4` |
 | [#35](https://github.com/zabihsediqi2000-lang/todo-manager/issues/35) | Kurzhilfe bei Syntaxfehler auf stdout statt stderr | Unit-Test | `print_usage()` schreibt standardmäßig nach stdout | PR #25 | `test_syntax_errors_return_exit_code_2_and_write_to_err` |
 | [#36](https://github.com/zabihsediqi2000-lang/todo-manager/issues/36) | Datei mit `"version": true` wurde als Version 1 geladen | Code-Review | `bool` ist in Python eine Unterklasse von `int` | PR #21 | `test_repository.py`, Fälle „Version ist bool“, „next_id ist bool“ |
+| [#43](https://github.com/zabihsediqi2000-lang/todo-manager/issues/43) | Bei erledigten Aufgaben waren auch „Bearbeiten“ und „Löschen“ durchgestrichen | manueller Browsertest (09.12.2026) | CSS-Regel traf alle Links der Zeile statt nur den Titel | PR zu #43 | `test_done_task_strikes_through_only_title_not_buttons` |
 
-**Erkenntnis:** Drei der fünf Fehler (#32, #33, #34) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
+**Erkenntnis:** Drei der sechs Fehler (#32, #33, #34) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. #43 ist nur zu sehen, wenn ein Mensch auf die Seite schaut. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
 
 Offene Issues mit Label `bug`: **keine**.
 
