@@ -55,9 +55,9 @@ Durchschnitt bei 4 Epics: 100 / 4 = **25 $**.
 | REQ-19 | Sofort speichern | **Must** | Ohne Speichern gehen alle Daten beim Beenden verloren (R). |
 | REQ-20 | Beim Start laden | **Must** | Gegenstück zu REQ-19 (A). |
 | REQ-21 | Aufgabe im Detail anzeigen | **Could** | Macht die Beschreibung (REQ-06, ebenfalls Could) sichtbar; ohne REQ-06 überflüssig (A). Geringer Aufwand (K). |
-| REQ-22 | Bedienung im Browser | **Must** | Vorgabe des Lehrenden (CR-02). Ohne sie wird das Projekt nicht abgenommen (A). Die Schichtenarchitektur hält den Aufwand klein: nur eine neue Präsentationskomponente (K). |
+| REQ-22 | Bedienung im Browser | **Must** | Entscheidung des Entwicklers (CR-02): Eine Bedienung im Browser ist für Gelegenheitsnutzer leichter als die Kommandozeile (N, vgl. NFR-03). Die Schichtenarchitektur hält den Aufwand klein: nur eine neue Präsentationskomponente (K). |
 
-EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, weil es keine neue Funktion bringt, sondern eine zweite Bedienung derselben Funktionen. Es ist als Vorgabe des Lehrenden immer **Must**.
+EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, weil es keine neue Funktion bringt, sondern eine zweite Bedienung derselben Funktionen. Es ist als bewusst getroffene Entscheidung (CR-02) **Must**.
 
 ### Qualitätsanforderungen
 

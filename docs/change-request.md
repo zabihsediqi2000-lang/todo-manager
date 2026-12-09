@@ -4,7 +4,7 @@
 
 Laut Projektaufgabe (Abschnitt 3, Punkt 6) war für den 13.11.2026 eine Änderungsanforderung des Lehrenden vorgesehen. Laut Nachricht von Prof. Dr. Petersen (Stud.IP) wird **keine** Änderungsanforderung gestellt; sie ist nicht Teil der Bewertung.
 
-Um trotzdem zu zeigen, wie eine Änderung nachvollziehbar durch alle Artefakte gezogen wird (Lernziel LZ6), dokumentiert diese Datei eine **im Projekt selbst entstandene Änderung** (CR-01). Später kam mit **CR-02** eine Vorgabe des Lehrenden hinzu: die Bedienung im Browser.
+Um trotzdem zu zeigen, wie eine Änderung nachvollziehbar durch alle Artefakte gezogen wird (Lernziel LZ6), dokumentiert diese Datei eine **im Projekt selbst entstandene Änderung** (CR-01). Später kam mit **CR-02** eine zweite, ebenfalls im Projekt entstandene Änderung hinzu: die Bedienung im Browser.
 
 ## CR-01: Detailanzeige einer Aufgabe
 
@@ -47,11 +47,11 @@ Welche Artefakte sind betroffen, und was ändert sich?
 |---|---|
 | **ID** | CR-02 |
 | **Datum** | 08.12.2026 |
-| **Auslöser** | Vorgabe des Lehrenden: Die Anwendung soll im Browser laufen, mit modernem Design. Bisher legte RB-05 ausdrücklich eine reine Kommandozeilenanwendung fest. |
+| **Auslöser** | Wunsch des Entwicklers (08.12.2026): Die Anwendung soll im Browser laufen, mit modernem Design. Der Entwickler ging dabei davon aus, dass der Lehrende das erwartet. Eine schriftliche Vorgabe dazu gibt es nicht: Aufgabenstellung, Folien, Übungen und die Nachrichten des Lehrenden wurden am 09.12.2026 durchsucht. Die Änderung wird deshalb als **eigene Entscheidung** geführt. Bisher legte RB-05 ausdrücklich eine reine Kommandozeilenanwendung fest. |
 | **Art** | Änderung einer Randbedingung (RB-05) und neue Anforderung (REQ-22) |
 | **Entscheidung** | Angenommen am 08.12.2026. Die Kommandozeile bleibt erhalten; die Weboberfläche kommt als zweite Präsentationskomponente hinzu (Entscheidung des Entwicklers, siehe [ADR-006](architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)). |
 | **Issue / PR** | [#26](https://github.com/zabihsediqi2000-lang/todo-manager/issues/26) |
-| **Priorität** | Must (Vorgabe des Lehrenden) |
+| **Priorität** | Must (Entscheidung des Entwicklers als Auftraggeber und Nutzer; siehe [Priorisierung](requirements/07-priorisierung.md)) |
 
 ### Impact-Analyse
 
