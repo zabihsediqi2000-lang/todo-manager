@@ -54,7 +54,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 ## 3.4 Gefundene Fehler
 
-Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in `main` behoben (Ausnahmen: #36, gefunden im Code-Review, und #43, gefunden beim manuellen Browsertest, jeweils nach dem Merge) und durch einen Regressionstest abgesichert. Jeder Fehler ist als Issue mit Label `bug` dokumentiert.
+Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in `main` behoben (Ausnahmen: #36, gefunden im Code-Review, sowie #43 und #45, gefunden beim manuellen Browsertest, jeweils nach dem Merge) und durch einen Regressionstest abgesichert. Jeder Fehler ist als Issue mit Label `bug` dokumentiert.
 
 | Issue | Fehler | Gefunden durch | Ursache | Behoben in | Regressionstest |
 |---|---|---|---|---|---|
@@ -64,8 +64,9 @@ Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in 
 | [#35](https://github.com/zabihsediqi2000-lang/todo-manager/issues/35) | Kurzhilfe bei Syntaxfehler auf stdout statt stderr | Unit-Test | `print_usage()` schreibt standardmäßig nach stdout | PR #25 | `test_syntax_errors_return_exit_code_2_and_write_to_err` |
 | [#36](https://github.com/zabihsediqi2000-lang/todo-manager/issues/36) | Datei mit `"version": true` wurde als Version 1 geladen | Code-Review | `bool` ist in Python eine Unterklasse von `int` | PR #21 | `test_repository.py`, Fälle „Version ist bool“, „next_id ist bool“ |
 | [#43](https://github.com/zabihsediqi2000-lang/todo-manager/issues/43) | Bei erledigten Aufgaben waren auch „Bearbeiten“ und „Löschen“ durchgestrichen | manueller Browsertest (09.12.2026) | CSS-Regel traf alle Links der Zeile statt nur den Titel | PR #44 | `test_done_task_strikes_through_only_title_not_buttons` |
+| [#45](https://github.com/zabihsediqi2000-lang/todo-manager/issues/45) | Unter Windows liefen mehrere `todo-web` unbemerkt auf demselben Port; Änderung und Anzeige landeten bei verschiedenen Kopien (im Test: Status ließ sich scheinbar nicht setzen) | manueller Browsertest (09.12.2026) | `HTTPServer` setzt `SO_REUSEADDR`; das erlaubt unter Windows mehrere Prozesse auf einem Port. Der alte Test blockierte den Port mit einem einfachen Socket und erkannte das nicht | PR #46 | `test_second_todo_web_on_same_port_is_rejected` |
 
-**Erkenntnis:** Drei der sechs Fehler (#32, #33, #34) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. #43 ist nur zu sehen, wenn ein Mensch auf die Seite schaut. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
+**Erkenntnis:** Vier der sieben Fehler (#32, #33, #34, #45) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. #43 ist nur zu sehen, wenn ein Mensch auf die Seite schaut. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
 
 Offene Issues mit Label `bug`: **keine**.
 
