@@ -87,12 +87,24 @@ todo-web
 
 | ID | AK | Schritte | Erwartetes Ergebnis | Datum, Tester | Ergebnis |
 |---|---|---|---|---|---|
-| M-01 | AK-13.1 | `todo-web` starten | Browser öffnet `http://127.0.0.1:8000/`; Liste „Keine Aufgaben vorhanden.“ und Formular „Neue Aufgabe“ sichtbar | | |
-| M-02 | AK-13.2 | Im Browser „Steuer abgeben“, Priorität hoch, Frist 31.07.2027 anlegen; in einem zweiten Terminal mit derselben Umgebungsvariable `todo liste` | Aufgabe erscheint mit denselben Werten in der Tabelle | | |
-| M-03 | AK-13.3 | Bei der Aufgabe „Löschen“ klicken, dann „Abbrechen“; erneut „Löschen“, dann „Ja, löschen“ | Rückfrage nennt ID und Titel; nach „Abbrechen“ ist die Aufgabe noch da, nach „Ja, löschen“ weg mit Meldung „Aufgabe 1 gelöscht.“ | | |
-| M-04 | – (Design, CR-02) | Fenster schmal ziehen (< 720 px); Dunkelmodus des Betriebssystems einschalten | Tabelle wird zu Karten, nichts wird abgeschnitten; Seite erscheint dunkel und gut lesbar | | |
-| M-05 | REQ-08, NFR-04 | Adresse `http://127.0.0.1:8000/aufgaben/99` aufrufen | Fehlerseite „Aufgabe mit ID 99 nicht gefunden.“ mit Link zurück | | |
-| M-06 | – (Betrieb) | im Terminal Strg+C drücken | „Beendet.“; die Seite ist danach nicht mehr erreichbar | | |
+| M-01 | AK-13.1 | `todo-web` starten | Browser öffnet `http://127.0.0.1:8000/`; Liste „Keine Aufgaben vorhanden.“ und Formular „Neue Aufgabe“ sichtbar | 09.12.2026, selbst (Chrome) | bestanden |
+| M-02 | AK-13.2 | Im Browser „Steuer abgeben“, Priorität hoch, Frist 31.07.2027 anlegen; in einem zweiten Terminal mit derselben Umgebungsvariable `todo liste` | Aufgabe erscheint mit denselben Werten in der Tabelle | 09.12.2026, KI¹ (Chrome) | bestanden |
+| M-03 | AK-13.3 | Bei der Aufgabe „Löschen“ klicken, dann „Abbrechen“; erneut „Löschen“, dann „Ja, löschen“ | Rückfrage nennt ID und Titel; nach „Abbrechen“ ist die Aufgabe noch da, nach „Ja, löschen“ weg mit Meldung „Aufgabe 1 gelöscht.“ | 09.12.2026, KI¹ (Chrome) | bestanden |
+| M-04 | – (Design, CR-02) | Fenster schmal ziehen (< 720 px); Dunkelmodus des Betriebssystems einschalten | Tabelle wird zu Karten, nichts wird abgeschnitten; Seite erscheint dunkel und gut lesbar | 09.12.2026, KI¹ (Browser der Claude-App, nachgestellt²) | bestanden |
+| M-05 | REQ-08, NFR-04 | Adresse `http://127.0.0.1:8000/aufgaben/99` aufrufen | Fehlerseite „Aufgabe mit ID 99 nicht gefunden.“ mit Link zurück | 09.12.2026, KI¹ (Chrome) | bestanden |
+| M-06 | – (Betrieb) | im Terminal Strg+C drücken | „Beendet.“; die Seite ist danach nicht mehr erreichbar | 09.12.2026, KI¹ (Terminal der Claude-App) | bestanden |
+
+¹ Auf Wunsch des Projektverantwortlichen von Claude (Claude Code) durchgeführt: Bedienung mit Maus und Tastatur in einem eigenen Tab des echten Chrome, mit einer eigenen, leeren Testdatei; `todo liste` (M-02) und Strg+C (M-06) in einem Terminal. Der Projektverantwortliche hat M-01 selbst durchgeführt und die Ergebnisse nachvollzogen. Siehe [KI-Nutzung](../ki-nutzung.md).
+
+² Fensterbreite 420 px und Dunkelmodus wurden im Browser emuliert, nicht über die Einstellung von Windows. Geprüft wurde zusätzlich, dass kein Element breiter als das Fenster ist.
+
+**Beobachtungen und Funde bei der Durchführung am 09.12.2026**
+
+| Beobachtung | Bewertung | Folge |
+|---|---|---|
+| Bei erledigten Aufgaben waren auch „Bearbeiten“ und „Löschen“ durchgestrichen | Fehler | [#43](https://github.com/zabihsediqi2000-lang/todo-manager/issues/43), behoben in PR #44 |
+| Status ließ sich scheinbar nicht setzen; Ursache: 7 Kopien von `todo-web` liefen unbemerkt auf Port 8000 | Fehler | [#45](https://github.com/zabihsediqi2000-lang/todo-manager/issues/45), behoben in PR #46; danach erneut geprüft: zweiter Start meldet „Port 8000 ist belegt“ |
+| Das Datumsfeld zeigt bei englisch eingestelltem Browser `mm/dd/yyyy`; „08.12.“ wurde als 12. August eingegeben | Benutzbarkeit (NFR-03), kein Programmfehler: das Format bestimmt die Spracheinstellung des Browsers, bei deutscher Einstellung erscheint `tt.mm.jjjj` | im Benutzbarkeitstest gezielt beobachten |
 
 ## 2.3 Benutzbarkeitstest (NFR-03)
 
