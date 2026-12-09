@@ -35,11 +35,11 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Detailentwurf ([01](design/01-klassendiagramm.md)) | ja | `TaskService.get_task_info`, `CommandLineInterface._cmd_show` und `_format_details`; `TaskListItem` umbenannt in `TaskInfo`, weil es nicht mehr nur in der Liste vorkommt; Befehl `zeigen`, Format der Detailausgabe | erledigt |
 | Datenmodell ([03](design/03-datenmodell.md)) | nein | Die Beschreibung ist bereits gespeichert | – |
 | Code (`src/`) | ja | `service.py`, `cli.py`, `model.py` | erledigt (#22, #24) |
-| Tests (`tests/`, `docs/testing/`) | ja | Unit-Test für `get_task_info`, Akzeptanztests zu AK-12.1 bis AK-12.3 | Tests erledigt (`test_service.py`, `test_cli.py`, `test_web.py`); Akzeptanztest-Dokument offen (v0.9) |
-| Traceability ([traceability.md](traceability.md)) | ja | Zeile für REQ-21 | offen (v1.0) |
+| Tests (`tests/`, `docs/testing/`) | ja | Unit-Test für `get_task_info`, Akzeptanztests zu AK-12.1 bis AK-12.3 | erledigt (`test_service.py`, `test_cli.py`, `test_web.py`; Akzeptanztests TC-30 bis TC-32, #31) |
+| Traceability ([traceability.md](traceability.md)) | ja | Zeile für REQ-21 | erledigt (#38) |
 | README (Bedienung) | ja | Befehl `zeigen` | erledigt (#24) |
 
-**Bewertung:** Die Änderung ist klein und lokal. Dank der Schichtenarchitektur betrifft sie nur die Präsentation (neuer Befehl) und eine lesende Operation im Service. Datenzugriff, Datenformat und Architekturentscheidungen bleiben unverändert. Die Spalte „Stand“ wird bei den nächsten Meilensteinen fortgeschrieben.
+**Bewertung:** Die Änderung ist klein und lokal. Dank der Schichtenarchitektur betrifft sie nur die Präsentation (neuer Befehl) und eine lesende Operation im Service. Datenzugriff, Datenformat und Architekturentscheidungen bleiben unverändert. Die Spalte „Stand“ wird bei den Meilensteinen fortgeschrieben (zuletzt am 09.12.2026).
 
 ## CR-02: Bedienung im Browser
 
@@ -50,7 +50,7 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | **Auslöser** | Wunsch des Entwicklers (08.12.2026): Die Anwendung soll im Browser laufen, mit modernem Design. Der Entwickler ging dabei davon aus, dass der Lehrende das erwartet. Eine schriftliche Vorgabe dazu gibt es nicht: Aufgabenstellung, Folien, Übungen und die Nachrichten des Lehrenden wurden am 09.12.2026 durchsucht. Die Änderung wird deshalb als **eigene Entscheidung** geführt. Bisher legte RB-05 ausdrücklich eine reine Kommandozeilenanwendung fest. |
 | **Art** | Änderung einer Randbedingung (RB-05) und neue Anforderung (REQ-22) |
 | **Entscheidung** | Angenommen am 08.12.2026. Die Kommandozeile bleibt erhalten; die Weboberfläche kommt als zweite Präsentationskomponente hinzu (Entscheidung des Entwicklers, siehe [ADR-006](architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)). |
-| **Issue / PR** | [#26](https://github.com/zabihsediqi2000-lang/todo-manager/issues/26) |
+| **Issue / PR** | [#26](https://github.com/zabihsediqi2000-lang/todo-manager/issues/26), [PR #27](https://github.com/zabihsediqi2000-lang/todo-manager/pull/27) |
 | **Priorität** | Must (Entscheidung des Entwicklers als Auftraggeber und Nutzer; siehe [Priorisierung](requirements/07-priorisierung.md)) |
 
 ### Impact-Analyse
@@ -71,8 +71,8 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Datenmodell ([03](design/03-datenmodell.md)) | nein | gleiche Datei, gleiches Format | – |
 | Code (`src/`) | ja | neu: `web.py`, `web_views.py`, `web_main.py`, `static/style.css`; Einstiegspunkt `todo-web` in `pyproject.toml` | erledigt |
 | Tests (`tests/`) | ja | neu: `tests/unit/test_web.py` (entlang AK-01 bis AK-12), `tests/integration/test_web_server.py` (echter Server, Sicherheit) | erledigt |
-| Akzeptanztests, Testbericht (`docs/testing/`) | ja | Akzeptanztests zu AK-13.x; Usability-Test NFR-03 in der Weboberfläche | offen (v0.9) |
-| Traceability ([traceability.md](traceability.md)) | ja | Zeilen für REQ-22 und US-13 | offen (v1.0) |
+| Akzeptanztests, Testbericht (`docs/testing/`) | ja | Akzeptanztests zu AK-13.x; Usability-Test NFR-03 in der Weboberfläche | Akzeptanztests TC-35 bis TC-38 (#31) und Browsertests M-01 bis M-06 (#48) erledigt; Benutzbarkeitstest NFR-03 offen (v0.9) |
+| Traceability ([traceability.md](traceability.md)) | ja | Zeilen für REQ-22 und US-13 | erledigt (#38) |
 | README | ja | Start im Browser | erledigt |
 
 **Bewertung:** Die Änderung ist groß für den Nutzer (neue Bedienung), aber klein für den Code: eine neue Komponente in der obersten Schicht, keine Änderung an den unteren Schichten. Das bestätigt die Entscheidung für die Schichtenarchitektur (QS-1, Wartbarkeit).

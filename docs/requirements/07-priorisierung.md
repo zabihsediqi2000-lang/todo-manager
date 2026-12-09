@@ -70,7 +70,7 @@ EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, w
 | NFR-05 | Keine Übertragung an andere Rechner | **Must** | Persönliche Aufgaben sind private Daten; Versprechen der Produktvision (R). |
 | NFR-06 | ≥ 80 % Testabdeckung der Kernlogik | **Must** | Projektaufgabe verlangt Unit-Tests; hohe Abdeckung senkt das Fehlerrisiko (R). |
 | NFR-07 | Linter ohne Fehler | **Must** | Projektaufgabe verlangt einen festgelegten Coding-Standard (RB-04). |
-| NFR-08 | Windows und Linux | **Could** | Entwicklung erfolgt unter Windows; Linux-Lauffähigkeit ist mit Python wahrscheinlich, wird aber nur bei Zeit geprüft (K). |
+| NFR-08 | Windows und Linux | **Could** | Entwicklung erfolgt unter Windows; Linux-Lauffähigkeit ist mit Python wahrscheinlich, wird aber nur bei Zeit geprüft (K). *Nachtrag 08.12.2026: Seit #28 prüft die CI beide Systeme bei jedem Push.* |
 
 ## 7.4 Won't (bewusst ausgeschlossen)
 
