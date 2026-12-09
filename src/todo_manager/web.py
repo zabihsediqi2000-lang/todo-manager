@@ -17,11 +17,12 @@ from __future__ import annotations
 import re
 import socket
 import sys
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from importlib import resources
 from urllib.parse import parse_qs, urlsplit
 
@@ -40,6 +41,7 @@ from todo_manager.service import TaskService
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
 MAX_BODY_BYTES = 64 * 1024
+IDLE_TIMEOUT_SECONDS = 30
 
 _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _GERMAN_DATE = re.compile(r"[0-9]{2}\.[0-9]{2}\.[0-9]{4}")
@@ -287,15 +289,22 @@ def _sort_values() -> set[str]:
 def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
     """Erzeugt den Webserver auf ``127.0.0.1``; Port 0 wählt einen freien Port.
 
-    Der Server bearbeitet eine Anfrage nach der anderen. So können zwei gleichzeitige
-    Änderungen sich beim Laden und Speichern der Datei nicht gegenseitig überschreiben.
+    Jede Verbindung bekommt einen eigenen Thread. Browser öffnen Verbindungen oft
+    vorsorglich, ohne gleich etwas zu schicken; ohne Threads würde der Server auf eine
+    solche leere Verbindung warten und keine andere Anfrage mehr beantworten (#49).
+    Die eigentliche Bearbeitung (``WebInterface.handle``) läuft trotzdem nacheinander,
+    geschützt durch eine Sperre. So können zwei gleichzeitige Änderungen sich beim Laden
+    und Speichern der Datei nicht gegenseitig überschreiben (ADR-006).
 
     Raises:
         OSError: Wenn der Port schon belegt ist.
     """
+    handle_lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
         """Übersetzt zwischen HTTP und ``WebInterface``."""
+
+        timeout = IDLE_TIMEOUT_SECONDS  # leere Verbindungen nach einer Weile schließen
 
         def do_GET(self) -> None:  # noqa: N802 (Name von http.server vorgegeben)
             """Beantwortet eine GET-Anfrage."""
@@ -323,7 +332,9 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
                 form = {
                     key: values[0] for key, values in parse_qs(raw, keep_blank_values=True).items()
                 }
-            self._send(web.handle(method, self.path, form))
+            with handle_lock:
+                response = web.handle(method, self.path, form)
+            self._send(response)
 
         def _discard_body(self, length: int) -> None:
             """Liest einen zu großen Inhalt ungenutzt weg, damit der Browser die Antwort sieht.
@@ -363,8 +374,8 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
     return _ExclusiveHTTPServer((HOST, port), Handler)
 
 
-class _ExclusiveHTTPServer(HTTPServer):
-    """``HTTPServer``, der seinen Port allein belegt, auch unter Windows (#45).
+class _ExclusiveHTTPServer(ThreadingHTTPServer):
+    """``ThreadingHTTPServer``, der seinen Port allein belegt, auch unter Windows (#45).
 
     ``HTTPServer`` setzt ``SO_REUSEADDR``. Unter Linux erlaubt das nur, einen gerade
     beendeten Port sofort wieder zu öffnen. Unter Windows dürfen damit aber mehrere

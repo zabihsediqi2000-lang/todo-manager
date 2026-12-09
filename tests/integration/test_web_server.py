@@ -5,6 +5,7 @@ temporären JSON-Datei; die echte Datendatei des Nutzers wird nie berührt.
 """
 
 import http.client
+import socket
 import threading
 from urllib.parse import urlencode
 
@@ -43,6 +44,18 @@ def request(server, method, path, form=None, headers=None):
 
 def test_server_listens_only_on_localhost_nfr_05(server):
     assert server.server_address[0] == "127.0.0.1"
+
+
+def test_open_idle_connection_does_not_block_other_requests(server):
+    """#49: Chrome öffnet Verbindungen vorab, ohne etwas zu schicken.
+
+    Vorher wartete der Server auf diese leere Verbindung, und jede weitere Anfrage hing
+    (im Browser: leeres Fenster, das endlos lädt).
+    """
+    with socket.create_connection(server.server_address, timeout=5):
+        status, _, body = request(server, "GET", "/")
+    assert status == 200
+    assert "Neue Aufgabe" in body
 
 
 def test_create_and_list_over_http_with_file_ak_11_1(server, tmp_path):

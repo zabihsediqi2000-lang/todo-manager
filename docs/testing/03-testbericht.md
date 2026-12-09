@@ -54,7 +54,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 ## 3.4 Gefundene Fehler
 
-Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in `main` behoben (Ausnahmen: #36, gefunden im Code-Review, sowie #43 und #45, gefunden beim manuellen Browsertest, jeweils nach dem Merge) und durch einen Regressionstest abgesichert. Jeder Fehler ist als Issue mit Label `bug` dokumentiert.
+Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in `main` behoben (Ausnahmen: #36, gefunden im Code-Review, sowie #43, #45 und #49, gefunden bei manuellen Tests im Browser, jeweils nach dem Merge) und durch einen Regressionstest abgesichert. Jeder Fehler ist als Issue mit Label `bug` dokumentiert.
 
 | Issue | Fehler | Gefunden durch | Ursache | Behoben in | Regressionstest |
 |---|---|---|---|---|---|
@@ -65,8 +65,9 @@ Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in 
 | [#36](https://github.com/zabihsediqi2000-lang/todo-manager/issues/36) | Datei mit `"version": true` wurde als Version 1 geladen | Code-Review | `bool` ist in Python eine Unterklasse von `int` | PR #21 | `test_repository.py`, Fälle „Version ist bool“, „next_id ist bool“ |
 | [#43](https://github.com/zabihsediqi2000-lang/todo-manager/issues/43) | Bei erledigten Aufgaben waren auch „Bearbeiten“ und „Löschen“ durchgestrichen | manueller Browsertest (09.12.2026) | CSS-Regel traf alle Links der Zeile statt nur den Titel | PR #44 | `test_done_task_strikes_through_only_title_not_buttons` |
 | [#45](https://github.com/zabihsediqi2000-lang/todo-manager/issues/45) | Unter Windows liefen mehrere `todo-web` unbemerkt auf demselben Port; Änderung und Anzeige landeten bei verschiedenen Kopien (im Test: Status ließ sich scheinbar nicht setzen) | manueller Browsertest (09.12.2026) | `HTTPServer` setzt `SO_REUSEADDR`; das erlaubt unter Windows mehrere Prozesse auf einem Port. Der alte Test blockierte den Port mit einem einfachen Socket und erkannte das nicht | PR #46 | `test_second_todo_web_on_same_port_is_rejected` |
+| [#49](https://github.com/zabihsediqi2000-lang/todo-manager/issues/49) | Weboberfläche hing (leeres Fenster, lädt endlos) | Vorbereitung des Benutzbarkeitstests (09.12.2026) | Chrome öffnet Verbindungen vorab, ohne etwas zu schicken; der Server wartete auf diese Verbindung und nahm keine andere an | PR #50 | `test_open_idle_connection_does_not_block_other_requests` |
 
-**Erkenntnis:** Vier der sieben Fehler (#32, #33, #34, #45) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. #43 ist nur zu sehen, wenn ein Mensch auf die Seite schaut. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
+**Erkenntnis:** Fünf der acht Fehler (#32, #33, #34, #45, #49) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. #43 ist nur zu sehen, wenn ein Mensch auf die Seite schaut. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
 
 Offene Issues mit Label `bug`: **keine**.
 
@@ -87,7 +88,7 @@ Offene Issues mit Label `bug`: **keine**.
 
 | Einschränkung | Bewertung |
 |---|---|
-| Laufen Kommandozeile und Browser **gleichzeitig** und speichern im selben Moment, gewinnt der zuletzt gespeicherte Stand. | bewusst in Kauf genommen (A-01, [Architektur 3.4](../architecture/03-komponenten-und-schnittstellen.md)); die Datei wird dabei nie beschädigt (NFR-02). Innerhalb der Weboberfläche tritt es nicht auf, weil der Server eine Anfrage nach der anderen bearbeitet. |
+| Laufen Kommandozeile und Browser **gleichzeitig** und speichern im selben Moment, gewinnt der zuletzt gespeicherte Stand. | bewusst in Kauf genommen (A-01, [Architektur 3.4](../architecture/03-komponenten-und-schnittstellen.md)); die Datei wird dabei nie beschädigt (NFR-02). Innerhalb der Weboberfläche tritt es nicht auf, weil der Server die Anfragen nacheinander bearbeitet (Sperre, ADR-006). |
 | Die Darstellung im echten Browser (Layout, Dunkelmodus) ist nicht automatisiert geprüft. | Prüfung durch die manuellen Tests M-01 bis M-06 |
 | Einige Syntaxfehler-Meldungen von `argparse` bleiben englisch. | bekannt aus [ADR-003](../architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md); Befehle, Hilfe und alle fachlichen Meldungen sind deutsch |
 
