@@ -5,6 +5,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-09
+
+Meilenstein: **Implementierung, Tests und CI**
+
 ### Hinzugefügt
 - Projektgerüst `pyproject.toml` mit Einstiegspunkt `todo`, Entwicklungswerkzeugen und Messbereich für NFR-06 (#15)
 - Coding-Standard in `docs/coding-standard.md`, geprüft mit ruff (#15)
