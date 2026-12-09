@@ -5,6 +5,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+### Geändert
+- CR-02 ehrlich eingeordnet: Die Bedienung im Browser ist eine Entscheidung des Entwicklers, keine schriftliche Vorgabe des Lehrenden (in Aufgabenstellung und Kursunterlagen nicht zu finden). Angepasst in Change Request, RB-05, Priorisierung, ADR-006 und Entwurfsprinzipien (#54)
+
 ## [0.3.0] – 2026-12-09
 
 Meilenstein: **Implementierung, Tests und CI**

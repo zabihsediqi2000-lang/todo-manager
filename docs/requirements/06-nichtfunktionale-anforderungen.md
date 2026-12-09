@@ -25,7 +25,7 @@ Randbedingungen schränken den Lösungsraum von außen ein (Kursbuch, Kap. 2.2.3
 | **RB-02** | Termin | Release v1.0 muss bis Freitag, 18.12.2026, 23:59 Uhr im GitHub-Repository getaggt sein. | Projektaufgabe |
 | **RB-03** | Ressourcen | Das System wird von einer einzigen Person entwickelt. | Projektaufgabe |
 | **RB-04** | Werkzeuge | Quellcode und alle Dokumente müssen in einem GitHub-Repository liegen; Dokumente als Markdown. | Projektaufgabe |
-| **RB-05** | Bedienung | Das System muss im Webbrowser auf dem Rechner des Nutzers bedient werden können. Die Kommandozeile bleibt als zweite Bedienung erhalten. *(geändert durch CR-02; bisher: nur Kommandozeile)* | Lehrender (Vorgabe, siehe [CR-02](../change-request.md#cr-02-bedienung-im-browser)) |
+| **RB-05** | Bedienung | Das System muss im Webbrowser auf dem Rechner des Nutzers bedient werden können. Die Kommandozeile bleibt als zweite Bedienung erhalten. *(geändert durch CR-02; bisher: nur Kommandozeile)* | Entwickler (Entscheidung, siehe [CR-02](../change-request.md#cr-02-bedienung-im-browser)) |
 | **RB-06** | Kosten | Es dürfen keine kostenpflichtigen Dienste oder Bibliotheken verwendet werden. | Entwickler |
 
 ## 6.3 Annahmen

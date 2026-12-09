@@ -27,7 +27,7 @@ Die Weboberfläche läuft als kleiner **lokaler Webserver aus der Python-Standar
 |---|---|---|
 | **Flask** (Drittanbieter) | verbreitet, kompakter Code, Vorlagen mit Jinja2 | zusätzliche Abhängigkeiten zur Laufzeit; widerspricht der Linie von ADR-003/ADR-005; mehr „Magie“, die man erklären können muss |
 | **FastAPI** + JavaScript-Frontend (z. B. React) | modernes Programmiermodell, interaktive Oberfläche | zwei Technologien und ein Build-Schritt; im Zeitrahmen (RB-02) mit voller Dokumentation und Tests zu aufwendig |
-| **Desktop-Fenster** (`tkinter`) | in der Standardbibliothek | kein Browser, wie es die Vorgabe verlangt; altmodisches Aussehen |
+| **Desktop-Fenster** (`tkinter`) | in der Standardbibliothek | kein Browser, wie es RB-05 nach CR-02 verlangt; altmodisches Aussehen |
 | **Ersetzen der CLI** statt Ergänzen | weniger Code | fertiger, getesteter Code und Akzeptanztests würden verworfen; die Ergänzung zeigt den Nutzen der Schichtenarchitektur |
 
 ## Konsequenzen
