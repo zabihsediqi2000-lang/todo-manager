@@ -18,7 +18,7 @@ Die Weboberfläche läuft als kleiner **lokaler Webserver aus der Python-Standar
 
 - Gestartet wird mit `todo-web`. Der Server lauscht **nur auf `127.0.0.1`** und öffnet den Browser.
 - `WebInterface` (Datei `web.py`) ordnet jede Anfrage einer Seite zu und kennt kein Netzwerk; `make_server` verbindet es mit `http.server`. So ist die Oberfläche ohne Server testbar (wie die CLI ohne Terminal).
-- Der Server bearbeitet **eine Anfrage nach der anderen**. Zwei gleichzeitige Änderungen können sich beim Laden und Speichern der Datei deshalb nicht gegenseitig überschreiben.
+- Der Server bearbeitet **eine Anfrage nach der anderen**. Zwei gleichzeitige Änderungen können sich beim Laden und Speichern der Datei deshalb nicht gegenseitig überschreiben. *(präzisiert am 09.12.2026, siehe Nachtrag)*
 - Nach jedem Formular folgt eine Weiterleitung (**Post/Redirect/Get**), damit „Neu laden“ nichts doppelt anlegt.
 
 **Betrachtete Alternativen**
@@ -44,3 +44,10 @@ Die Weboberfläche läuft als kleiner **lokaler Webserver aus der Python-Standar
 - − `http.server` ist laut Python-Dokumentation nicht für den Betrieb im Internet gedacht. Das ist hier gewollt, weil der Server nur lokal für eine Person läuft (A-01).
 - − Seiten werden bei jeder Aktion neu geladen; ohne JavaScript gibt es keine Animationen oder Drag-and-drop.
 - − Mehr Code für HTML-Erzeugung als mit einer Vorlagen-Bibliothek.
+
+## Nachtrag (09.12.2026, #45 und #49)
+
+Zwei Fehler aus dem manuellen Browsertest haben die Umsetzung präzisiert, die Entscheidung selbst bleibt:
+
+- **Verbindungen in eigenen Threads, Bearbeitung nacheinander (#49).** Chrome öffnet Verbindungen vorsorglich, ohne etwas zu schicken. Ein Server, der nur eine Verbindung nach der anderen annimmt, wartete auf so eine leere Verbindung und beantwortete nichts mehr. Jetzt bekommt jede Verbindung einen Thread (`ThreadingHTTPServer`), leere Verbindungen werden nach 30 Sekunden geschlossen. Die eigentliche Bearbeitung (`WebInterface.handle`, also Laden, Ändern, Speichern) ist durch eine Sperre geschützt und läuft weiterhin **nacheinander**. Die Begründung oben gilt damit unverändert.
+- **Port exklusiv (#45).** Unter Windows erlaubte `SO_REUSEADDR` mehrere Server auf demselben Port. Der Port wird dort jetzt mit `SO_EXCLUSIVEADDRUSE` geöffnet.

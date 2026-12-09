@@ -42,6 +42,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 ### Behoben
 - Weboberfläche: Bei erledigten Aufgaben waren auch die Knöpfe „Bearbeiten“ und „Löschen“ durchgestrichen; jetzt nur noch der Titel (#43, gefunden beim manuellen Browsertest)
 - Weboberfläche unter Windows: Ein zweiter `todo-web` startete ohne die Meldung „Port belegt“ auf demselben Port, und Windows verteilte die Anfragen auf beide. Der Port wird jetzt exklusiv geöffnet (#45, gefunden beim manuellen Browsertest)
+- Weboberfläche hing mit leerem Fenster, wenn Chrome eine Verbindung vorab öffnete. Verbindungen laufen jetzt in eigenen Threads; die Bearbeitung bleibt durch eine Sperre nacheinander (#49)
 
 ## [0.2.0] – 2026-12-07
 
