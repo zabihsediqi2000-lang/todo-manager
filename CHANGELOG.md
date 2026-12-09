@@ -12,6 +12,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - CR-02 ehrlich eingeordnet: Die Bedienung im Browser ist eine Entscheidung des Entwicklers, keine schriftliche Vorgabe des Lehrenden (in Aufgabenstellung und Kursunterlagen nicht zu finden). Angepasst in Change Request, RB-05, Priorisierung, ADR-006 und Entwurfsprinzipien (#54)
 - Veraltete Angaben auf Stand 09.12.2026 gebracht: Anzahl der Epics, User Stories und Anforderungen in der Übersicht, Spalte „Stand“ im Change Request, Nachweise in der NFR-Zuordnung, NFR-08 in der Priorisierung (#58)
 
+### Behoben
+- Weboberfläche: Die Frist ist jetzt ein Textfeld „Frist (TT.MM.JJJJ)“ statt des Datumsfelds des Browsers, das bei englischer Spracheinstellung Tag und Monat vertauschen ließ; gefunden im Benutzbarkeitstest (#62)
+
 ## [0.3.0] – 2026-12-09
 
 Meilenstein: **Implementierung, Tests und CI**

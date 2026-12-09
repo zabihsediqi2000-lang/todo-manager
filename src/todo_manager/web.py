@@ -84,8 +84,10 @@ def _redirect(location: str) -> Response:
 def parse_due(text: str) -> date | None:
     """Wandelt die Frist aus dem Formular um; leer bedeutet „keine Frist“ (REQ-11, REQ-12).
 
-    Das Datumsfeld des Browsers liefert JJJJ-MM-TT. Ohne Datumsauswahl kann der Nutzer
-    TT.MM.JJJJ eintippen; beides wird angenommen.
+    Das Formular fragt TT.MM.JJJJ ab, wie die Kommandozeile. Ein Datumsfeld des Browsers
+    (``type=date``) wird bewusst nicht verwendet: Sein Format hängt von der Spracheinstellung
+    des Browsers ab, und im Benutzbarkeitstest wurden dadurch Tag und Monat vertauscht (#62).
+    JJJJ-MM-TT wird weiterhin angenommen, z. B. aus noch offenen alten Seiten.
 
     Raises:
         ValidationError: Wenn der Text kein gültiges Kalenderdatum ist; mit Beispiel.

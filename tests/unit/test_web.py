@@ -222,6 +222,23 @@ def test_create_with_too_long_description_ak_01_5():
     assert browser.stored_ids() == []
 
 
+def test_due_field_asks_for_german_format_not_browser_date_field():
+    """Regression #62: ``type=date`` vertauschte bei englischem Browser Tag und Monat."""
+    body = Browser().get("/").body
+    field = re.search(r"<input name=\"frist\"[^>]*>", body)
+    assert field is not None
+    assert 'type="date"' not in body
+    assert "Frist (TT.MM.JJJJ)" in body
+    assert 'placeholder="z. B. 31.07.2027"' in field.group()
+
+
+def test_due_typed_as_day_month_year_is_stored_correctly():
+    """Regression #62: die Eingabe aus dem Benutzbarkeitstest ergibt den 15. Januar."""
+    browser = Browser()
+    browser.post("/aufgaben", titel="Zahnarzt anrufen", prioritaet="hoch", frist="15.01.2027")
+    assert browser.stored(1).due == date(2027, 1, 15)
+
+
 def test_create_with_invalid_due_shows_example_ak_05_2():
     browser = Browser()
     response = browser.post("/aufgaben", titel="A", frist="31.02.2026")
@@ -280,14 +297,14 @@ def test_edit_form_is_prefilled():
     body = Browser([ORIGINAL]).get("/aufgaben/3/bearbeiten").body
     assert 'value="Steuer"' in body
     assert ">Belege</textarea>" in body
-    assert 'value="2027-07-31"' in body
+    assert 'value="31.07.2027"' in body
     assert '<option value="mittel" selected>' in body
 
 
 def edit_form(**changes: str) -> dict[str, str]:
     """Formular so, wie der Browser es mit den vorausgefüllten Werten abschickt."""
     form = {"titel": "Steuer", "beschreibung": "Belege", "prioritaet": "mittel"}
-    form["frist"] = "2027-07-31"
+    form["frist"] = "31.07.2027"
     return form | changes
 
 
