@@ -34,7 +34,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | `tests/integration/test_performance.py` | System (Antwortzeit, NFR-01) | 3 | bestanden |
 | **Summe** | | **308** | **0 fehlgeschlagen** |
 
-**Akzeptanztests:** 38 von 38 Testfällen bestanden ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Die manuellen Tests im Browser (M-01 bis M-06) und der Benutzbarkeitstest (NFR-03) sind noch durchzuführen.
+**Akzeptanztests:** 38 von 38 Testfällen bestanden ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Die manuellen Tests im Browser M-01 bis M-06 sind am 09.12.2026 bestanden ([Akzeptanztests 2.2](02-akzeptanztests.md#22-manuelle-abnahmetests-im-browser)); dabei wurden die Fehler #43 und #45 gefunden und behoben. Der Benutzbarkeitstest (NFR-03) ist noch durchzuführen.
 
 ## 3.3 Testabdeckung
 
@@ -93,4 +93,4 @@ Offene Issues mit Label `bug`: **keine**.
 
 ## 3.7 Fazit
 
-Alle automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist in beiden Oberflächen nachgewiesen. Für die Abnahme von v0.9 fehlen noch: Benutzbarkeitstest (NFR-03) und manuelle Browsertests M-01 bis M-06.
+Alle automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist in beiden Oberflächen nachgewiesen. Für die Abnahme von v0.9 fehlt noch der Benutzbarkeitstest (NFR-03).
