@@ -284,7 +284,8 @@ input:focus, select:focus, textarea:focus {
 .tabelle tbody tr:last-child td { border-bottom: none; }
 .tabelle td a { color: var(--text); font-weight: 600; text-decoration: none; }
 .tabelle td a:hover { color: var(--akzent); }
-.tabelle tr.erledigt td a { color: var(--text-leise); text-decoration: line-through; }
+/* Nur der Titel wird abgeschwächt, nicht die Knöpfe der Zeile (#43). */
+.tabelle tr.erledigt td.titel a { color: var(--text-leise); text-decoration: line-through; }
 .tabelle .id { width: 48px; color: var(--text-leise); font-variant-numeric: tabular-nums; }
 
 .inline { display: flex; gap: 6px; align-items: center; }

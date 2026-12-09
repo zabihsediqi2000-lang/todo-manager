@@ -200,10 +200,11 @@ def _list_row(info: TaskInfo, back: Mapping[str, str]) -> str:
         for k, v in back.items()
     )
     row_class = ' class="erledigt"' if task.status is Status.DONE else ""
+    title_link = f'<a href="/aufgaben/{task.id}">{escape(task.title)}</a>'
     return f"""
     <tr{row_class}>
       <td class="id" data-label="ID">{task.id}</td>
-      <td data-label="Titel"><a href="/aufgaben/{task.id}">{escape(task.title)}</a></td>
+      <td class="titel" data-label="Titel">{title_link}</td>
       <td data-label="Priorität">{_priority_badge(task.priority)}</td>
       <td data-label="Frist">{_due_html(info)}</td>
       <td data-label="Status">
