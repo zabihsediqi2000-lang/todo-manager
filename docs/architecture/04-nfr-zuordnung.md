@@ -1,8 +1,8 @@
 # 4 Zuordnung der Qualitätsanforderungen zur Architektur
 
-Diese Tabelle zeigt für **jede** nichtfunktionale Anforderung, durch welche Architekturentscheidung sie erfüllt wird und wie das später nachgewiesen wird. Damit ist jede NFR aus [`06-nichtfunktionale-anforderungen.md`](../requirements/06-nichtfunktionale-anforderungen.md) mindestens einer Entscheidung zugeordnet.
+Diese Tabelle zeigt für **jede** nichtfunktionale Anforderung, durch welche Architekturentscheidung sie erfüllt wird und wie das nachgewiesen wird. Die Ergebnisse der Nachweise stehen im [Testbericht 3.5](../testing/03-testbericht.md#35-nachweis-der-qualitätsanforderungen). Damit ist jede NFR aus [`06-nichtfunktionale-anforderungen.md`](../requirements/06-nichtfunktionale-anforderungen.md) mindestens einer Entscheidung zugeordnet.
 
-| NFR | Kurzform | Szenario | Taktik / Architekturmittel | Entscheidung | Nachweis (geplant) |
+| NFR | Kurzform | Szenario | Taktik / Architekturmittel | Entscheidung | Nachweis |
 |---|---|---|---|---|---|
 | **NFR-01** | 1.000 Aufgaben in ≤ 1 s | – (kein Treiber) | kleine lokale Datei, einmal laden, im Speicher filtern und sortieren | [ADR-002](adr/ADR-002-json-datei-mit-atomarem-schreiben.md) | Lasttest mit 1.000 generierten Aufgaben und Zeitmessung |
 | **NFR-02** | kein Datenverlust bei Abbruch | QS-2 | atomares Schreiben (temporäre Datei + `os.replace`) | [ADR-002](adr/ADR-002-json-datei-mit-atomarem-schreiben.md) | Test, der einen Fehler während des Schreibens erzwingt; danach ist die alte Datei unverändert lesbar |

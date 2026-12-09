@@ -6,13 +6,13 @@ Struktur nach Kursbuch, Kap. 2.6 („Structuring your requirements document“).
 |---|---|---|
 | 1 | [Produktvision und Ziele](01-vision-und-ziele.md) | Problem, Zielgruppe, Nutzen; Zielbaum mit UND/ODER-Zerlegung und Zielkonflikt |
 | 2 | [Stakeholder und Kontext](02-stakeholder-und-kontext.md) | Stakeholder, Nutzerrollen, Kontextfacetten, Erhebung |
-| 3 | [Epics und User Stories](03-epics-und-user-stories.md) | 4 Epics, 12 User Stories mit Akzeptanzkriterien |
+| 3 | [Epics und User Stories](03-epics-und-user-stories.md) | 5 Epics, 13 User Stories mit Akzeptanzkriterien |
 | 4 | [Use Cases](04-use-cases.md) | Use-Case-Diagramm, Use-Case-Vorlagen, Aktivitätsdiagramm |
-| 5 | [Funktionale Anforderungen](05-funktionale-anforderungen.md) | 21 detaillierte Anforderungen nach Satzschablone |
+| 5 | [Funktionale Anforderungen](05-funktionale-anforderungen.md) | 22 detaillierte Anforderungen nach Satzschablone |
 | 6 | [Nichtfunktionale Anforderungen](06-nichtfunktionale-anforderungen.md) | Messbare Qualitätsanforderungen, Randbedingungen, Annahmen |
 | 7 | [Priorisierung](07-priorisierung.md) | MoSCoW je Anforderung mit Begründung, 100-Dollar-Methode für Epics |
 
-Die vollständige Traceability-Matrix (Anforderung → Entwurf → Code → Test) folgt in [`docs/traceability.md`](../traceability.md).
+Die vollständige Traceability-Matrix (Anforderung → Entwurf → Code → Test) steht in [`docs/traceability.md`](../traceability.md).
 
 ## ID-Schema
 

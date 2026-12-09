@@ -89,7 +89,7 @@ Offene Issues mit Label `bug`: **keine**.
 | Einschränkung | Bewertung |
 |---|---|
 | Laufen Kommandozeile und Browser **gleichzeitig** und speichern im selben Moment, gewinnt der zuletzt gespeicherte Stand. | bewusst in Kauf genommen (A-01, [Architektur 3.4](../architecture/03-komponenten-und-schnittstellen.md)); die Datei wird dabei nie beschädigt (NFR-02). Innerhalb der Weboberfläche tritt es nicht auf, weil der Server die Anfragen nacheinander bearbeitet (Sperre, ADR-006). |
-| Die Darstellung im echten Browser (Layout, Dunkelmodus) ist nicht automatisiert geprüft. | Prüfung durch die manuellen Tests M-01 bis M-06 |
+| Die Darstellung im echten Browser (Layout, Dunkelmodus) ist nicht automatisiert geprüft. | Prüfung durch die manuellen Tests M-01 bis M-06 (bestanden am 09.12.2026) |
 | Einige Syntaxfehler-Meldungen von `argparse` bleiben englisch. | bekannt aus [ADR-003](../architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md); Befehle, Hilfe und alle fachlichen Meldungen sind deutsch |
 
 ## 3.7 Fazit
