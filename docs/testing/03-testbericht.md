@@ -6,8 +6,8 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Merkmal | Wert |
 |---|---|
-| Datum | 08.12.2026 |
-| Stand | `main` nach Merge von PR #40 (CI und Performancetest) |
+| Datum | 09.12.2026 |
+| Stand | `main` nach Merge von PR #50 (Commit `c410e2f`) |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 |
 | Werkzeuge | pytest 9.2.0, pytest-cov, ruff 0.17.6 |
@@ -17,9 +17,9 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Umgebung | Ergebnis |
 |---|---|
-| Windows 11, lokal | 308 passed |
-| GitHub Actions, Ubuntu 24.04 | 308 passed in 3.90s; `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
-| GitHub Actions, Windows | 308 passed in 5.99s; `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| Windows 11, lokal | 311 passed in 6.11s |
+| GitHub Actions, Ubuntu 24.04 | 311 passed in 6.22s; `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| GitHub Actions, Windows | 311 passed in 7.03s; `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
 | Datei | Stufe | Tests (mit Parametrisierung) | Ergebnis |
 |---|---|---|---|
@@ -27,14 +27,14 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | `tests/unit/test_service.py` | Unit | 55 | bestanden |
 | `tests/unit/test_repository.py` | Unit (inkl. Vertragstests mit echter Datei) | 52 | bestanden |
 | `tests/unit/test_cli.py` | Unit (Präsentation) | 70 | bestanden |
-| `tests/unit/test_web.py` | Unit (Präsentation) | 60 | bestanden |
+| `tests/unit/test_web.py` | Unit (Präsentation) | 61 | bestanden |
 | `tests/integration/test_main.py` | Integration / System (Kommandozeile, eigener Prozess) | 5 | bestanden |
-| `tests/integration/test_web_server.py` | Integration / System (echter Server, HTTP) | 9 | bestanden |
-| `tests/integration/test_web_main.py` | System (Start von `todo-web`) | 3 | bestanden |
+| `tests/integration/test_web_server.py` | Integration / System (echter Server, HTTP) | 10 | bestanden |
+| `tests/integration/test_web_main.py` | System (Start von `todo-web`) | 4 | bestanden |
 | `tests/integration/test_performance.py` | System (Antwortzeit, NFR-01) | 3 | bestanden |
-| **Summe** | | **308** | **0 fehlgeschlagen** |
+| **Summe** | | **311** | **0 fehlgeschlagen** |
 
-**Akzeptanztests:** 38 von 38 Testfällen bestanden ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Die manuellen Tests im Browser M-01 bis M-06 sind am 09.12.2026 bestanden ([Akzeptanztests 2.2](02-akzeptanztests.md#22-manuelle-abnahmetests-im-browser)); dabei wurden die Fehler #43 und #45 gefunden und behoben. Der Benutzbarkeitstest (NFR-03) ist noch durchzuführen.
+**Akzeptanztests:** 38 von 38 Testfällen bestanden ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Die manuellen Tests im Browser M-01 bis M-06 sind am 09.12.2026 bestanden ([Akzeptanztests 2.2](02-akzeptanztests.md#22-manuelle-abnahmetests-im-browser)); dabei wurden die Fehler #43 und #45 gefunden, bei der Vorbereitung des Benutzbarkeitstests außerdem #49; alle drei sind behoben. Der Benutzbarkeitstest (NFR-03) ist noch durchzuführen.
 
 ## 3.3 Testabdeckung
 
@@ -48,7 +48,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | `clock.py` | 4 | 0 | 100 % |
 | **Kernlogik** | **292** | **0** | **100 %** (gefordert ≥ 80 %) |
 
-**Gesamter Code zur Information** (alle Tests, ohne Ausschlüsse): 751 Anweisungen, 3 nicht ausgeführt, **99 %**. Nicht ausgeführt werden nur die zwei Zeilen `sys.exit(main())` unter `if __name__ == "__main__":` (werden beim Start als Programm ausgeführt, im Test wird `main()` direkt aufgerufen) und in `web.py` der Abbruch beim Wegwerfen eines Formulars, wenn der Browser weniger schickt als angekündigt.
+**Gesamter Code zur Information** (alle Tests, ohne Ausschlüsse): 766 Anweisungen, 3 nicht ausgeführt, **99 %**. Nicht ausgeführt werden nur die zwei Zeilen `sys.exit(main())` unter `if __name__ == "__main__":` (werden beim Start als Programm ausgeführt, im Test wird `main()` direkt aufgerufen) und in `web.py` der Abbruch beim Wegwerfen eines Formulars, wenn der Browser weniger schickt als angekündigt.
 
 **Coding-Standard (NFR-07):** `ruff check .` → `All checks passed!`; `ruff format --check src tests` → keine Abweichung.
 
@@ -82,7 +82,7 @@ Offene Issues mit Label `bug`: **keine**.
 | NFR-05 keine Daten an andere Rechner | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Code-Review der `import`-Zeilen | nur `http.server` (lokaler Server) und `urllib.parse` (nur Zerlegen von Text) in `web.py`/`web_views.py`; keine Bibliothek, die Verbindungen aufbaut | erfüllt |
 | NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % | erfüllt |
 | NFR-07 Linter ohne Fehler | `ruff check .` | 0 Fehler | erfüllt |
-| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 308 bestanden (PR #40) | erfüllt |
+| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 311 bestanden (CI-Lauf nach PR #50) | erfüllt |
 
 ## 3.6 Bekannte Einschränkungen
 
