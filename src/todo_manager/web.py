@@ -15,6 +15,8 @@ Aufbau:
 from __future__ import annotations
 
 import re
+import socket
+import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -358,4 +360,23 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002
             """Keine Zeile pro Anfrage im Terminal."""
 
-    return HTTPServer((HOST, port), Handler)
+    return _ExclusiveHTTPServer((HOST, port), Handler)
+
+
+class _ExclusiveHTTPServer(HTTPServer):
+    """``HTTPServer``, der seinen Port allein belegt, auch unter Windows (#45).
+
+    ``HTTPServer`` setzt ``SO_REUSEADDR``. Unter Linux erlaubt das nur, einen gerade
+    beendeten Port sofort wieder zu öffnen. Unter Windows dürfen damit aber mehrere
+    Prozesse denselben Port öffnen: Ein zweiter ``todo-web`` startet dann ohne die Meldung
+    „Port belegt“, und Windows verteilt die Anfragen beliebig auf beide. Deshalb wird
+    der Port unter Windows mit ``SO_EXCLUSIVEADDRUSE`` exklusiv geöffnet.
+    """
+
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self) -> None:
+        """Bindet den Port; unter Windows exklusiv."""
+        if sys.platform == "win32":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()

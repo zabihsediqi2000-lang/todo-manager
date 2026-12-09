@@ -10,6 +10,7 @@ from http.server import HTTPServer
 import pytest
 
 from todo_manager import web_main
+from todo_manager.web import WebInterface, make_server
 
 
 @pytest.fixture(autouse=True)
@@ -54,4 +55,20 @@ def test_port_in_use_gives_hint_and_exit_code_1(opened, capsys):
     err = capsys.readouterr().err
     assert f"Port {port} ist belegt." in err
     assert "todo-web --port 8001" in err
+    assert opened == []
+
+
+def test_second_todo_web_on_same_port_is_rejected(opened, capsys):
+    """#45: Unter Windows lief ein zweiter ``todo-web`` unbemerkt auf demselben Port.
+
+    Anders als im Test oben blockiert hier ein echter Server von ``todo-web`` den Port,
+    also mit denselben Socket-Optionen wie beim zweiten Start.
+    """
+    first = make_server(WebInterface(None), 0)  # type: ignore[arg-type]
+    try:
+        port = first.server_address[1]
+        assert web_main.main(["--port", str(port)]) == 1
+    finally:
+        first.server_close()
+    assert f"Port {port} ist belegt." in capsys.readouterr().err
     assert opened == []
