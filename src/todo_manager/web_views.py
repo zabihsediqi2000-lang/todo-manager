@@ -109,8 +109,9 @@ def _task_fields(values: Mapping[str, str]) -> str:
   <label class="feld">Priorität
     <select name="prioritaet">{priorities}</select>
   </label>
-  <label class="feld">Frist
-    <input type="date" name="frist" value="{escape(values.get("frist", ""))}">
+  <label class="feld">Frist (TT.MM.JJJJ)
+    <input name="frist" inputmode="numeric" maxlength="10" autocomplete="off"
+           value="{escape(values.get("frist", ""))}" placeholder="z. B. 31.07.2027">
   </label>
   <label class="feld ganz">Beschreibung
     <textarea name="beschreibung" rows="2" maxlength="{MAX_DESCRIPTION_LENGTH}"
@@ -266,12 +267,12 @@ def edit_page(task_id: int, values: Mapping[str, str], error: str | None = None)
 
 
 def task_form_values(task: Task) -> dict[str, str]:
-    """Werte einer Aufgabe für das Bearbeiten-Formular (Frist im ISO-Format für ``type=date``)."""
+    """Werte einer Aufgabe für das Bearbeiten-Formular (Frist als TT.MM.JJJJ, #62)."""
     return {
         "titel": task.title,
         "beschreibung": task.description,
         "prioritaet": task.priority.value,
-        "frist": task.due.isoformat() if task.due is not None else "",
+        "frist": task.due.strftime("%d.%m.%Y") if task.due is not None else "",
     }
 
 

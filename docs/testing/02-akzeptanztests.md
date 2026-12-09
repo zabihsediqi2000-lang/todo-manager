@@ -104,7 +104,7 @@ todo-web
 |---|---|---|
 | Bei erledigten Aufgaben waren auch „Bearbeiten“ und „Löschen“ durchgestrichen | Fehler | [#43](https://github.com/zabihsediqi2000-lang/todo-manager/issues/43), behoben in PR #44 |
 | Status ließ sich scheinbar nicht setzen; Ursache: 7 Kopien von `todo-web` liefen unbemerkt auf Port 8000 | Fehler | [#45](https://github.com/zabihsediqi2000-lang/todo-manager/issues/45), behoben in PR #46; danach erneut geprüft: zweiter Start meldet „Port 8000 ist belegt“ |
-| Das Datumsfeld zeigt bei englisch eingestelltem Browser `mm/dd/yyyy`; „08.12.“ wurde als 12. August eingegeben | Benutzbarkeit (NFR-03), kein Programmfehler: das Format bestimmt die Spracheinstellung des Browsers, bei deutscher Einstellung erscheint `tt.mm.jjjj` | im Benutzbarkeitstest gezielt beobachten |
+| Das Datumsfeld zeigt bei englisch eingestelltem Browser `mm/dd/yyyy`; „08.12.“ wurde als 12. August eingegeben | Benutzbarkeit (NFR-03), kein Programmfehler: das Format bestimmt die Spracheinstellung des Browsers, bei deutscher Einstellung erscheint `tt.mm.jjjj` | im Benutzbarkeitstest gezielt beobachten; dort führte es zu einem falsch gespeicherten Datum (siehe 2.3, [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)) |
 
 ## 2.3 Benutzbarkeitstest (NFR-03)
 
@@ -120,8 +120,14 @@ todo-web
 
 | Person (anonym) | Vorkenntnis | Oberfläche | Zeit | Erfolgreich? | Beobachtungen |
 |---|---|---|---|---|---|
-| P1 | | Browser | | | |
-| P2 | | Browser | | | |
-| P3 | | Browser | | | |
+| P1 | nutzt den Computer manchmal; Programm vorher nicht gesehen | Browser | 0:40 | ja | zögerte kurz beim Datumsfeld (`mm/dd/yyyy`), gab die Frist dann richtig ein |
+| P2 | nutzt den Computer manchmal; **hat bei P1 zugeschaut** | Browser | 0:12 | ja | keine Beobachtung notiert. Die kurze Zeit ist wegen des Zuschauens nur eingeschränkt aussagekräftig |
+| P3 | nutzt den Computer manchmal; Programm vorher nicht gesehen | Browser | 0:20 | **nein** | Frist als **01.12.2027** statt 15.01.2027 gespeichert: das Datumsfeld erwartete `mm/dd/yyyy`. P3 bemerkte das falsche Datum, korrigierte es aber nicht ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)) |
+
+Durchgeführt am 09.12.2026 vom Projektverantwortlichen mit drei Personen aus seinem Umfeld, im Chrome des Entwicklungsrechners (Sprache Englisch), jede Person mit eigener, leerer Testdatei. Zeiten mit der Stoppuhr gemessen, Ergebnis zusätzlich in der jeweiligen Datendatei geprüft.
 
 **Auswertung:** NFR-03 ist erfüllt, wenn alle drei Zeilen „ja“ und eine Zeit ≤ 2:00 haben. Gefundene Probleme werden als Issue mit Label `bug` (oder als Verbesserung) angelegt und im [Testbericht](03-testbericht.md) eingetragen.
+
+**Ergebnis Durchgang 1 (09.12.2026): NFR-03 nicht erfüllt.** Alle drei Personen waren deutlich unter 2:00, aber P3 hat die Aufgabe nicht richtig erledigt. Ursache war das Datumsfeld des Browsers (`type=date`): Sein Format hängt von der Spracheinstellung des Browsers ab, und ein gewohnt eingetipptes Datum wurde ohne Warnung zu einem anderen, gültigen Datum. Schon P1 hatte an derselben Stelle gezögert. Außerdem ist P2 nur eingeschränkt aussagekräftig, weil P2 bei P1 zugeschaut hatte.
+
+**Folge:** Fehler [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) angelegt und behoben. Die Frist ist jetzt ein Textfeld mit der Beschriftung „Frist (TT.MM.JJJJ)“ und dem Beispiel „z. B. 31.07.2027“, wie in der Kommandozeile. Ein ungültiges Datum wird mit Fehlermeldung abgelehnt (AK-05.2). Ein **zweiter Durchgang** mit drei neuen Personen, die das Programm nicht kennen und nicht zuschauen, steht noch aus.
