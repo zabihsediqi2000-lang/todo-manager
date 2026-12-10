@@ -553,6 +553,8 @@ def test_every_page_loads_reminder_script_but_works_without_it_ak_15_5():
 def test_activate_button_is_hidden_until_script_runs():
     body = Browser().get("/").body
     assert 'id="erinnerung-aktivieren" hidden' in body
+    # Sonst würde „display: inline-flex“ von .knopf das Attribut hidden aufheben
+    assert "[hidden] { display: none !important; }" in Browser().get("/static/style.css").body
 
 
 def test_reminder_script_is_served():

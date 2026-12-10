@@ -55,6 +55,9 @@
 
 * { box-sizing: border-box; }
 
+/* „hidden“ muss auch gegen display-Regeln wie bei .knopf gewinnen (CR-03) */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   background: var(--hintergrund);
@@ -449,6 +452,13 @@ tr.bald .kreis { border-color: var(--warnung); }
   .tabelle, .tabelle tbody, .tabelle tr, .tabelle td { display: block; width: 100%; }
   .tabelle tr { padding: 10px 0; border-bottom: 1px solid var(--linie); }
   .tabelle td { padding: 4px 0; border: none; }
+  .tabelle td.id { width: 100%; }
+  /* Farbstreifen an der ganzen Karte statt an der ID-Zelle */
+  .tabelle tr.dringend, .tabelle tr.bald, .tabelle tr.erledigt { padding-left: 14px; }
+  .tabelle tr[class] td:first-child { box-shadow: none; }
+  .tabelle tr.dringend { box-shadow: inset 4px 0 0 var(--gefahr); }
+  .tabelle tr.bald { box-shadow: inset 4px 0 0 var(--warnung); }
+  .tabelle tr.erledigt { box-shadow: inset 4px 0 0 var(--erfolg); }
   .tabelle td[data-label]::before {
     content: attr(data-label);
     display: inline-block;
