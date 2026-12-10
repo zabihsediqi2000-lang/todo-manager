@@ -112,7 +112,7 @@ _SORT_KEYS: dict[SortKey | None, Callable[[Task], tuple[Any, ...]]] = {
 
 
 class TaskService:
-    """Setzt die Use Cases UC-01 bis UC-09 um.
+    """Setzt die Use Cases UC-01 bis UC-10 um.
 
     Jede Operation lädt den aktuellen Stand neu und hält keinen Zustand zwischen
     Aufrufen (sd Aufgabe löschen 2.3). Eine Änderung wird nur gespeichert, wenn sie

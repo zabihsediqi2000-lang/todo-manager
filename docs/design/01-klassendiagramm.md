@@ -9,7 +9,7 @@ classDiagram
     direction TB
 
     class CommandLineInterface {
-        +CommandLineInterface(service: TaskService, input_func: Callable, out: TextIO, err: TextIO)
+        +CommandLineInterface(service: TaskService, input_func: Callable, out: TextIO, err: TextIO, mailer_factory: Callable)
         +run(argv: list~str~) int
         -_build_parser() ArgumentParser
         -_cmd_new(args: Namespace) None
@@ -355,7 +355,7 @@ Weil Python stabil sortiert und zuerst gefiltert wird, gilt „erst filtern, dan
 | Element | Beschreibung |
 |---|---|
 | **`CommandLineInterface`** | Baut den `argparse`-Parser ([ADR-003](../architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md)), ruft je Unterbefehl eine `_cmd_…`-Operation auf, wandelt Texte in Datentypen um, fragt die Löschbestätigung ab und formatiert die Tabelle. `run(argv)` fängt `TodoError` zentral ab, schreibt die Meldung nach `err` und gibt den Exit-Code zurück (0 = Erfolg, 1 = Fehler, 2 = falsche Befehlssyntax laut `argparse`). Eingabe (`input_func`) und Ausgaben (`out`, `err`) werden übergeben, damit die CLI ohne echtes Terminal testbar ist. |
-| **`main(argv=None)`** in `__main__.py` | **Composition Root:** erzeugt `JsonTaskRepository(default_data_path())`, `SystemClock()`, `TaskService(...)` und `CommandLineInterface(...)` und ruft `run` auf. Nur hier stehen konkrete Klassen zusammen. |
+| **`main(argv=None)`** in `__main__.py` | **Composition Root:** erzeugt `JsonTaskRepository(default_data_path())`, `SystemClock()`, `TaskService(...)` und `CommandLineInterface(...)` und ruft `run` auf. Seit CR-04 übergibt sie zusätzlich `mailer_factory`, die erst bei `erinnern --mail` einen `SmtpMailer` mit `MailSettings.from_env(os.environ)` erzeugt. Nur hier stehen konkrete Klassen zusammen. |
 
 ### Befehle der Kommandozeile
 
