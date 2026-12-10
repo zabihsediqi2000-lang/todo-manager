@@ -85,6 +85,8 @@ Der Browser öffnet sich mit `http://127.0.0.1:8000/`. Dort lassen sich Aufgaben
 
 Die Seite ist nur auf dem eigenen Rechner erreichbar (`127.0.0.1`). Browser und Kommandozeile verwenden dieselbe Datendatei.
 
+**Farben und Erinnerung** (CR-03): Überfällige und heute fällige Aufgaben sind **rot**, Aufgaben der nächsten 3 Tage **gelb**, erledigte Aufgaben haben einen **grünen Haken**. Über der Liste stehen das Datum, ein Erinnerungshinweis und Kennzahlen mit Fortschrittsbalken. Mit „Erinnerungen am Computer aktivieren“ meldet sich zusätzlich Windows mit einer Benachrichtigung, sobald eine Aufgabe fällig ist, und zwar höchstens einmal pro Tag und Aufgabe. Das klappt nur, **solange `todo-web` läuft und die Seite in einem Browser-Tab geöffnet ist** ([ADR-007](docs/architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md)). `todo liste` zeigt fällige Aufgaben in einer Zeile über der Tabelle.
+
 ## Bedienung über die Kommandozeile
 
 Alternativ startet das Programm mit `todo` (oder `python -m todo_manager`). Jeder Aufruf führt einen Befehl aus:

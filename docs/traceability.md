@@ -21,7 +21,7 @@ Die Matrix verfolgt jede Anforderung **vorwärts** bis zu Code und Test und jede
 |---|---|---|
 | Z-1 Aufgaben schnell erfassen | EP-01 Aufgaben erfassen und pflegen | US-01, US-02, US-03 |
 | Z-2 Wichtiges zuerst erkennen, Z-3 Fristen einhalten | EP-02 Aufgaben organisieren | US-04, US-05, US-06 |
-| Z-0 Eigene Aufgaben zuverlässig im Blick behalten (dazu Z-2, Z-3) | EP-03 Überblick behalten | US-07, US-08, US-09, US-10, US-12 |
+| Z-0 Eigene Aufgaben zuverlässig im Blick behalten (dazu Z-2, Z-3) | EP-03 Überblick behalten | US-07, US-08, US-09, US-10, US-12, US-14, US-15 (CR-03) |
 | Z-4 Keine Aufgaben verlieren | EP-04 Daten sichern | US-11 |
 | Z-0 (CR-02) | EP-05 Im Browser bedienen | US-13 |
 
@@ -53,8 +53,12 @@ Code: `model` = `model.py`, `service` = `service.py` (`TaskService`), `repo` = `
 | REQ-20 beim Start laden, leer ohne Datei | US-11 / AK-11.2 | UC-01–UC-05, UC-09 | JsonTaskRepository | SD 2.2, Datenmodell | `repo.JsonTaskRepository.load`, `repo.default_data_path` | `test_repository.py::test_contract_load_without_data_returns_empty_collection_req_20` | TC-34 |
 | REQ-21 Detailanzeige | US-12 / AK-12.1–12.3 | UC-09 | TaskService, CLI, Web | KD 1.3 | `service.get_task_info`; `cli._cmd_show`, `cli._format_details`; `views.detail_page` | `test_get_task_info_marks_overdue_task_req_21` | TC-30, TC-31, TC-32 |
 | REQ-22 alles im Browser, gleicher Speicher | US-13 / AK-13.1–13.4 | UC-01–UC-09 | Web, ADR-006 | KD 1.3 (Web), SD 2.6 | `web.py`, `web_views.py`, `web_main.py`, `static/style.css`; gemeinsame Datei über `repo.default_data_path` | – (Präsentation) | TC-35 bis TC-38; Regressionen: #43 `test_web.py::test_done_task_strikes_through_only_title_not_buttons`, #45 `test_web_main.py::test_second_todo_web_on_same_port_is_rejected`, #49 `test_web_server.py::test_open_idle_connection_does_not_block_other_requests` |
+| REQ-23 rot/gelb/Haken, Frist als Text | US-14 / AK-14.1–14.5 | UC-05 | Domain, Web | KD 1.3 (`Urgency`, `Task.urgency`) | `model.Task.urgency`, `model.Task.days_until_due`, `model.TaskInfo.of`; `views._list_row`, `views._due_html`, `views.relative_due`, `views._check_mark`; `style.css` | `test_model.py::test_urgency_follows_glossary`, `test_done_task_is_never_urgent_ak_14_5`, `test_days_until_due`; `test_list_tasks_adds_urgency_and_days_req_23` | TC-39 bis TC-43, M-08 |
+| REQ-24 Kennzahlen und Fortschritt, ohne Filter | US-14 / AK-14.6 | UC-05 | TaskService, Web | KD 1.3 (`TaskOverview`) | `service.get_overview`; `views._overview_html` | `test_overview_counts_all_tasks_ak_14_6`, `test_overview_of_empty_list` | TC-44 |
+| REQ-25 Erinnerungshinweis in Web und CLI | US-15 / AK-15.1–15.3 | UC-05, UC-10 | TaskService, Web, CLI | KD 1.3 | `service.get_overview`; `views._reminder_html`, `views.reminder_text`; `cli._cmd_list` | `test_overview_lists_due_tasks_oldest_first_ak_15_1`, `test_overview_without_due_tasks_ak_15_2` | TC-45 bis TC-47 |
+| REQ-26 Systembenachrichtigung | US-15 / AK-15.4, AK-15.5 | UC-10 | Web, ADR-007 | KD 1.3 (Route `/erinnerungen`) | `web._reminders`, `web._static_file`; `static/erinnerung.js` | – (Präsentation; JSON: `test_web.py::test_reminder_json_for_notifications_req_26`) | TC-48, TC-49, **M-07 offen** |
 
-**Vollständigkeit:** Jede der 22 funktionalen Anforderungen hat Code und mindestens einen Test. Jede Anforderung außer REQ-04 und REQ-22 (reine Präsentation) hat zusätzlich einen Unit-Test der Logik.
+**Vollständigkeit:** Jede der 26 funktionalen Anforderungen hat Code und mindestens einen Test. Jede Anforderung außer REQ-04, REQ-22 und REQ-26 (reine Präsentation) hat zusätzlich einen Unit-Test der Logik. Für REQ-26 ist nur der Server-Teil automatisch getestet; das Skript im Browser prüft der manuelle Test M-07.
 
 ## 3 Qualitätsanforderungen und Randbedingungen
 
@@ -77,16 +81,17 @@ Jedes Modul lässt sich auf Anforderungen zurückführen. Es gibt kein Modul ohn
 
 | Datei | Schicht | Komponente | Begründet durch |
 |---|---|---|---|
-| `model.py` | Geschäftslogik | Domain | REQ-02, 03, 06, 08, 10, 13, 18; NFR-04 |
-| `service.py` | Geschäftslogik | TaskService | REQ-01–21 (Abläufe der Use Cases); QS-1, QS-3 |
+| `model.py` | Geschäftslogik | Domain | REQ-02, 03, 06, 08, 10, 13, 18, 23 (`Urgency`, `TaskOverview`); NFR-04 |
+| `service.py` | Geschäftslogik | TaskService | REQ-01–21, REQ-24, REQ-25 (`get_overview`); QS-1, QS-3 |
 | `repository.py` | Datenzugriff | JsonTaskRepository | REQ-19, REQ-20; NFR-02, NFR-05, NFR-08 |
 | `clock.py` | Datenzugriff | SystemClock | REQ-18; QS-1 (austauschbares Datum) |
-| `cli.py` | Präsentation | CLI | RB-05; REQ-04, 09, 11, 12, 14, 15, 21 (Ein-/Ausgabe); NFR-03, NFR-04 |
+| `cli.py` | Präsentation | CLI | RB-05; REQ-04, 09, 11, 12, 14, 15, 21, 25 (Ein-/Ausgabe); NFR-03, NFR-04 |
 | `__main__.py` | – | Composition Root | RB-05 (Start mit `todo`); ADR-004 |
-| `web.py` | Präsentation | Web | REQ-22, REQ-09 (Rückfrage), REQ-11, REQ-12 (`parse_due`); NFR-05 |
-| `web_views.py` | Präsentation | Web | REQ-22, REQ-14, 15, 18, 21 (Darstellung); NFR-03 |
+| `web.py` | Präsentation | Web | REQ-22, REQ-09 (Rückfrage), REQ-11, REQ-12 (`parse_due`), REQ-26 (`/erinnerungen`); NFR-05 |
+| `web_views.py` | Präsentation | Web | REQ-22, REQ-14, 15, 18, 21, 23, 24, 25 (Darstellung); NFR-03 |
 | `web_main.py` | – | Composition Root | REQ-22, RB-05 (Start mit `todo-web`) |
-| `static/style.css` | Präsentation | Web | CR-02 (modernes Design), NFR-03 |
+| `static/style.css` | Präsentation | Web | CR-02 (modernes Design), REQ-23, REQ-24 (Farben, Kacheln), NFR-03 |
+| `static/erinnerung.js` | Präsentation (Browser) | Web | REQ-26; ADR-007 |
 | `tests/doubles.py` | Test | – | NFR-06, QS-1 |
 
 ## 5 Änderungen
@@ -95,6 +100,7 @@ Jedes Modul lässt sich auf Anforderungen zurückführen. Es gibt kein Modul ohn
 |---|---|---|---|---|
 | [CR-01](change-request.md#cr-01-detailanzeige-einer-aufgabe) Detailanzeige | US-12, UC-09, REQ-21, AK-12.1–12.3 | `get_task_info` in `ITaskService`, Befehl `zeigen` (ADR-003), KD 1.3 | `service.get_task_info`, `cli._cmd_show` | TC-30 bis TC-32 |
 | [CR-02](change-request.md#cr-02-bedienung-im-browser) Bedienung im Browser | EP-05, US-13, REQ-22, AK-13.1–13.4; RB-05, NFR-03, NFR-05, NFR-06 geändert | Komponente Web, ADR-006, KD 1.3 (Web), SD 2.6, Architektur 2.5 | `web.py`, `web_views.py`, `web_main.py`, `style.css` | `test_web.py`, `test_web_server.py`, `test_web_main.py`; TC-35 bis TC-38 |
+| [CR-03](change-request.md#cr-03-dringende-aufgaben-hervorheben-und-erinnern) Dringende Aufgaben hervorheben und erinnern | US-14, US-15, UC-10, REQ-23 bis REQ-26, AK-14.1–15.5; NFR-05 geändert | ADR-007, KD 1.3 (`Urgency`, `TaskOverview`, `get_overview`) | `model.py`, `service.py`, `cli.py`, `web.py`, `web_views.py`, `style.css`, `erinnerung.js` | `test_model.py`, `test_service.py`, `test_web.py`, `test_cli.py`; TC-39 bis TC-49, M-07, M-08 |
 
 ## 6 Pflege
 

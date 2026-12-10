@@ -35,6 +35,8 @@ classDiagram
         -_change_status(task_id: int) Response
         -_confirm_delete(task_id: int) Response
         -_delete(task_id: int) Response
+        -_reminders() Response
+        -_static_file(name: str) Response
     }
 
     class Response {
@@ -47,7 +49,9 @@ classDiagram
 
     class web_views {
         <<module>>
-        +list_page(items, filters, form, success, error) str
+        +list_page(items, overview, filters, form, success, error) str
+        +reminder_text(overview: TaskOverview) str
+        +relative_due(days: int) str
         +detail_page(info: TaskInfo, success: str) str
         +edit_page(task_id: int, values: Mapping, error: str) str
         +delete_page(task: Task) str
@@ -63,6 +67,7 @@ classDiagram
         +change_status(task_id: int, status: Status) Task
         +delete_task(task_id: int) None
         +list_tasks(status: Status, priority: Priority, sort_by: SortKey) list~TaskInfo~
+        +get_overview() TaskOverview
     }
 
     class ITaskRepository {
@@ -124,12 +129,39 @@ classDiagram
         +due: date [0..1]
         +status: Status
         +is_overdue(today: date) bool
+        +days_until_due(today: date) int [0..1]
+        +urgency(today: date) Urgency
     }
 
     class TaskInfo {
         <<dataclass frozen>>
         +task: Task
-        +is_overdue: bool
+        +urgency: Urgency
+        +days_until_due: int [0..1]
+        +is_overdue: bool «property»
+        +of(task: Task, today: date) TaskInfo$
+    }
+
+    class TaskOverview {
+        <<dataclass frozen>>
+        +today: date
+        +total: int
+        +done: int
+        +overdue: int
+        +due_today: int
+        +due_soon: int
+        +due_tasks: tuple~TaskInfo~
+        +open: int «property»
+        +due: int «property»
+    }
+
+    class Urgency {
+        <<enumeration>>
+        OVERDUE
+        DUE_TODAY
+        DUE_SOON
+        NONE
+        +is_due: bool «property»
     }
 
     class Priority {
@@ -174,6 +206,11 @@ classDiagram
     Task ..> Priority
     Task ..> Status
     TaskService ..> SortKey : «use»
+    Task ..> Urgency : «create»
+    TaskInfo --> "1" Urgency
+    TaskOverview o-- "0..*" TaskInfo : fällige Aufgaben
+    TaskService ..> TaskOverview : «create»
+    web_views ..> TaskOverview : «use»
 
     note for Task "Invarianten, geprüft beim Erzeugen:\nid ≥ 1\ntitle ohne Leerzeichen am Rand, 1..100 Zeichen\ndescription höchstens 500 Zeichen"
 ```
@@ -240,7 +277,9 @@ Alle drei erben von `TodoError`. So können CLI und Web je an **einer** Stelle a
 | **`SortKey`** | Aufzählung `DUE = "frist"`, `PRIORITY = "prioritaet"` für REQ-17. |
 | **`Task`** | Eine Aufgabe (Glossar „Aufgabe“). Unveränderlich (`@dataclass(frozen=True)`). `is_overdue(today)` ist genau die Glossar-Definition: `due is not None and due < today and status is not Status.DONE`. Die Regel steht in der Klasse, die die Daten besitzt (Information Expert), und damit an genau einer Stelle (DRY). **Invarianten:** `__post_init__` prüft beim Erzeugen, dass `id ≥ 1` ist, der Titel keine Leerzeichen am Rand hat und 1–100 Zeichen lang ist und die Beschreibung höchstens 500 Zeichen hat. Sonst wirft der Konstruktor `ValidationError`. Weil `dataclasses.replace` den Konstruktor erneut durchläuft, gilt das auch für jede Änderung. **Ein ungültiges `Task`-Objekt kann es damit nicht geben**, egal ob es aus einer Eingabe oder aus der Datei stammt. |
 | **`TaskCollection`** | Alle Aufgaben plus Zähler für die nächste ID. `issue_id()` gibt die nächste ID aus und erhöht den Zähler. IDs gelöschter Aufgaben werden so nie wiederverwendet (REQ-03, Glossar). `get`, `replace` und `remove` werfen `TaskNotFoundError` (REQ-08). Die Suche nach einer ID gibt es nur hier (DRY). `all()` liefert die Aufgaben aufsteigend nach ID (REQ-14). Der Konstruktor prüft die Invarianten (IDs eindeutig, `next_id` größer als jede ID) und wirft sonst `ValueError`; ebenso `add`, wenn die ID schon belegt ist oder nicht über `issue_id()` vergeben wurde. `ValueError` statt `ValidationError`, weil das ein Programmier- oder Datenfehler ist, keine falsche Eingabe des Nutzers. |
-| **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe und ob sie überfällig ist. So brauchen CLI und Web keine Uhr und keine Geschäftsregel. |
+| **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe mit ihrer Dringlichkeit und den Tagen bis zur Frist am Abfragetag. Erzeugt wird es mit `TaskInfo.of(task, today)`, damit die Angaben immer zusammenpassen; `is_overdue` ist daraus abgeleitet. So brauchen CLI und Web keine Uhr und keine Geschäftsregel. *(erweitert durch CR-03)* |
+| **`Urgency`** | Aufzählung der Dringlichkeit nach dem Glossar *(CR-03)*: `OVERDUE`, `DUE_TODAY`, `DUE_SOON` (Frist 1 bis `DUE_SOON_DAYS` = 3 Tage später), `NONE` (keine Frist, später oder erledigt). `is_due` ist `True` für „fällig“ (überfällig oder heute). Berechnet wird sie von `Task.urgency(today)` – wie `is_overdue` in der Klasse, die die Daten besitzt (Information Expert); `is_overdue` nutzt jetzt `urgency`, damit es die Regel nur einmal gibt (DRY). |
+| **`TaskOverview`** | Ergebnis von `get_overview` *(CR-03)*: Zahlen über **alle** Aufgaben (gesamt, erledigt, überfällig, heute fällig, bald fällig) und die fälligen Aufgaben, die älteste Frist zuerst. Grundlage für Kennzahlen (REQ-24), Erinnerungshinweis (REQ-25) und `/erinnerungen` (REQ-26). |
 | **Konstanten** | `MAX_TITLE_LENGTH = 100`, `MAX_DESCRIPTION_LENGTH = 500` (Glossar). Sie werden für Prüfung **und** Hilfetexte verwendet (DRY). |
 
 ### TaskService und Schnittstellen (`service.py`, Geschäftslogikschicht)
@@ -250,11 +289,12 @@ Alle drei erben von `TodoError`. So können CLI und Web je an **einer** Stelle a
 | `TaskService(repository, clock)` | Abhängigkeiten werden im Konstruktor übergeben (Dependency Injection, [ADR-004](../architecture/adr/ADR-004-schnittstellen-und-dependency-injection.md)) | QS-1 |
 | `create_task(title, description="", priority=Priority.MEDIUM, due=None)` | laden → `issue_id()` → `Task(id, title.strip(), ..., status=Status.OPEN)`; der Konstruktor prüft die Invarianten → `add` → speichern. Bei `ValidationError` wird nichts gespeichert. | REQ-01–03, 05, 06, 19 |
 | `get_task(task_id)` | laden → `get` | REQ-08, REQ-09 (Titel vor dem Löschen anzeigen) |
-| `get_task_info(task_id)` | laden → `get` → `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-08, REQ-21 |
+| `get_task_info(task_id)` | laden → `get` → `TaskInfo.of(task, clock.today())` | REQ-08, REQ-21 |
 | `update_task(task_id, *, title=None, description=None, priority=None, due=None, clear_due=False)` | Nur übergebene Felder ändern (`None` = unverändert); `clear_due=True` entfernt die Frist. Ein neuer Titel wird getrimmt. `dataclasses.replace` erzeugt die geänderte `Task` und prüft dabei die Invarianten → `replace` → speichern. `due` und `clear_due=True` zugleich ist ein Programmierfehler (`ValueError`); CLI und Web lassen nur eines zu. | REQ-02, 06, 07, 10, 11, 19 |
 | `change_status(task_id, status)` | laden → neue `Task` mit Status → `replace` → speichern | REQ-13, 19 |
 | `delete_task(task_id)` | laden → `remove` → speichern. Die **Bestätigung** fragt vorher die Präsentation ab (Dialog): CLI mit „j“, Web mit einer Rückfrageseite. | REQ-09, 19 |
-| `list_tasks(status=None, priority=None, sort_by=None)` | laden → `all()` → filtern (beide Filter mit UND) → sortieren → je Aufgabe `TaskInfo(task, task.is_overdue(clock.today()))` | REQ-14, 16, 17, 18, 20 |
+| `list_tasks(status=None, priority=None, sort_by=None)` | laden → `all()` → filtern (beide Filter mit UND) → sortieren → je Aufgabe `TaskInfo.of(task, clock.today())` | REQ-14, 16, 17, 18, 20, 23 |
+| `get_overview()` *(CR-03)* | laden → `all()` → je Aufgabe `TaskInfo.of(task, clock.today())` → zählen nach `Urgency` und Status; fällige Aufgaben nach Frist und ID sortieren → `TaskOverview`. Ohne Filter, damit die Zahlen immer für alle Aufgaben gelten. | REQ-24, REQ-25, REQ-26 |
 
 **Sortierung (REQ-17):** Die Sortierregeln stehen in einer Tabelle `SortKey → Schlüsselfunktion` (Strategy in funktionaler Form, siehe [04](04-entwurfsprinzipien-und-muster.md#43-strategy-in-funktionaler-form-sortierung)):
 
@@ -330,9 +370,10 @@ Bei einer überfälligen Aufgabe steht hinter der Frist „ÜBERFÄLLIG“, wie 
 | **`WebInterface`** | Setzt die Use Cases im Browser um: **eine Anfrage rein, eine `Response` raus**. `handle(method, target, form)` sucht in einer Routentabelle (Methode + Pfad) die passende private Operation, wandelt Formularwerte in Datentypen um (`Priority.from_text`, `Status.from_text`, `parse_due`) und ruft den `TaskService` auf. Wie `CommandLineInterface.run` fängt `handle` alle `TodoError` an **einer** Stelle ab und macht daraus eine Fehlerseite: `TaskNotFoundError` → 404, `StorageError` → 500, übrige → 400. Unbekannter Pfad → 404, falsche Methode → 405. `handle` braucht kein Netzwerk und ist deshalb ohne Server testbar (`tests/unit/test_web.py`). |
 | **`Response`** | unveränderliche Antwort: Statuscode, Inhalt, MIME-Typ, weitere Header (z. B. `Location`). |
 | **`parse_due(text)`** | Modulfunktion: leer → `None`; `TT.MM.JJJJ` (Textfeld „Frist (TT.MM.JJJJ)“, #62) oder `JJJJ-MM-TT` → `date`; sonst `ValidationError` mit Beispiel (REQ-11, REQ-12). |
-| **`make_server(web, port)`** | erzeugt einen `HTTPServer` auf `127.0.0.1` mit einer inneren Klasse `Handler`, die nur zwischen HTTP und `WebInterface` übersetzt ([ADR-006](../architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)). Der `Handler` lehnt Anfragen mit fremdem `Host` oder `Origin` mit 403 ab, Formulare über 64 KB mit 413, und setzt bei jeder Antwort die Sicherheits-Header (Content-Security-Policy, `nosniff`, Referrer-Policy) (NFR-05). |
-| **`web_views`** | Modul mit Funktionen, die HTML-Text erzeugen (Liste mit Formular, Details, Bearbeiten, Löschrückfrage, Fehlerseite). Jeder Text aus den Daten wird mit `html.escape` maskiert. Die Seiten enthalten **kein JavaScript**. Getrennt von `web.py`, damit Ablauf (Controller-Teil) und Darstellung (View-Teil) je eine Datei haben (SRP). |
-| **`static/style.css`** | Design: Farben als CSS-Variablen, Hell- und Dunkelmodus (`prefers-color-scheme`), Tabelle wird auf schmalen Bildschirmen zu Karten. |
+| **`make_server(web, port)`** | erzeugt einen `HTTPServer` auf `127.0.0.1` mit einer inneren Klasse `Handler`, die nur zwischen HTTP und `WebInterface` übersetzt ([ADR-006](../architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)). Der `Handler` lehnt Anfragen mit fremdem `Host` oder `Origin` mit 403 ab, Formulare über 64 KB mit 413, und setzt bei jeder Antwort die Sicherheits-Header (Content-Security-Policy, `nosniff`, Referrer-Policy) (NFR-05). Die Content-Security-Policy erlaubt seit CR-03 zusätzlich Skripte und Abfragen nur vom eigenen Server (`script-src 'self'; connect-src 'self'`). |
+| **`web_views`** | Modul mit Funktionen, die HTML-Text erzeugen (Liste mit Formular, Details, Bearbeiten, Löschrückfrage, Fehlerseite). Jeder Text aus den Daten wird mit `html.escape` maskiert. Die Seiten enthalten **keinen eingebetteten JavaScript-Code**; seit CR-03 binden sie nur die Datei `erinnerung.js` ein (ADR-007). Über der Liste stehen Datum, Erinnerungshinweis und Kennzahlen; Zeilen sind nach `Urgency` rot oder gelb, erledigte mit grünem Haken. Getrennt von `web.py`, damit Ablauf (Controller-Teil) und Darstellung (View-Teil) je eine Datei haben (SRP). |
+| **`static/style.css`** | Design: Farben als CSS-Variablen, Hell- und Dunkelmodus (`prefers-color-scheme`), Tabelle wird auf schmalen Bildschirmen zu Karten. Farbsprache seit CR-03: Rot = fällig, Gelb = bald fällig, Grün = erledigt; Prioritäten deshalb Lila, Blau, Grau. |
+| **`static/erinnerung.js`** *(CR-03)* | Fragt nach Erlaubnis für Systembenachrichtigungen, ruft beim Laden und alle 15 Minuten `/erinnerungen` ab und zeigt je fälliger Aufgabe höchstens einmal pro Tag eine Benachrichtigung; was schon gemeldet wurde, steht im `localStorage` des Browsers. Enthält keine Geschäftsregel ([ADR-007](../architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md)). |
 | **`main(argv=None)`** in `web_main.py` | **zweite Composition Root:** verdrahtet dieselben Objekte wie `__main__.main`, aber mit `WebInterface` statt CLI, startet den Server und öffnet den Browser (`--port`, `--kein-browser`). Bei belegtem Port deutsche Meldung und Rückgabe 1. |
 
 ### Seiten der Weboberfläche

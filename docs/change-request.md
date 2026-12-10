@@ -76,3 +76,39 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | README | ja | Start im Browser | erledigt |
 
 **Bewertung:** Die Änderung ist groß für den Nutzer (neue Bedienung), aber klein für den Code: eine neue Komponente in der obersten Schicht, keine Änderung an den unteren Schichten. Das bestätigt die Entscheidung für die Schichtenarchitektur (QS-1, Wartbarkeit).
+
+## CR-03: Dringende Aufgaben hervorheben und erinnern
+
+| Feld | Inhalt |
+|---|---|
+| **ID** | CR-03 |
+| **Datum** | 10.12.2026 |
+| **Auslöser** | Wunsch des Entwicklers (10.12.2026): Die Weboberfläche soll ansprechender und unverwechselbar aussehen, mit verschiedenen Farben. Fällige Aufgaben sollen rot markiert werden, und man soll an sie erinnert werden. Erledigte Aufgaben wie „Zimmer aufräumen“ sollen einen grünen Haken bekommen. Auf Rückfrage gewählt: **abgestuft** (überfällig und heute fällig rot, in den nächsten 3 Tagen gelb) und **beides** als Erinnerung (Hinweis im Programm und Systembenachrichtigung). |
+| **Art** | Neue Anforderungen (REQ-23 bis REQ-26), Änderung einer Qualitätsanforderung (NFR-05) und einer Architekturentscheidung (ADR-006, Punkt „kein JavaScript“) |
+| **Entscheidung** | Angenommen am 10.12.2026 (Entscheidung des Entwicklers, siehe [ADR-007](architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md)) |
+| **Issue / PR** | [#68](https://github.com/zabihsediqi2000-lang/todo-manager/issues/68) |
+| **Priorität** | REQ-23 bis REQ-25 Should, REQ-26 Could (siehe [Priorisierung](requirements/07-priorisierung.md)) |
+
+### Impact-Analyse
+
+**Kernaussage:** Die Regeln „heute fällig“, „bald fällig“ und „fällig“ gehören zur Geschäftslogik und stehen deshalb neben „überfällig“ in der Domain (`Task.urgency`). Der Service liefert sie über `TaskInfo` und die neue Übersicht `TaskOverview` an beide Oberflächen. Datenzugriff und Datenformat bleiben unverändert. Die einzige grundsätzliche Änderung ist eine kleine eigene JavaScript-Datei für die Systembenachrichtigung (ADR-007).
+
+| Artefakt | Betroffen? | Änderung | Stand |
+|---|---|---|---|
+| Glossar ([README](requirements/README.md)) | ja | neu: „Heute fällig“, „Bald fällig“, „Fällig“ | erledigt |
+| Epics und User Stories ([03](requirements/03-epics-und-user-stories.md)) | ja | EP-03 erweitert; neu: **US-14** (AK-14.1 bis AK-14.6), **US-15** (AK-15.1 bis AK-15.5) | erledigt |
+| Use Cases ([04](requirements/04-use-cases.md)) | ja | neu: **UC-10** „An fällige Aufgaben erinnern“; UC-05 Schritt 3 ergänzt | erledigt |
+| Funktionale Anforderungen ([05](requirements/05-funktionale-anforderungen.md)) | ja | neu: **REQ-23** bis **REQ-26** | erledigt |
+| Qualitätsanforderungen ([06](requirements/06-nichtfunktionale-anforderungen.md)) | ja | **NFR-05**: nur eigene Dateien laden und ausführen; Benachrichtigungen entstehen lokal | erledigt |
+| Priorisierung ([07](requirements/07-priorisierung.md)) | ja | REQ-23 bis REQ-25 Should, REQ-26 Could, mit Begründung | erledigt |
+| Architekturentscheidungen | ja | neu: **ADR-007**; Statusvermerk in ADR-006 | erledigt |
+| Detailentwurf ([design/](design/)) | ja | Klassendiagramm: `Urgency`, `TaskOverview`, `Task.urgency`, `TaskInfo.of`, `TaskService.get_overview`, Route `/erinnerungen`; Entwurfsprinzipien (JavaScript nicht mehr „weggelassen“) | erledigt |
+| Datenmodell ([03](design/03-datenmodell.md)) | nein | Die Dringlichkeit wird jedes Mal aus Frist, Status und Datum berechnet und nicht gespeichert | – |
+| Code (`src/`) | ja | `model.py`, `service.py`, `cli.py`, `web.py`, `web_views.py`, `static/style.css`; neu: `static/erinnerung.js` | erledigt |
+| Tests (`tests/`) | ja | neue Tests in `test_model.py`, `test_service.py`, `test_web.py`, `test_cli.py`; angepasst: drei Tests, deren erwartete Ausgabe sich bewusst geändert hat (Erinnerungszeile, relative Frist, Haken) | erledigt |
+| Akzeptanztests (`docs/testing/`) | ja | TC-39 bis TC-49; manuelle Tests M-07 (Systembenachrichtigung) und M-08 (Darstellung) | TC und M-08 erledigt; **M-07 offen** |
+| Testbericht ([03](testing/03-testbericht.md)) | ja | Zahlen und CI-Ergebnis | offen: wird nach dem Merge mit dem CI-Lauf fortgeschrieben (v0.9) |
+| Traceability ([traceability.md](traceability.md)) | ja | Zeilen für REQ-23 bis REQ-26, US-14, US-15 | erledigt |
+| README, CHANGELOG | ja | Abschnitt zu Farben und Erinnerung | erledigt |
+
+**Bewertung:** Die Änderung betrifft alle drei Schichten, aber jede nur mit einer kleinen, klar abgegrenzten Ergänzung: Domain (eine Regel), Service (eine Operation), Präsentation (Darstellung). Weil die Regel in der Domain steht, zeigen CLI und Weboberfläche dieselbe Zahl fälliger Aufgaben (DRY). Der Preis ist ADR-007: Die Systembenachrichtigung braucht JavaScript und erscheint nur, solange `todo-web` läuft und die Seite geöffnet ist. Ohne JavaScript funktioniert weiterhin alles, nur ohne Pop-up.
