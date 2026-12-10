@@ -29,6 +29,7 @@ Die Weboberfläche bekommt **eine eigene, kleine JavaScript-Datei** (`static/eri
 | **Windows-Benachrichtigung aus Python** (PowerShell-Aufruf, geplant über die Windows-Aufgabenplanung) | erinnert auch, wenn der Browser geschlossen ist | nur unter Windows, verletzt NFR-08 (Linux); ein Eingriff in die Systemeinstellungen des Nutzers; automatisch kaum testbar |
 | **Zusatzpaket** (z. B. `plyer`) | eine Funktion für mehrere Systeme | erste Laufzeitabhängigkeit von PyPI (bisher keine, ADR-003/ADR-005); unter Linux zusätzlich Systempakete nötig |
 | **Seite regelmäßig neu laden** (`<meta http-equiv="refresh">`) statt Abfrage | kein Abfrage-Endpunkt nötig | löscht halb ausgefüllte Formulare; zeigt trotzdem kein Pop-up |
+| **Erinnerung per E-Mail** (`smtplib` aus der Standardbibliothek, Befehl z. B. `todo erinnern --mail`, gestartet über die Aufgabenplanung) | erinnert auch bei geschlossenem Browser und auf dem Handy; keine Zusatzpakete | Aufgabentitel verlassen den Rechner und liegen beim Mail-Anbieter, das verletzt NFR-05; das Programm bräuchte Zugangsdaten zu einem Mail-Konto (z. B. App-Passwort), die sicher außerhalb des Repositorys gespeichert werden müssten; braucht zusätzlich die Aufgabenplanung wie die erste Alternative. Erwogen am 10.12.2026, als **Won't** eingestuft ([Priorisierung 7.4](../../requirements/07-priorisierung.md#74-wont-bewusst-ausgeschlossen)). |
 | **Keine Systembenachrichtigung** | ADR-006 bleibt unverändert | erfüllt den Wunsch des Nutzers nicht; REQ-25 allein erinnert nur, wenn man die Seite ansieht |
 
 ## Konsequenzen
