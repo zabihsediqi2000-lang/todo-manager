@@ -14,6 +14,7 @@ from html import escape
 from urllib.parse import urlencode
 
 from todo_manager.model import (
+    DATE_EXAMPLE,
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
     Priority,
@@ -24,6 +25,7 @@ from todo_manager.model import (
     TaskOverview,
     Urgency,
 )
+from todo_manager.model import format_date as _format_date
 
 MISSING = "–"
 OVERDUE_MARK = "ÜBERFÄLLIG"
@@ -48,7 +50,7 @@ _MONTHS = (
 
 def format_date(value: date | None) -> str:
     """Datum als TT.MM.JJJJ (REQ-11), fehlendes Datum als „–“."""
-    return value.strftime("%d.%m.%Y") if value is not None else MISSING
+    return _format_date(value) if value is not None else MISSING
 
 
 def long_date(value: date) -> str:
@@ -176,7 +178,7 @@ def _task_fields(values: Mapping[str, str]) -> str:
   </label>
   <label class="feld">Frist (TT.MM.JJJJ)
     <input name="frist" inputmode="numeric" maxlength="10" autocomplete="off"
-           value="{escape(values.get("frist", ""))}" placeholder="z. B. 31.07.2027">
+           value="{escape(values.get("frist", ""))}" placeholder="z. B. {DATE_EXAMPLE}">
   </label>
   <label class="feld ganz">Beschreibung
     <textarea name="beschreibung" rows="2" maxlength="{MAX_DESCRIPTION_LENGTH}"
@@ -391,7 +393,7 @@ def task_form_values(task: Task) -> dict[str, str]:
         "titel": task.title,
         "beschreibung": task.description,
         "prioritaet": task.priority.value,
-        "frist": task.due.strftime("%d.%m.%Y") if task.due is not None else "",
+        "frist": _format_date(task.due) if task.due is not None else "",
     }
 
 

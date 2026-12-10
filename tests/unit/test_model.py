@@ -22,6 +22,8 @@ from todo_manager.model import (
     TodoError,
     Urgency,
     ValidationError,
+    format_date,
+    parse_date,
 )
 
 TODAY = date(2026, 12, 8)
@@ -319,3 +321,26 @@ def test_storage_error_keeps_path():
     error = StorageError(Path("tasks.json"), "Datei beschädigt.")
     assert error.path == Path("tasks.json")
     assert str(error) == "Datei beschädigt."
+
+
+# --- Datum (Glossar „Frist“, REQ-11, REQ-12) -----------------------------------------------
+
+
+def test_format_date_uses_german_format():
+    assert format_date(date(2026, 12, 5)) == "05.12.2026"
+
+
+@pytest.mark.parametrize(
+    ("text_in", "expected"),
+    [("18.12.2026", date(2026, 12, 18)), (" 29.02.2028 ", date(2028, 2, 29))],
+)
+def test_parse_date_accepts_german_format(text_in, expected):
+    assert parse_date(text_in) == expected
+
+
+@pytest.mark.parametrize("text_in", ["31.02.2026", "2026-12-18", "1.2.2027", "morgen", ""])
+def test_parse_date_rejects_other_input_with_example_req_12(text_in):
+    with pytest.raises(
+        ValidationError, match=r"Ungültige Frist .*TT\.MM\.JJJJ, z\. B\. 31\.07\.2027"
+    ):
+        parse_date(text_in)

@@ -120,3 +120,23 @@ def test_too_large_form_is_rejected(server, tmp_path):
     status, _, _ = request(server, "POST", "/aufgaben", {"titel": "x" * 70_000})
     assert status == 413
     assert not (tmp_path / "tasks.json").exists()
+
+
+def raw_request(server, data: bytes) -> bytes:
+    """Schickt eine selbst gebaute Anfrage und liefert die Antwort, höchstens nach 5 s."""
+    with socket.create_connection(server.server_address, timeout=5) as connection:
+        connection.sendall(data)
+        return connection.recv(65536)
+
+
+@pytest.mark.parametrize("length", ["abc", "-5"])
+def test_invalid_content_length_gives_400(server, tmp_path, length):
+    """Vorher: „abc“ ließ den Thread abstürzen, „-5“ las bis zum Abbruch (Review #74)."""
+    port = server.server_address[1]
+    answer = raw_request(
+        server,
+        f"POST /aufgaben HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+        f"Content-Length: {length}\r\n\r\ntitel=x".encode(),
+    )
+    assert answer.startswith(b"HTTP/1.0 400")
+    assert not (tmp_path / "tasks.json").exists()

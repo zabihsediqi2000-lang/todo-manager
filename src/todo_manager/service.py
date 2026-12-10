@@ -1,9 +1,10 @@
 """Anwendungslogik des To-do-Managers (Komponente „TaskService“, Geschäftslogikschicht).
 
 Der ``TaskService`` setzt die Use Cases um: Er lädt die Aufgaben, ändert sie über das
-Domänenmodell und speichert sie sofort wieder (REQ-19). Repository und Uhr kennt er nur
-über die Schnittstellen ``ITaskRepository`` und ``IClock`` (ADR-004). Deshalb importiert
-dieses Modul weder ``repository.py`` noch ``clock.py`` (Detailentwurf 1.4).
+Domänenmodell und speichert sie sofort wieder (REQ-19). Repository, Uhr und Mailversand
+kennt er nur über die Schnittstellen ``ITaskRepository``, ``IClock`` und ``IMailer``
+(ADR-004). Deshalb importiert dieses Modul weder ``repository.py`` noch ``clock.py`` noch
+``mail.py`` (Detailentwurf 1.4).
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from todo_manager.model import (
     TaskInfo,
     TaskOverview,
     Urgency,
+    format_date,
 )
 
 # --- Schnittstellen (ADR-004) ---------------------------------------------------------
@@ -63,7 +65,7 @@ class IMailer(Protocol):
 
 def describe_due_task(info: TaskInfo) -> str:
     """Eine fällige Aufgabe als Zeile, z. B. „Steuer abgeben – überfällig (Frist 05.12.2026)“."""
-    due = info.task.due.strftime("%d.%m.%Y") if info.task.due is not None else "–"
+    due = format_date(info.task.due) if info.task.due is not None else "–"
     return f"{info.task.title} – {info.urgency.value} (Frist {due})"
 
 
@@ -73,7 +75,7 @@ def reminder_mail(overview: TaskOverview) -> tuple[str, str]:
     Enthält nur Titel, Art und Frist der fälligen Aufgaben, keine Beschreibung (NFR-05).
     """
     count = f"{overview.due} Aufgabe" if overview.due == 1 else f"{overview.due} Aufgaben"
-    today = overview.today.strftime("%d.%m.%Y")
+    today = format_date(overview.today)
     subject = f"To-do-Manager: {count} fällig ({today})"
     lines = "\n".join(f"- {describe_due_task(info)}" for info in overview.due_tasks)
     body = (
@@ -120,7 +122,7 @@ class TaskService:
 
     Args:
         repository: Speicher für die Aufgaben.
-        clock: Uhr für die Prüfung „überfällig“.
+        clock: Uhr für „überfällig“, „heute fällig“ und „bald fällig“.
     """
 
     def __init__(self, repository: ITaskRepository, clock: IClock) -> None:
@@ -177,7 +179,7 @@ class TaskService:
         Raises:
             TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
         """
-        return self._info(self.get_task(task_id), self._clock.today())
+        return TaskInfo.of(self.get_task(task_id), self._clock.today())
 
     def update_task(
         self,
@@ -275,7 +277,7 @@ class TaskService:
         ]
         tasks.sort(key=_SORT_KEYS[sort_by])
         today = self._clock.today()
-        return [self._info(task, today) for task in tasks]
+        return [TaskInfo.of(task, today) for task in tasks]
 
     def get_overview(self) -> TaskOverview:
         """Liefert Kennzahlen über alle Aufgaben und die fälligen Aufgaben (CR-03).
@@ -288,7 +290,7 @@ class TaskService:
             StorageError: Wenn das Laden scheitert.
         """
         today = self._clock.today()
-        infos = [self._info(task, today) for task in self._repository.load().all()]
+        infos = [TaskInfo.of(task, today) for task in self._repository.load().all()]
         counts = {urgency: 0 for urgency in Urgency}
         for info in infos:
             counts[info.urgency] += 1
@@ -333,8 +335,3 @@ class TaskService:
         collection.replace(task)
         self._repository.save(collection)
         return task
-
-    @staticmethod
-    def _info(task: Task, today: date) -> TaskInfo:
-        """Verbindet eine Aufgabe mit ihren Angaben für heute (REQ-18, REQ-23)."""
-        return TaskInfo.of(task, today)

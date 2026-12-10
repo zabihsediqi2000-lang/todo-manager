@@ -27,6 +27,7 @@ ENV_RECIPIENT = "TODO_MAIL_AN"
 DEFAULT_PORT = 587  # Port für STARTTLS
 SSL_PORT = 465  # Port für eine von Anfang an verschlüsselte Verbindung
 TIMEOUT_SECONDS = 30
+MAX_PORT = 65535
 _HINT = "Einrichtung: README, Abschnitt „Erinnerung per E-Mail“."
 
 
@@ -56,25 +57,31 @@ class MailSettings:
             env: Umgebungsvariablen, z. B. ``os.environ``.
 
         Raises:
-            MailError: Wenn Pflichtangaben fehlen (mit deren Namen) oder der Port keine Zahl ist.
+            MailError: Wenn Pflichtangaben fehlen (mit deren Namen), der Port keine Zahl von
+                1 bis 65535 ist oder ein Wert einen Zeilenumbruch enthält.
         """
-        values = {name: env.get(name, "").strip() for name in (ENV_SERVER, ENV_USER, ENV_PASSWORD)}
-        missing = [name for name, value in values.items() if not value]
+        names = (ENV_SERVER, ENV_PORT, ENV_USER, ENV_PASSWORD, ENV_RECIPIENT)
+        values = {name: env.get(name, "").strip() for name in names}
+        missing = [name for name in (ENV_SERVER, ENV_USER, ENV_PASSWORD) if not values[name]]
         if missing:
             raise MailError(f"Mail-Einstellungen fehlen: {', '.join(missing)}. {_HINT}")
-        port_text = env.get(ENV_PORT, "").strip() or str(DEFAULT_PORT)
-        if not port_text.isdigit():
+        # Ein Zeilenumbruch in Adresse oder Server würde die Kopfzeilen der E-Mail verändern
+        broken = [name for name, value in values.items() if "\n" in value or "\r" in value]
+        if broken:
+            raise MailError(f"Zeilenumbruch in {', '.join(broken)} ist nicht erlaubt. {_HINT}")
+        port_text = values[ENV_PORT] or str(DEFAULT_PORT)
+        # isdecimal statt isdigit: „²“ ist eine Ziffer, aber keine Zahl für int()
+        if not (port_text.isascii() and port_text.isdecimal() and 1 <= int(port_text) <= MAX_PORT):
             raise MailError(
-                f"Ungültiger Wert „{port_text}“ in {ENV_PORT}. Erwartet wird eine Zahl, "
-                f"z. B. {DEFAULT_PORT} oder {SSL_PORT}."
+                f"Ungültiger Wert „{port_text}“ in {ENV_PORT}. Erwartet wird eine Zahl von 1 "
+                f"bis {MAX_PORT}, z. B. {DEFAULT_PORT} oder {SSL_PORT}."
             )
-        user = values[ENV_USER]
         return cls(
             server=values[ENV_SERVER],
             port=int(port_text),
-            user=user,
+            user=values[ENV_USER],
             password=values[ENV_PASSWORD],
-            recipient=env.get(ENV_RECIPIENT, "").strip() or user,
+            recipient=values[ENV_RECIPIENT] or values[ENV_USER],
         )
 
 
