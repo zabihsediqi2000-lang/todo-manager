@@ -121,7 +121,7 @@ todo-web
 | Person (anonym) | Vorkenntnis | Oberfläche | Zeit | Erfolgreich? | Beobachtungen |
 |---|---|---|---|---|---|
 | P1 | nutzt den Computer manchmal; Programm vorher nicht gesehen | Browser | 0:40 | ja | zögerte kurz beim Datumsfeld (`mm/dd/yyyy`), gab die Frist dann richtig ein |
-| P2 | nutzt den Computer manchmal; **hat bei P1 zugeschaut** | Browser | 0:12 | ja | keine Beobachtung notiert. Die kurze Zeit ist wegen des Zuschauens nur eingeschränkt aussagekräftig |
+| P2 | nutzt den Computer viel; **hat bei P1 zugeschaut** | Browser | 0:12 | ja | keine Beobachtung notiert. Die kurze Zeit ist wegen des Zuschauens nur eingeschränkt aussagekräftig |
 | P3 | nutzt den Computer manchmal; Programm vorher nicht gesehen | Browser | 0:20 | **nein** | Frist als **01.12.2027** statt 15.01.2027 gespeichert: das Datumsfeld erwartete `mm/dd/yyyy`. P3 bemerkte das falsche Datum, korrigierte es aber nicht ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)) |
 
 Durchgeführt am 09.12.2026 vom Projektverantwortlichen mit drei Personen aus seinem Umfeld, im Chrome des Entwicklungsrechners (Sprache Englisch), jede Person mit eigener, leerer Testdatei. Zeiten mit der Stoppuhr gemessen, Ergebnis zusätzlich in der jeweiligen Datendatei geprüft.

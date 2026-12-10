@@ -7,7 +7,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | Merkmal | Wert |
 |---|---|
 | Datum | 09.12.2026 |
-| Stand | Branch `fix/datumsfeld-tt-mm-jjjj` mit der Behebung von [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) (vor dem Merge) |
+| Stand | `main` nach Merge von PR #63 (Commit `d613711`, Behebung von [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)) |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 |
 | Werkzeuge | pytest 9.2.0, pytest-cov, ruff 0.17.6 |
