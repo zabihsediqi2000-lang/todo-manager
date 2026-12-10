@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from todo_manager.model import (
+    DUE_SOON_DAYS,
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
     Priority,
@@ -17,7 +18,9 @@ from todo_manager.model import (
     TaskCollection,
     TaskInfo,
     TaskNotFoundError,
+    TaskOverview,
     TodoError,
+    Urgency,
     ValidationError,
 )
 
@@ -149,11 +152,75 @@ def test_is_overdue(due, status, expected):
     assert task.is_overdue(TODAY) is expected
 
 
-def test_task_info_holds_task_and_overdue_flag():
-    task = Task(1, "Einkaufen")
-    info = TaskInfo(task, is_overdue=False)
+def test_task_info_of_calculates_values_for_the_day():
+    task = Task(1, "Einkaufen", due=date(2026, 12, 6))
+    info = TaskInfo.of(task, TODAY)
     assert info.task is task
-    assert info.is_overdue is False
+    assert info.is_overdue is True
+    assert info.urgency is Urgency.OVERDUE
+    assert info.days_until_due == -2
+
+
+# --- Dringlichkeit (Glossar „heute fällig“, „bald fällig“, „fällig“; CR-03) ----------------
+
+
+@pytest.mark.parametrize(
+    ("due", "expected"),
+    [
+        (date(2026, 12, 3), Urgency.OVERDUE),  # AK-14.4
+        (date(2026, 12, 7), Urgency.OVERDUE),
+        (date(2026, 12, 8), Urgency.DUE_TODAY),  # AK-14.1
+        (date(2026, 12, 9), Urgency.DUE_SOON),  # AK-14.2 „morgen“
+        (date(2026, 12, 11), Urgency.DUE_SOON),  # 3 Tage: letzter Tag „bald fällig“
+        (date(2026, 12, 12), Urgency.NONE),  # AK-14.3: 4 Tage
+        (None, Urgency.NONE),
+    ],
+)
+def test_urgency_follows_glossary(due, expected):
+    assert Task(1, "Aufgabe", due=due).urgency(TODAY) is expected
+
+
+@pytest.mark.parametrize("status", [Status.OPEN, Status.IN_PROGRESS])
+def test_urgency_ignores_status_open_or_in_progress(status):
+    assert Task(1, "A", due=TODAY, status=status).urgency(TODAY) is Urgency.DUE_TODAY
+
+
+@pytest.mark.parametrize("due", [date(2026, 12, 1), TODAY, date(2026, 12, 9)])
+def test_done_task_is_never_urgent_ak_14_5(due):
+    assert Task(1, "A", due=due, status=Status.DONE).urgency(TODAY) is Urgency.NONE
+
+
+def test_due_soon_limit_is_three_days():
+    assert DUE_SOON_DAYS == 3
+
+
+@pytest.mark.parametrize(
+    ("urgency", "expected"),
+    [
+        (Urgency.OVERDUE, True),
+        (Urgency.DUE_TODAY, True),
+        (Urgency.DUE_SOON, False),
+        (Urgency.NONE, False),
+    ],
+)
+def test_only_overdue_and_due_today_count_as_due(urgency, expected):
+    assert urgency.is_due is expected
+
+
+@pytest.mark.parametrize(
+    ("due", "expected"),
+    [(date(2026, 12, 3), -5), (TODAY, 0), (date(2026, 12, 10), 2), (None, None)],
+)
+def test_days_until_due(due, expected):
+    assert Task(1, "A", due=due).days_until_due(TODAY) == expected
+
+
+def test_overview_counts_open_and_due():
+    overview = TaskOverview(
+        today=TODAY, total=7, done=1, overdue=1, due_today=1, due_soon=2, due_tasks=()
+    )
+    assert overview.open == 6
+    assert overview.due == 2
 
 
 # --- TaskCollection ---------------------------------------------------------------
