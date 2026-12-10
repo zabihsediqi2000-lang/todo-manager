@@ -26,7 +26,7 @@ Jedes System ist in einen Kontext eingebettet; der Kontext enthält die Anforder
 |---|---|---|
 | **Objekt** | Die *Aufgabe* mit Titel, Beschreibung, Priorität, Frist und Status; das *aktuelle Datum* (für überfällige Aufgaben) | Eigene Analyse, bestehende To-do-Apps (z. B. Microsoft To Do, Todoist) |
 | **Nutzung** | Aufgabe zwischen zwei Vorlesungen schnell erfassen; morgens die Liste nach Frist sortiert ansehen; erledigte Aufgaben abhaken | Endnutzer (SH-01), Selbstbeobachtung des Entwicklers |
-| **IT-System** | Betriebssystem (Windows 11, Linux); Dateisystem zur Speicherung; Python-Laufzeitumgebung 3.12 | Python-Dokumentation, Betriebssystem-Dokumentation |
+| **IT-System** | Betriebssystem (Windows 11, Linux); Dateisystem zur Speicherung; Python-Laufzeitumgebung 3.12; Webbrowser (CR-02); optional der Mailserver des Nutzers für die Erinnerungs-E-Mail (CR-04) | Python-Dokumentation, Betriebssystem-Dokumentation |
 | **Entwicklung** | Einzelentwicklung über ca. 2 Wochen; GitHub (Issues, Branches, Pull Requests, Releases); Linter und Testwerkzeuge | Projektaufgabe des Prüfers (SH-03), Kursbuch |
 
 ## 2.4 Erhebung

@@ -6,7 +6,7 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 - **Web:** `tests/unit/test_web.py` (Weboberfläche ohne Netzwerk)
 - Andere Dateien sind ausgeschrieben.
 
-**Stand:** 08.12.2026, Commit dieses Dokuments, Ergebnis aller automatisierten Tests siehe [Testbericht](03-testbericht.md). „bestanden“ heißt: alle genannten Tests laufen grün.
+**Stand:** 10.12.2026 (nach CR-04 und Review #74), Commit dieses Dokuments, Ergebnis aller automatisierten Tests siehe [Testbericht](03-testbericht.md). „bestanden“ heißt: alle genannten Tests laufen grün.
 
 ## 2.1 Automatisierte Akzeptanztests
 
@@ -16,7 +16,7 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 |---|---|---|---|---|---|
 | TC-01 | AK-01.1 | Anlegen mit Standardwerten | `test_new_creates_task_with_defaults_and_prints_id_ak_01_1` | `test_create_with_defaults_ak_01_1` | bestanden |
 | TC-02 | AK-01.2 | leerer Titel → nichts angelegt, Meldung | `test_new_with_empty_title_creates_nothing_ak_01_2` | `test_create_with_empty_title_keeps_input_and_saves_nothing_ak_01_2` | bestanden |
-| TC-03 | AK-01.3 | Priorität „hoch“, Frist 18.12.2026 | `test_new_with_priority_and_due_ak_01_3` | `test_create_with_priority_and_due_from_date_picker_ak_01_3` | bestanden |
+| TC-03 | AK-01.3 | Priorität „hoch“, Frist 18.12.2026 | `test_new_with_priority_and_due_ak_01_3` | `test_create_with_priority_and_due_ak_01_3` | bestanden |
 | TC-04 | AK-01.4 | Leerzeichen am Rand des Titels entfernt | `test_new_strips_title_ak_01_4` | `test_create_strips_title_ak_01_4` | bestanden |
 | TC-05 | AK-01.5 | Beschreibung 501 Zeichen → Höchstlänge genannt | `test_new_with_too_long_description_names_maximum_ak_01_5` | `test_create_with_too_long_description_ak_01_5` | bestanden |
 | TC-06 | AK-01.6 | ID nach Löschen nie wieder vergeben | `test_new_after_deleting_last_task_gets_new_id_ak_01_6`; über Neustart: `test_repository.py::test_next_id_survives_reload_ak_01_6` | `test_create_after_delete_gets_new_id_ak_01_6` | bestanden |
@@ -90,12 +90,12 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 
 | TC | AK | Kurzfassung | Automatisierter Test | Manuell | Ergebnis |
 |---|---|---|---|---|---|
-| TC-35 | AK-13.1 | `todo-web` zeigt Liste und Formular | `test_web_main.py::test_start_prints_address_opens_browser_and_ends_with_ctrl_c_ak_13_1`, `test_web_server.py::test_start_page_shows_list_and_form_ak_13_1` | M-01 | automatisiert bestanden; M-01 offen |
-| TC-36 | AK-13.2 | im Browser angelegt → in `todo liste` sichtbar | `test_web_server.py::test_task_from_browser_appears_in_command_line_ak_13_2` | M-02 | automatisiert bestanden; M-02 offen |
-| TC-37 | AK-13.3 | Löschen erst nach Rückfrage mit Titel | `test_delete_asks_with_title_before_deleting_req_09`, `test_delete_cancel_keeps_task_ak_03_2_ak_13_3`, `test_delete_after_confirmation_ak_03_1` | M-03 | automatisiert bestanden; M-03 offen |
+| TC-35 | AK-13.1 | `todo-web` zeigt Liste und Formular | `test_web_main.py::test_start_prints_address_opens_browser_and_ends_with_ctrl_c_ak_13_1`, `test_web_server.py::test_start_page_shows_list_and_form_ak_13_1` | M-01 | bestanden |
+| TC-36 | AK-13.2 | im Browser angelegt → in `todo liste` sichtbar | `test_web_server.py::test_task_from_browser_appears_in_command_line_ak_13_2` | M-02 | bestanden |
+| TC-37 | AK-13.3 | Löschen erst nach Rückfrage mit Titel | `test_delete_asks_with_title_before_deleting_req_09`, `test_delete_cancel_keeps_task_ak_03_2_ak_13_3`, `test_delete_after_confirmation_ak_03_1` | M-03 | bestanden |
 | TC-38 | AK-13.4 | Formular einer fremden Seite abgelehnt, nichts gespeichert | `test_web_server.py::test_post_from_foreign_page_is_rejected_ak_13_4`, `test_request_with_foreign_host_name_is_rejected` | – | bestanden |
 
-**Abdeckung der Akzeptanzkriterien:** 38 von 38 Testfällen haben automatisierte Tests, alle bestanden. Für EP-01 bis EP-04 gibt es je einen Test für **beide** Oberflächen.
+**Abdeckung der Akzeptanzkriterien:** 54 von 54 Testfällen (TC-01 bis TC-54) haben automatisierte Tests, alle bestanden. Offen sind nur die manuellen Anteile M-07 (Pop-up im echten Browser, zu TC-48) und M-09 (echte E-Mail, zu TC-50). Für die Testfälle vor CR-03 (TC-01 bis TC-34) gibt es je einen Test für **beide** Oberflächen. Die Testfälle aus CR-03 und CR-04 betreffen meist nur eine Oberfläche (Farben und Benachrichtigung nur im Browser, E-Mail nur in der Kommandozeile); dort steht „–“.
 
 ## 2.2 Manuelle Abnahmetests im Browser
 
@@ -130,7 +130,7 @@ todo-web
 | M-08 (10.12.): auf schmalen Bildschirmen hing der Farbstreifen an der ID-Zelle, die ID rutschte unter ihr Etikett | Darstellungsfehler (ID-Breite schon seit CR-02) | in #68 behoben; erneut im Browser geprüft |
 | Bei erledigten Aufgaben waren auch „Bearbeiten“ und „Löschen“ durchgestrichen | Fehler | [#43](https://github.com/zabihsediqi2000-lang/todo-manager/issues/43), behoben in PR #44 |
 | Status ließ sich scheinbar nicht setzen; Ursache: 7 Kopien von `todo-web` liefen unbemerkt auf Port 8000 | Fehler | [#45](https://github.com/zabihsediqi2000-lang/todo-manager/issues/45), behoben in PR #46; danach erneut geprüft: zweiter Start meldet „Port 8000 ist belegt“ |
-| Das Datumsfeld zeigt bei englisch eingestelltem Browser `mm/dd/yyyy`; „08.12.“ wurde als 12. August eingegeben | Benutzbarkeit (NFR-03), kein Programmfehler: das Format bestimmt die Spracheinstellung des Browsers, bei deutscher Einstellung erscheint `tt.mm.jjjj` | im Benutzbarkeitstest gezielt beobachten; dort führte es zu einem falsch gespeicherten Datum (siehe 2.3, [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)) |
+| Das Datumsfeld zeigt bei englisch eingestelltem Browser `mm/dd/yyyy`; „08.12.“ wurde als 12. August eingegeben | zunächst als Benutzbarkeitsthema (NFR-03) bewertet, nicht als Programmfehler: das Format bestimmt die Spracheinstellung des Browsers, bei deutscher Einstellung erscheint `tt.mm.jjjj` | im Benutzbarkeitstest gezielt beobachten; dort führte es zu einem falsch gespeicherten Datum und wurde deshalb als Fehler [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) behoben (siehe 2.3) |
 
 ## 2.3 Benutzbarkeitstest (NFR-03)
 

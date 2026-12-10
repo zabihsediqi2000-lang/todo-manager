@@ -6,7 +6,7 @@
 
 **Zielgruppe:** Einzelpersonen (z. B. Studierende), die ihre eigenen Aufgaben auf ihrem eigenen Rechner organisieren wollen, bequem im Browser oder alternativ über die Kommandozeile *(geändert durch CR-02)*.
 
-**Nutzen:** Der To-do-Manager bündelt alle Aufgaben an einem Ort. Jede Aufgabe hat eine **Priorität**, optional eine **Frist** und einen **Status**. Der Nutzer sieht auf einen Blick, was als Nächstes zu tun ist und welche Aufgaben überfällig sind. Die Daten bleiben ausschließlich lokal auf dem eigenen Rechner.
+**Nutzen:** Der To-do-Manager bündelt alle Aufgaben an einem Ort. Jede Aufgabe hat eine **Priorität**, optional eine **Frist** und einen **Status**. Der Nutzer sieht auf einen Blick, was als Nächstes zu tun ist und welche Aufgaben überfällig sind. Die Daten bleiben ausschließlich lokal auf dem eigenen Rechner; nur eine Erinnerungs-E-Mail, die der Nutzer selbst aufruft, verlässt ihn *(geändert durch CR-04)*.
 
 ## 1.2 Ziele (Zielbaum)
 
@@ -46,8 +46,8 @@ Die Ziele dienen als **Begründung (Rationale)** der Epics und User Stories (Pre
 
 | Ziel | Wird unterstützt durch |
 |---|---|
-| Z-0 (direkt) | EP-03 (US-12: alle Angaben einer Aufgabe nachlesen) |
+| Z-0 (direkt) | EP-03 (US-12: alle Angaben einer Aufgabe nachlesen), EP-05 (US-13: im Browser bedienen, CR-02) |
 | Z-1 | EP-01 (US-01, US-02, US-03) |
 | Z-2, Z-2.1, Z-2.2 | EP-02 (US-04), EP-03 (US-08, US-09) |
-| Z-3, Z-3.1 | EP-02 (US-05, US-06), EP-03 (US-07, US-10) |
+| Z-3, Z-3.1 | EP-02 (US-05, US-06), EP-03 (US-07, US-10; US-14, US-15 aus CR-03; US-16 aus CR-04) |
 | Z-4, Z-4.1 | EP-04 (US-11) |
