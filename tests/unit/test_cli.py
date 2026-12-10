@@ -239,6 +239,19 @@ def test_delete_without_input_aborts():
     assert terminal.stored_ids() == [2]
 
 
+def test_delete_aborted_with_ctrl_c_keeps_task():
+    """Strg+C bei der Rückfrage bricht ab, ohne englische Fehlerausgabe (Review #74)."""
+    terminal = Terminal([Task(2, "Einkaufen")])
+
+    def press_ctrl_c(prompt):
+        raise KeyboardInterrupt
+
+    terminal.cli._input = press_ctrl_c
+    assert terminal.run("loeschen", "2") == 0
+    assert terminal.stdout == "\nLöschen abgebrochen.\n"
+    assert terminal.stored_ids() == [2]
+
+
 def test_delete_unknown_id_asks_nothing_req_08():
     terminal = Terminal([Task(2, "Einkaufen")], answers=["j"])
     assert terminal.run("loeschen", "7") == 1

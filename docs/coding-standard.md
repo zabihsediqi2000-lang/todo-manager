@@ -19,7 +19,7 @@ Dieser Standard gilt für allen Python-Code in `src/` und `tests/`. Er wird, wo 
 |---|---|---|
 | CS-07 | Bezeichner im Code sind **englisch**, Texte für den Nutzer **deutsch** ([Detailentwurf](design/01-klassendiagramm.md)) | `create_task`, Meldung „Aufgabe 3 angelegt.“ |
 | CS-08 | Klassen `PascalCase`, Funktionen und Variablen `snake_case`, Konstanten `UPPER_CASE` (ruff `N`) | `TaskService`, `issue_id`, `MAX_TITLE_LENGTH` |
-| CS-09 | Schnittstellen (`typing.Protocol`) beginnen mit `I` | `ITaskRepository`, `IClock` |
+| CS-09 | Schnittstellen (`typing.Protocol`) beginnen mit `I` | `ITaskRepository`, `IClock`, `IMailer` |
 | CS-10 | Private Attribute und Methoden beginnen mit `_` (UML: `-`) | `_tasks`, `_cmd_new` |
 
 ## 3 Dokumentation
@@ -34,7 +34,7 @@ Dieser Standard gilt für allen Python-Code in `src/` und `tests/`. Er wird, wo 
 
 | Regel | Inhalt |
 |---|---|
-| CS-14 | Abhängigkeitsrichtung nach [Detailentwurf 1.4](design/01-klassendiagramm.md#14-zuordnung-klassen--komponenten--dateien): `service.py` importiert weder `repository.py` noch `clock.py` |
+| CS-14 | Abhängigkeitsrichtung nach [Detailentwurf 1.4](design/01-klassendiagramm.md#14-zuordnung-klassen--komponenten--dateien): `service.py` importiert weder `repository.py` noch `clock.py` noch `mail.py` |
 | CS-15 | Fachliche Fehler werden als Unterklasse von `TodoError` geworfen, nicht mit `print` gemeldet |
 | CS-16 | Testdateien heißen `test_<modul>.py`, Testfunktionen `test_<verhalten>`; ein Test prüft ein Verhalten. Tests zu einem Akzeptanzkriterium nennen dessen ID im Namen oder Kommentar (z. B. `AK-01.6`) |
 

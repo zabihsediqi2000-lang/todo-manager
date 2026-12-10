@@ -2,7 +2,7 @@
 
 | Feld | Inhalt |
 |---|---|
-| **Status** | Akzeptiert (07.12.2026) |
+| **Status** | Akzeptiert (07.12.2026); Nachtrag zu CR-04 (10.12.2026) |
 | **Entscheidungsebene** | Integrationsansatz (wie die Komponenten zusammenarbeiten) |
 | **Betrifft** | NFR-06, QS-1, QS-3, REQ-18 |
 
@@ -28,6 +28,8 @@ Das verletzt QS-1. Außerdem müsste beim Wechsel auf SQLite die Logik geändert
 4. Tests übergeben **Attrappen**: ein `InMemoryTaskRepository` (Liste im Speicher) und eine `FixedClock` (festes Datum).
 
 Weil die Schnittstellen zur Geschäftslogik gehören und die Datenzugriffsschicht sie umsetzt, zeigt die Abhängigkeit **von unten nach oben**: Abhängigkeitsumkehr (Dependency Inversion Principle).
+
+**Nachtrag zu CR-04 (10.12.2026):** Für den Mailversand wurde dasselbe Muster angewendet: Die Geschäftslogik definiert eine dritte Schnittstelle `IMailer` (`recipient`, `send`), umgesetzt von `SmtpMailer`, im Test von `FakeMailer` ([ADR-008](ADR-008-e-mail-mit-smtplib.md)). Abweichend von Punkt 2 bekommt der `TaskService` den Mailer nicht im Konstruktor, sondern nur beim Aufruf `send_reminder(mailer)`: Nur dieser eine Ablauf braucht ihn, und fehlende Mail-Einstellungen sollen keinen anderen Befehl stören. Die Composition Root übergibt der CLI dafür eine Fabrik (`mailer_factory`), die den `SmtpMailer` erst bei `todo erinnern --mail` erzeugt.
 
 **Betrachtete Alternativen**
 

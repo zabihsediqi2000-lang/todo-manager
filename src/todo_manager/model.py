@@ -7,9 +7,10 @@ anderes Projektmodul (Detailentwurf 1.4).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from enum import Enum
 from pathlib import Path
 
@@ -18,6 +19,10 @@ MAX_TITLE_LENGTH = 100
 MAX_DESCRIPTION_LENGTH = 500
 # Glossar „Bald fällig“: Frist 1 bis 3 Tage nach dem aktuellen Datum (CR-03)
 DUE_SOON_DAYS = 3
+# Glossar „Frist“: Ein- und Ausgabe als TT.MM.JJJJ in beiden Oberflächen (REQ-11, REQ-12)
+DATE_FORMAT = "%d.%m.%Y"
+DATE_EXAMPLE = "31.07.2027"
+_GERMAN_DATE = re.compile(r"[0-9]{2}\.[0-9]{2}\.[0-9]{4}")
 
 
 # --- Ausnahmen (Detailentwurf 1.2) -------------------------------------------
@@ -68,6 +73,38 @@ class MailError(TodoError):
 
     Die Meldung nennt die Ursache, z. B. fehlende Umgebungsvariablen, aber nie das Passwort.
     """
+
+
+# --- Datum (Glossar „Frist“) ------------------------------------------------------
+
+
+def format_date(value: date) -> str:
+    """Datum als TT.MM.JJJJ, z. B. „05.12.2026“ (REQ-11)."""
+    return value.strftime(DATE_FORMAT)
+
+
+def parse_date(text: str) -> date:
+    """Wandelt eine Eingabe im Format TT.MM.JJJJ in ein Datum um (REQ-11, REQ-12).
+
+    Gemeinsam für Kommandozeile und Weboberfläche, damit beide dieselben Eingaben annehmen
+    und dieselbe Meldung zeigen.
+
+    Args:
+        text: Eingabe des Nutzers; Leerzeichen am Rand sind erlaubt.
+
+    Raises:
+        ValidationError: Wenn der Text nicht das Format hat oder kein gültiges
+            Kalenderdatum ist (z. B. 31.02.2026); die Meldung zeigt ein Beispiel.
+    """
+    if _GERMAN_DATE.fullmatch(text.strip()):
+        try:
+            return datetime.strptime(text.strip(), DATE_FORMAT).date()
+        except ValueError:
+            pass
+    raise ValidationError(
+        f"Ungültige Frist „{text}“. Erwartet wird ein gültiges Datum im Format "
+        f"TT.MM.JJJJ, z. B. {DATE_EXAMPLE}."
+    )
 
 
 # --- Aufzählungen ---------------------------------------------------------------

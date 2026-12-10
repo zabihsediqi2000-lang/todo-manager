@@ -11,6 +11,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Reflexion `docs/reflexion.md` (Stand 09.12.2026): was gut lief, was ich anders machen würde, Erfahrung mit KI, hilfreichste Artefakte; Ergänzung um den Benutzbarkeitstest folgt (#60)
 
 ### Geändert
+- Review #74: Datumsformat TT.MM.JJJJ an einer Stelle (`format_date`, `parse_date` in `model.py`) statt an fünf; Dokumente auf CR-03/CR-04 nachgezogen (Klassendiagramm mit `MailError`, `IMailer`, `FakeMailer`, Befehl `erinnern`; Architekturstil 2.6, ADR-004-Nachtrag, Coding-Standard, Testkonzept, Akzeptanztests: Stand, Abdeckung 54/54, M-01 bis M-03 als bestanden; Vision, Kontext, Zielzuordnung)
 - Won't „Erinnerung per E-Mail“ (#70) durch CR-04 zurückgenommen (#72)
 - README: Beispiel zu `todo liste` zeigt die Erinnerungszeile aus CR-03 (#72)
 - Erinnerung per E-Mail als verworfene Alternative in ADR-007 und als Won't in der Priorisierung; Won't-Zeile „Erinnerungen / Benachrichtigungen“ an CR-03 angepasst, die noch im Widerspruch dazu stand (#70)
@@ -21,6 +22,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Traceability-Matrix auf Stand 10.12.2026: Regressionstests der Fehler #43, #45, #49 und #62 in den betroffenen Zeilen, Ergebnis des Benutzbarkeitstests bei NFR-03 (#66)
 
 ### Behoben
+- Review #74: `TODO_MAIL_PORT` mit „²“ oder außerhalb 1–65535 und Zeilenumbrüche in den Mail-Einstellungen führten zu Abstürzen; jetzt verständliche Meldung
+- Review #74: Webserver stürzte bei ungültiger Längenangabe (`Content-Length`) ab bzw. las bis zum Verbindungsabbruch; jetzt Status 400
+- Review #74: `todo-web --port 70000` und Strg+C bei der Löschfrage zeigten englische Tracebacks
 - Weboberfläche auf schmalen Bildschirmen: die ID stand unter ihrem Etikett statt daneben; beim Browsertest M-08 gefunden (#68)
 - Weboberfläche: Die Frist ist jetzt ein Textfeld „Frist (TT.MM.JJJJ)“ statt des Datumsfelds des Browsers, das bei englischer Spracheinstellung Tag und Monat vertauschen ließ; gefunden im Benutzbarkeitstest (#62)
 

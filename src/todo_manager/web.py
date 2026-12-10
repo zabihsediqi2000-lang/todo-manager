@@ -9,7 +9,8 @@ Aufbau:
   ruft den ``TaskService`` auf. Es kennt kein Netzwerk und ist deshalb ohne Server testbar.
 * ``make_server`` verbindet ``WebInterface`` mit ``http.server`` aus der
   Standardbibliothek. Der Server lauscht nur auf ``127.0.0.1`` (NFR-05).
-* ``main`` ist die Composition Root für ``todo-web``.
+
+Gestartet wird über ``web_main.main`` (Composition Root für ``todo-web``).
 """
 
 from __future__ import annotations
@@ -20,8 +21,9 @@ import socket
 import sys
 import threading
 from collections.abc import Callable, Mapping
+from contextlib import suppress
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from importlib import resources
@@ -36,6 +38,7 @@ from todo_manager.model import (
     TaskNotFoundError,
     TodoError,
     ValidationError,
+    parse_date,
 )
 from todo_manager.service import TaskService
 
@@ -45,7 +48,6 @@ MAX_BODY_BYTES = 64 * 1024
 IDLE_TIMEOUT_SECONDS = 30
 
 _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
-_GERMAN_DATE = re.compile(r"[0-9]{2}\.[0-9]{2}\.[0-9]{4}")
 
 _FILTER_KEYS = ("status", "prioritaet", "sortieren")
 _STATIC_TYPES = {"css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8"}
@@ -100,17 +102,10 @@ def parse_due(text: str) -> date | None:
     text = text.strip()
     if not text:
         return None
-    try:
-        if _ISO_DATE.fullmatch(text):
+    if _ISO_DATE.fullmatch(text):
+        with suppress(ValueError):
             return date.fromisoformat(text)
-        if _GERMAN_DATE.fullmatch(text):
-            return datetime.strptime(text, "%d.%m.%Y").date()
-    except ValueError:
-        pass
-    raise ValidationError(
-        f"Ungültige Frist „{text}“. Erwartet wird ein gültiges Datum im Format "
-        "TT.MM.JJJJ, z. B. 31.07.2027."
-    )
+    return parse_date(text)  # TT.MM.JJJJ wie in der Kommandozeile, sonst dieselbe Meldung
 
 
 class WebInterface:
@@ -353,14 +348,19 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
             self._dispatch("POST")
 
         def _dispatch(self, method: str) -> None:
+            length = self._content_length()
+            if length is None:
+                page = views.error_page("Fehlerhafte Anfrage", "Die Längenangabe ist ungültig.")
+                self.close_connection = True  # Inhalt nicht lesbar: Verbindung beenden
+                self._send(Response(HTTPStatus.BAD_REQUEST, page))
+                return
             if not self._is_own_origin(method):
-                self._discard_body(int(self.headers.get("Content-Length") or 0))
+                self._discard_body(length)
                 page = views.error_page("Abgelehnt", "Anfrage von einer fremden Seite abgelehnt.")
                 self._send(Response(HTTPStatus.FORBIDDEN, page))
                 return
             form: dict[str, str] = {}
             if method == "POST":
-                length = int(self.headers.get("Content-Length") or 0)
                 if length > MAX_BODY_BYTES:
                     self._discard_body(length)
                     page = views.error_page("Zu groß", "Die Eingabe ist zu groß.")
@@ -373,6 +373,15 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
             with handle_lock:
                 response = web.handle(method, self.path, form)
             self._send(response)
+
+        def _content_length(self) -> int | None:
+            """Länge des Inhalts; ``None``, wenn die Angabe keine Zahl ab 0 ist.
+
+            Ohne diese Prüfung führte „Content-Length: abc“ zu einem Absturz des Threads und
+            ein negativer Wert dazu, dass bis zum Abbruch der Verbindung gelesen wurde.
+            """
+            text = (self.headers.get("Content-Length") or "0").strip()
+            return int(text) if text.isascii() and text.isdigit() else None
 
         def _discard_body(self, length: int) -> None:
             """Liest einen zu großen Inhalt ungenutzt weg, damit der Browser die Antwort sieht.

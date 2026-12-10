@@ -72,3 +72,13 @@ def test_second_todo_web_on_same_port_is_rejected(opened, capsys):
         first.server_close()
     assert f"Port {port} ist belegt." in capsys.readouterr().err
     assert opened == []
+
+
+@pytest.mark.parametrize("port", ["70000", "-1", "acht"])
+def test_invalid_port_gives_german_hint_and_exit_code_2(opened, capsys, port):
+    """Vorher endete „--port 70000“ mit einem englischen OverflowError (Review #74)."""
+    with pytest.raises(SystemExit) as exit_:
+        web_main.main(["--port", port])
+    assert exit_.value.code == 2
+    assert "Erwartet wird eine Zahl von 0 bis 65535" in capsys.readouterr().err
+    assert opened == []

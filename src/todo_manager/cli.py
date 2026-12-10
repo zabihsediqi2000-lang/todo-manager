@@ -8,14 +8,13 @@ liegen nicht hier, sondern im ``TaskService`` (Architektur 3.1).
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from collections.abc import Callable, Sequence
 from contextlib import redirect_stderr, redirect_stdout
-from datetime import date, datetime
 from typing import TextIO
 
 from todo_manager.model import (
+    DATE_EXAMPLE,
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
     MailError,
@@ -26,15 +25,13 @@ from todo_manager.model import (
     TaskOverview,
     TodoError,
     ValidationError,
+    format_date,
+    parse_date,
 )
 from todo_manager.service import IMailer, TaskService, describe_due_task
 
-DATE_FORMAT = "%d.%m.%Y"
-DATE_EXAMPLE = "31.07.2027"
 OVERDUE_MARK = "ÜBERFÄLLIG"
 MISSING = "–"
-
-_DATE_PATTERN = re.compile(r"[0-9]{2}\.[0-9]{2}\.[0-9]{4}")
 
 _EXAMPLES = f"""\
 Beispiele:
@@ -282,7 +279,7 @@ class CommandLineInterface:
             args.title,
             args.description if args.description is not None else "",
             Priority.from_text(args.priority) if args.priority is not None else Priority.MEDIUM,
-            self._parse_date(args.due) if args.due is not None else None,
+            parse_date(args.due) if args.due is not None else None,
         )
         self._print(f"Aufgabe {task.id} angelegt.")
 
@@ -301,7 +298,7 @@ class CommandLineInterface:
             title=args.title,
             description=args.description,
             priority=Priority.from_text(args.priority) if args.priority is not None else None,
-            due=self._parse_date(args.due) if args.due is not None else None,
+            due=parse_date(args.due) if args.due is not None else None,
             clear_due=args.clear_due,
         )
         self._print(f"Aufgabe {task.id} geändert.")
@@ -311,7 +308,10 @@ class CommandLineInterface:
         task = self._service.get_task(args.task_id)
         try:
             answer = self._input(f"Aufgabe {task.id} „{task.title}“ wirklich löschen? (j/n) ")
-        except EOFError:
+        except EOFError:  # Eingabe beendet, z. B. leere Weiterleitung: nicht löschen
+            answer = ""
+        except KeyboardInterrupt:  # Strg+C: nicht löschen, Meldung in neuer Zeile
+            self._print("")
             answer = ""
         # Windows PowerShell setzt beim Weiterleiten („"j" | todo loeschen 3“) ein BOM davor
         if answer.strip().lstrip("﻿") != "j":
@@ -344,15 +344,19 @@ class CommandLineInterface:
 
     def _cmd_remind(self, args: argparse.Namespace) -> None:
         """UC-10: fällige Aufgaben anzeigen oder per E-Mail senden (REQ-27, REQ-28)."""
-        if not args.mail:
-            overview = self._service.get_overview()
-            if not overview.due:
-                self._print("Keine fälligen Aufgaben.")
-                return
-            self._print(self._reminder_line(overview))
-            for info in overview.due_tasks:
-                self._print(f"  {info.task.id}: {describe_due_task(info)}")
+        if args.mail:
+            self._send_reminder_mail()
             return
+        overview = self._service.get_overview()
+        if not overview.due:
+            self._print("Keine fälligen Aufgaben.")
+            return
+        self._print(self._reminder_line(overview))
+        for info in overview.due_tasks:
+            self._print(f"  {info.task.id}: {describe_due_task(info)}")
+
+    def _send_reminder_mail(self) -> None:
+        """``erinnern --mail``: senden und melden, ob gesendet wurde (AK-16.1, AK-16.2)."""
         if self._mailer_factory is None:
             raise MailError("Der Mailversand ist in diesem Programm nicht eingerichtet.")
         mailer = self._mailer_factory()  # wirft MailError bei fehlenden Einstellungen
@@ -364,6 +368,12 @@ class CommandLineInterface:
         else:
             self._print("Keine fälligen Aufgaben. Es wurde keine E-Mail gesendet.")
 
+    def _cmd_show(self, args: argparse.Namespace) -> None:
+        """UC-09: eine Aufgabe mit allen Feldern anzeigen (REQ-21)."""
+        self._print(self._format_details(self._service.get_task_info(args.task_id)))
+
+    # --- Umwandeln und Formatieren --------------------------------------------------------
+
     @staticmethod
     def _reminder_line(overview: TaskOverview) -> str:
         """Erinnerungszeile, z. B. „Erinnerung: 1 Aufgabe ist fällig (…)“ (REQ-25)."""
@@ -373,36 +383,12 @@ class CommandLineInterface:
             f"({overview.overdue} überfällig, {overview.due_today} heute fällig)."
         )
 
-    def _cmd_show(self, args: argparse.Namespace) -> None:
-        """UC-09: eine Aufgabe mit allen Feldern anzeigen (REQ-21)."""
-        self._print(self._format_details(self._service.get_task_info(args.task_id)))
-
-    # --- Umwandeln und Formatieren --------------------------------------------------------
-
-    @staticmethod
-    def _parse_date(text: str) -> date:
-        """Wandelt eine Frist im Format TT.MM.JJJJ in ein Datum um (REQ-11, REQ-12).
-
-        Raises:
-            ValidationError: Wenn der Text nicht das Format hat oder kein gültiges
-                Kalenderdatum ist (z. B. 31.02.2026); die Meldung zeigt ein Beispiel.
-        """
-        if _DATE_PATTERN.fullmatch(text.strip()):
-            try:
-                return datetime.strptime(text.strip(), DATE_FORMAT).date()
-            except ValueError:
-                pass
-        raise ValidationError(
-            f"Ungültige Frist „{text}“. Erwartet wird ein gültiges Datum im Format "
-            f"TT.MM.JJJJ, z. B. {DATE_EXAMPLE}."
-        )
-
     @staticmethod
     def _format_due(info: TaskInfo) -> str:
         """Frist als TT.MM.JJJJ, bei überfälligen Aufgaben mit „ÜBERFÄLLIG“ (REQ-18)."""
         if info.task.due is None:
             return MISSING
-        text = info.task.due.strftime(DATE_FORMAT)
+        text = format_date(info.task.due)
         return f"{text} {OVERDUE_MARK}" if info.is_overdue else text
 
     @classmethod

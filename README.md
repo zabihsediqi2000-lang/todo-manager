@@ -64,6 +64,7 @@ pytest --cov
 
 # Coding-Standard prüfen (docs/coding-standard.md, NFR-07)
 ruff check .
+ruff format --check src tests
 ```
 
 Dieselben Prüfungen laufen bei jedem Push und Pull Request automatisch auf GitHub unter Windows und Ubuntu 24.04 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), NFR-08). Der Lauf schlägt fehl, wenn die Abdeckung der Kernlogik unter 80 % fällt (NFR-06).

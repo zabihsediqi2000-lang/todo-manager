@@ -25,7 +25,7 @@ sequenceDiagram
     participant T as :Task
 
     N->>CLI: todo neu "Einkaufen" -p hoch -f 18.12.2026
-    CLI->>CLI: Priority.from_text("hoch"), _parse_date("18.12.2026")
+    CLI->>CLI: Priority.from_text("hoch"), parse_date("18.12.2026")
     alt Priorität oder Frist nicht lesbar
         CLI-->>N: Fehlermeldung mit erlaubten Werten bzw. Beispiel, Exit-Code 1
     else Format in Ordnung

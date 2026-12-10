@@ -102,8 +102,25 @@ def test_missing_settings_are_named_ak_16_3():
 
 
 def test_invalid_port_is_rejected_with_example():
-    with pytest.raises(MailError, match="Ungültiger Wert „abc“ in TODO_MAIL_PORT.*z. B. 587"):
+    with pytest.raises(
+        MailError, match="Ungültiger Wert „abc“ in TODO_MAIL_PORT.*1 bis 65535, z. B. 587"
+    ):
         MailSettings.from_env(ENV | {"TODO_MAIL_PORT": "abc"})
+
+
+@pytest.mark.parametrize("port", ["\u00b2", "0", "65536", "-1", "5 87"])
+def test_port_must_be_number_from_1_to_65535(port):
+    """„²“ gilt in Python als Ziffer (isdigit), int() scheitert daran aber (Review #74)."""
+    with pytest.raises(MailError, match="Ungültiger Wert .* in TODO_MAIL_PORT"):
+        MailSettings.from_env(ENV | {"TODO_MAIL_PORT": port})
+
+
+@pytest.mark.parametrize("name", ["TODO_MAIL_AN", "TODO_MAIL_BENUTZER", "TODO_MAIL_SERVER"])
+def test_line_break_in_settings_is_rejected(name):
+    """Ein Zeilenumbruch würde Kopfzeilen wie „Bcc:“ in die E-Mail schmuggeln (Review #74)."""
+    value = "ich@example.org\nBcc: fremd@example.org"
+    with pytest.raises(MailError, match=f"Zeilenumbruch in {name}"):
+        MailSettings.from_env(ENV | {name: value})
 
 
 def test_password_is_not_shown_in_repr_req_28():

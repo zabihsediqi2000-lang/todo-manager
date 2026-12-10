@@ -185,9 +185,10 @@ def test_create_shows_success_message_req_04():
     assert "Aufgabe 1 angelegt." in body
 
 
-def test_create_with_priority_and_due_from_date_picker_ak_01_3():
+def test_create_with_priority_and_due_ak_01_3():
+    """Frist so, wie sie im Textfeld „Frist (TT.MM.JJJJ)“ eingegeben wird (#62)."""
     browser = Browser()
-    browser.post("/aufgaben", titel="A", prioritaet="hoch", frist="2026-12-18", beschreibung="B")
+    browser.post("/aufgaben", titel="A", prioritaet="hoch", frist="18.12.2026", beschreibung="B")
     assert browser.stored(1) == Task(1, "A", "B", Priority.HIGH, date(2026, 12, 18))
 
 
