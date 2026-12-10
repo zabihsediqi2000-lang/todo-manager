@@ -73,6 +73,11 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 | TC-47 | AK-15.3 | `todo liste` mit Erinnerungszeile | `test_list_reminds_of_due_task_ak_15_3` | – | bestanden |
 | TC-48 | AK-15.4 | Daten für die Systembenachrichtigung | – | `test_reminder_json_for_notifications_req_26` (Server-Teil); Pop-up: M-07 | Server-Teil bestanden; M-07 offen |
 | TC-49 | AK-15.5 | ohne JavaScript alles wie bisher, Hinweis trotzdem | – | `test_every_page_loads_reminder_script_but_works_without_it_ak_15_5`, `test_activate_button_is_hidden_until_script_runs` | bestanden |
+| TC-50 | AK-16.1 | `erinnern --mail` sendet E-Mail mit beiden fälligen Aufgaben | `test_remind_mail_sends_and_names_recipient_ak_16_1`, `test_service.py::test_send_reminder_mails_due_tasks_ak_16_1` | – | bestanden (mit Attrappe; echte E-Mail: M-09) |
+| TC-51 | AK-16.2 | nichts fällig → keine E-Mail | `test_remind_mail_without_due_tasks_sends_nothing_ak_16_2` | – | bestanden |
+| TC-52 | AK-16.3 | fehlende Mail-Einstellung wird genannt | `test_remind_mail_with_missing_settings_ak_16_3`, `test_mail.py::test_missing_settings_are_named_ak_16_3`, `test_main.py::test_remind_mail_without_settings_names_variables_ak_16_3` | – | bestanden |
+| TC-53 | AK-16.4 | Anmeldung abgelehnt → Meldung ohne Passwort | `test_remind_mail_send_error_ak_16_4`, `test_mail.py::test_rejected_login_gives_hint_without_password_ak_16_4` | – | bestanden |
+| TC-54 | AK-16.5 | `erinnern` ohne `--mail` zeigt fällige Aufgaben | `test_remind_shows_due_tasks_without_mail_ak_16_5` | – | bestanden |
 
 ### EP-04 Daten sichern
 
@@ -111,6 +116,7 @@ todo-web
 | M-06 | – (Betrieb) | im Terminal Strg+C drücken | „Beendet.“; die Seite ist danach nicht mehr erreichbar | 09.12.2026, KI¹ (Terminal der Claude-App) | bestanden |
 | M-07 | AK-15.4 (CR-03) | In Chrome oder Edge mit einer Aufgabe, die heute fällig ist: „Erinnerungen am Computer aktivieren“ klicken und erlauben; Seite neu laden; danach ein anderes Fenster in den Vordergrund holen | Windows zeigt eine Benachrichtigung „To-do-Manager: heute fällig“ mit dem Titel; nach dem Neuladen kommt sie **nicht** erneut; Klick darauf öffnet die Aufgabe | – | **offen** (im Browser der Claude-App sind Benachrichtigungen gesperrt; Durchführung durch den Projektverantwortlichen) |
 | M-08 | AK-14.1–14.6, AK-15.1 (CR-03) | Mit 7 Beispielaufgaben (überfällig, heute, morgen, in 2 Tagen, in 8 Tagen, ohne Frist, erledigt) die Liste ansehen: breit und schmal, hell und dunkel | rote, gelbe und neutrale Zeilen wie erwartet; grüner Haken bei der erledigten Aufgabe; Kennzahlen „6 / 2 / 2 / 1 von 7“; Hinweis nennt beide fälligen Aufgaben; Knopf „Erinnerungen aktivieren“ nur mit JavaScript sichtbar | 10.12.2026, KI¹ (Browser der Claude-App, nachgestellt²) | bestanden nach zwei Korrekturen (siehe unten) |
+| M-09 | AK-16.1 (CR-04) | Mail-Einstellungen nach README eintragen, eine Aufgabe mit Frist heute anlegen, `todo erinnern --mail` aufrufen | Ausgabe „Erinnerung per E-Mail an … gesendet (1 fällig).“; E-Mail mit Betreff „To-do-Manager: 1 Aufgabe fällig (…)“ kommt im Postfach an | – | **offen** (braucht das eigene Mail-Konto und App-Passwort; Durchführung durch den Projektverantwortlichen) |
 
 ¹ Auf Wunsch des Projektverantwortlichen von Claude (Claude Code) durchgeführt: Bedienung mit Maus und Tastatur in einem eigenen Tab des echten Chrome, mit einer eigenen, leeren Testdatei; `todo liste` (M-02) und Strg+C (M-06) in einem Terminal. Der Projektverantwortliche hat M-01 selbst durchgeführt und die Ergebnisse nachvollzogen. Siehe [KI-Nutzung](../ki-nutzung.md).
 

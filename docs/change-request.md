@@ -138,10 +138,10 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Qualitätsanforderungen ([06](requirements/06-nichtfunktionale-anforderungen.md)) | ja | **NFR-05**: Ausnahme für die ausdrücklich aufgerufene E-Mail | erledigt |
 | Priorisierung ([07](requirements/07-priorisierung.md)) | ja | REQ-27/28 Could; Won't „Erinnerung per E-Mail“ (#70) zurückgenommen, Begründung bleibt nachvollziehbar | erledigt |
 | Architektur ([architecture/](architecture/)) | ja | neu: **ADR-008**; Komponente SmtpMailer; QS-4 angepasst; Vermerk in ADR-007 | erledigt |
-| Detailentwurf ([design/](design/)) | ja | Klassendiagramm: `IMailer`, `SmtpMailer`, `MailSettings`, `send_reminder`, Befehl `erinnern` | siehe Code-Schritt |
+| Detailentwurf ([design/](design/)) | ja | Klassendiagramm: `IMailer`, `SmtpMailer`, `MailSettings`, `send_reminder`, Befehl `erinnern` | erledigt |
 | Datenmodell ([03](design/03-datenmodell.md)) | nein | Mail-Einstellungen sind keine Aufgabendaten und stehen nicht in `tasks.json` | – |
-| Code (`src/`) | ja | neu: `mail.py`; `service.py` (`IMailer`, `send_reminder`), `cli.py` (Befehl `erinnern`), `__main__.py` (Verdrahtung) | siehe Code-Schritt |
-| Tests (`tests/`) | ja | Attrappe `FakeMailer`; Tests für Service, CLI und `SmtpMailer` ohne echtes Netzwerk | siehe Code-Schritt |
-| Akzeptanztests, Traceability, README, CHANGELOG | ja | TC zu AK-16.x; manueller Test M-09 (echte E-Mail); Einrichtung und Aufgabenplanung in der README | siehe Dokumentationsschritt |
+| Code (`src/`) | ja | neu: `mail.py`; `service.py` (`IMailer`, `send_reminder`), `cli.py` (Befehl `erinnern`), `__main__.py` (Verdrahtung) | erledigt |
+| Tests (`tests/`) | ja | Attrappe `FakeMailer`; Tests für Service, CLI und `SmtpMailer` ohne echtes Netzwerk; Abdeckung `mail.py` 100 % | erledigt |
+| Akzeptanztests, Traceability, README, CHANGELOG | ja | TC-50 bis TC-54; manueller Test M-09 (echte E-Mail); Einrichtung und Aufgabenplanung in der README | erledigt; **M-09 offen** |
 
 **Bewertung:** Fachlich klein, weil CR-03 die Regel „fällig“ schon bereitstellt. Architektonisch die erste Verbindung nach außen; sie liegt wie Datei und Uhr hinter einer Schnittstelle, deshalb bleibt die Geschäftslogik ohne Netzwerk testbar. Der eigentliche Preis ist die Änderung von NFR-05 und die Verantwortung für Zugangsdaten (ADR-008).

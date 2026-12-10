@@ -18,6 +18,7 @@ classDiagram
         -_cmd_status(args: Namespace) None
         -_cmd_list(args: Namespace) None
         -_cmd_show(args: Namespace) None
+        -_cmd_remind(args: Namespace) None
         -_parse_date(text: str) date
         -_format_table(items: list~TaskInfo~) str
         -_format_details(info: TaskInfo) str
@@ -68,6 +69,30 @@ classDiagram
         +delete_task(task_id: int) None
         +list_tasks(status: Status, priority: Priority, sort_by: SortKey) list~TaskInfo~
         +get_overview() TaskOverview
+        +send_reminder(mailer: IMailer) TaskOverview
+    }
+
+    class IMailer {
+        <<interface>>
+        +recipient: str
+        +send(subject: str, body: str) None
+    }
+
+    class SmtpMailer {
+        -_settings: MailSettings
+        +SmtpMailer(settings: MailSettings)
+        +recipient: str
+        +send(subject: str, body: str) None
+    }
+
+    class MailSettings {
+        <<dataclass frozen>>
+        +server: str
+        +port: int
+        +user: str
+        -password: str
+        +recipient: str
+        +from_env(env: Mapping) MailSettings$
     }
 
     class ITaskRepository {
@@ -197,6 +222,10 @@ classDiagram
     JsonTaskRepository ..|> ITaskRepository
     InMemoryTaskRepository ..|> ITaskRepository
     SystemClock ..|> IClock
+    SmtpMailer ..|> IMailer
+    SmtpMailer --> "1" MailSettings
+    TaskService ..> IMailer : «use»
+    CommandLineInterface ..> IMailer : erzeugt über mailer_factory
     FixedClock ..|> IClock
     TaskCollection "1" *-- "0..*" Task : enthält
     TaskInfo --> "1" Task
@@ -279,6 +308,8 @@ Alle drei erben von `TodoError`. So können CLI und Web je an **einer** Stelle a
 | **`TaskCollection`** | Alle Aufgaben plus Zähler für die nächste ID. `issue_id()` gibt die nächste ID aus und erhöht den Zähler. IDs gelöschter Aufgaben werden so nie wiederverwendet (REQ-03, Glossar). `get`, `replace` und `remove` werfen `TaskNotFoundError` (REQ-08). Die Suche nach einer ID gibt es nur hier (DRY). `all()` liefert die Aufgaben aufsteigend nach ID (REQ-14). Der Konstruktor prüft die Invarianten (IDs eindeutig, `next_id` größer als jede ID) und wirft sonst `ValueError`; ebenso `add`, wenn die ID schon belegt ist oder nicht über `issue_id()` vergeben wurde. `ValueError` statt `ValidationError`, weil das ein Programmier- oder Datenfehler ist, keine falsche Eingabe des Nutzers. |
 | **`TaskInfo`** | Ergebnis von `list_tasks` und `get_task_info`: eine Aufgabe mit ihrer Dringlichkeit und den Tagen bis zur Frist am Abfragetag. Erzeugt wird es mit `TaskInfo.of(task, today)`, damit die Angaben immer zusammenpassen; `is_overdue` ist daraus abgeleitet. So brauchen CLI und Web keine Uhr und keine Geschäftsregel. *(erweitert durch CR-03)* |
 | **`Urgency`** | Aufzählung der Dringlichkeit nach dem Glossar *(CR-03)*: `OVERDUE`, `DUE_TODAY`, `DUE_SOON` (Frist 1 bis `DUE_SOON_DAYS` = 3 Tage später), `NONE` (keine Frist, später oder erledigt). `is_due` ist `True` für „fällig“ (überfällig oder heute). Berechnet wird sie von `Task.urgency(today)` – wie `is_overdue` in der Klasse, die die Daten besitzt (Information Expert); `is_overdue` nutzt jetzt `urgency`, damit es die Regel nur einmal gibt (DRY). |
+| **`IMailer`** *(CR-04)* | Schnittstelle (`typing.Protocol`) für den Mailversand: `recipient` und `send(subject, body)`. Gehört wie `ITaskRepository` und `IClock` zur Geschäftslogik; umgesetzt von `SmtpMailer`, im Test von `FakeMailer` (ADR-004, ADR-008). |
+| **`send_reminder(mailer)`** *(CR-04)* | `get_overview()` → nur wenn etwas fällig ist: `reminder_mail(overview)` erzeugt Betreff und Text (nur Titel, Art, Frist; NFR-05) → `mailer.send`. Gibt die Übersicht zurück, damit die CLI melden kann, ob gesendet wurde (REQ-27, AK-16.2). |
 | **`TaskOverview`** | Ergebnis von `get_overview` *(CR-03)*: Zahlen über **alle** Aufgaben (gesamt, erledigt, überfällig, heute fällig, bald fällig) und die fälligen Aufgaben, die älteste Frist zuerst. Grundlage für Kennzahlen (REQ-24), Erinnerungshinweis (REQ-25) und `/erinnerungen` (REQ-26). |
 | **Konstanten** | `MAX_TITLE_LENGTH = 100`, `MAX_DESCRIPTION_LENGTH = 500` (Glossar). Sie werden für Prüfung **und** Hilfetexte verwendet (DRY). |
 
@@ -373,6 +404,7 @@ Bei einer überfälligen Aufgabe steht hinter der Frist „ÜBERFÄLLIG“, wie 
 | **`make_server(web, port)`** | erzeugt einen `HTTPServer` auf `127.0.0.1` mit einer inneren Klasse `Handler`, die nur zwischen HTTP und `WebInterface` übersetzt ([ADR-006](../architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)). Der `Handler` lehnt Anfragen mit fremdem `Host` oder `Origin` mit 403 ab, Formulare über 64 KB mit 413, und setzt bei jeder Antwort die Sicherheits-Header (Content-Security-Policy, `nosniff`, Referrer-Policy) (NFR-05). Die Content-Security-Policy erlaubt seit CR-03 zusätzlich Skripte und Abfragen nur vom eigenen Server (`script-src 'self'; connect-src 'self'`). |
 | **`web_views`** | Modul mit Funktionen, die HTML-Text erzeugen (Liste mit Formular, Details, Bearbeiten, Löschrückfrage, Fehlerseite). Jeder Text aus den Daten wird mit `html.escape` maskiert. Die Seiten enthalten **keinen eingebetteten JavaScript-Code**; seit CR-03 binden sie nur die Datei `erinnerung.js` ein (ADR-007). Über der Liste stehen Datum, Erinnerungshinweis und Kennzahlen; Zeilen sind nach `Urgency` rot oder gelb, erledigte mit grünem Haken. Getrennt von `web.py`, damit Ablauf (Controller-Teil) und Darstellung (View-Teil) je eine Datei haben (SRP). |
 | **`static/style.css`** | Design: Farben als CSS-Variablen, Hell- und Dunkelmodus (`prefers-color-scheme`), Tabelle wird auf schmalen Bildschirmen zu Karten. Farbsprache seit CR-03: Rot = fällig, Gelb = bald fällig, Grün = erledigt; Prioritäten deshalb Lila, Blau, Grau. |
+| **`SmtpMailer`, `MailSettings`** *(CR-04, `mail.py`, Datenzugriff/Infrastruktur)* | `MailSettings.from_env` liest `TODO_MAIL_SERVER`, `_PORT`, `_BENUTZER`, `_PASSWORT`, `_AN` und nennt fehlende Pflichtangaben; das Passwort ist mit `repr=False` vor Ausgaben geschützt. `SmtpMailer.send` verbindet sich über Port 465 mit SSL, sonst mit STARTTLS, meldet sich an und sendet; jeder Fehler wird zu `MailError` ohne Passwort (REQ-28). Die `smtplib`-Klassen werden im Konstruktor übergeben, damit Tests sie durch eine Attrappe ersetzen können. |
 | **`static/erinnerung.js`** *(CR-03)* | Fragt nach Erlaubnis für Systembenachrichtigungen, ruft beim Laden und alle 15 Minuten `/erinnerungen` ab und zeigt je fälliger Aufgabe höchstens einmal pro Tag eine Benachrichtigung; was schon gemeldet wurde, steht im `localStorage` des Browsers. Enthält keine Geschäftsregel ([ADR-007](../architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md)). |
 | **`main(argv=None)`** in `web_main.py` | **zweite Composition Root:** verdrahtet dieselben Objekte wie `__main__.main`, aber mit `WebInterface` statt CLI, startet den Server und öffnet den Browser (`--port`, `--kein-browser`). Bei belegtem Port deutsche Meldung und Rückgabe 1. |
 
@@ -399,7 +431,8 @@ Bei einer überfälligen Aufgabe steht hinter der Frist „ÜBERFÄLLIG“, wie 
 |---|---|---|---|
 | CLI | `CommandLineInterface` | `src/todo_manager/cli.py` | Präsentation |
 | TaskService | `TaskService`, `ITaskRepository`, `IClock` | `src/todo_manager/service.py` | Geschäftslogik |
-| Domain | `Task`, `TaskCollection`, `TaskInfo`, `Priority`, `Status`, `SortKey`, Ausnahmen | `src/todo_manager/model.py` | Geschäftslogik |
+| Domain | `Task`, `TaskCollection`, `TaskInfo`, `TaskOverview`, `Urgency`, `Priority`, `Status`, `SortKey`, Ausnahmen (inkl. `MailError`) | `src/todo_manager/model.py` | Geschäftslogik |
+| SmtpMailer *(CR-04)* | `SmtpMailer`, `MailSettings` | `src/todo_manager/mail.py` | Datenzugriff / Infrastruktur |
 | JsonTaskRepository | `JsonTaskRepository`, `default_data_path()` | `src/todo_manager/repository.py` | Datenzugriff |
 | SystemClock | `SystemClock` | `src/todo_manager/clock.py` | Datenzugriff / Infrastruktur |
 | Web *(CR-02)* | `WebInterface`, `Response`, `parse_due()`, `make_server()` | `src/todo_manager/web.py` | Präsentation |
