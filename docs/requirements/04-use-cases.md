@@ -19,6 +19,7 @@ flowchart LR
         UC07(["UC-07 Aufgaben filtern"])
         UC08(["UC-08 Aufgaben sortieren"])
         UC09(["UC-09 Aufgabe im Detail anzeigen"])
+        UC10(["UC-10 An fällige Aufgaben erinnern"])
     end
 
     Nutzer --- UC01
@@ -27,6 +28,7 @@ flowchart LR
     Nutzer --- UC04
     Nutzer --- UC05
     Nutzer --- UC09
+    Nutzer --- UC10
 
     UC02 -. "«include»" .-> UC06
     UC03 -. "«include»" .-> UC06
@@ -41,11 +43,12 @@ flowchart LR
     UC04 --- Speicher
     UC05 --- Speicher
     UC09 --- Speicher
+    UC10 --- Speicher
 ```
 
 **Erläuterung der Beziehungen**
 
-- **Assoziation** (durchgezogene Linie): Der **Nutzer** interagiert mit UC-01 bis UC-05 und UC-09. Der **Datenspeicher** (Dateisystem des Rechners) ist ein **sekundärer Akteur**: Er stellt dem System einen Dienst bereit (Lesen/Schreiben), ist aber kein Nutzer.
+- **Assoziation** (durchgezogene Linie): Der **Nutzer** interagiert mit UC-01 bis UC-05, UC-09 und UC-10. Der **Datenspeicher** (Dateisystem des Rechners) ist ein **sekundärer Akteur**: Er stellt dem System einen Dienst bereit (Lesen/Schreiben), ist aber kein Nutzer.
 - **«include»** (Pflicht): Bearbeiten, Löschen, Status ändern und Detailanzeige **enthalten immer** „Aufgabe auswählen“, denn ohne Auswahl einer bestehenden Aufgabe (per ID) ist keiner dieser Use Cases möglich.
 - **«extend»** (optional): Filtern und Sortieren **erweitern** „Aufgaben anzeigen“ nur dann, wenn der Nutzer einen Filter bzw. eine Sortierung angibt. Erweiterungspunkt: „Liste ausgeben“ in UC-05.
 - Priorität und Frist werden beim Anlegen (UC-01) oder Bearbeiten (UC-02) gesetzt und sind daher keine eigenen Use Cases.
@@ -132,10 +135,10 @@ flowchart LR
 | **Auslöser** | Der Nutzer ruft den Befehl zum Anzeigen der Liste auf. |
 | **Vorbedingungen** | Das Programm ist gestartet. |
 | **Nachbedingungen** | Keine Änderung der Daten. |
-| **Hauptszenario** | 1. Nutzer ruft die Liste auf. 2. System lädt alle Aufgaben aus dem Datenspeicher. 3. System kennzeichnet überfällige Aufgaben. 4. System gibt die Liste mit ID, Titel, Priorität, Frist und Status aus (**Erweiterungspunkt „Liste ausgeben“**). |
+| **Hauptszenario** | 1. Nutzer ruft die Liste auf. 2. System lädt alle Aufgaben aus dem Datenspeicher. 3. System kennzeichnet überfällige Aufgaben; in der Weboberfläche zusätzlich heute und bald fällige Aufgaben farbig, erledigte mit Haken, darüber Kennzahlen (CR-03). 4. System gibt die Liste mit ID, Titel, Priorität, Frist und Status aus (**Erweiterungspunkt „Liste ausgeben“**). |
 | **Alternativszenarien** | 2a. Es gibt keine Aufgaben: System zeigt „Keine Aufgaben vorhanden.“, Ende. |
 | **Extensions** | Bei Erweiterungspunkt „Liste ausgeben“: UC-07 (falls Filter angegeben), UC-08 (falls Sortierung angegeben) |
-| **Anforderungen** | REQ-14, REQ-15, REQ-18, REQ-20 |
+| **Anforderungen** | REQ-14, REQ-15, REQ-18, REQ-20, REQ-23, REQ-24, REQ-25 |
 
 ### UC-09 Aufgabe im Detail anzeigen
 
@@ -153,6 +156,22 @@ flowchart LR
 | **Alternativszenarien** | 1a. Keine Aufgabe mit dieser ID: siehe UC-06, Ende. |
 | **Includes** | UC-06 Aufgabe auswählen |
 | **Anforderungen** | REQ-08, REQ-21 |
+
+### UC-10 An fällige Aufgaben erinnern *(neu durch CR-03)*
+
+| Attribut | Wert |
+|---|---|
+| **Name / ID** | An fällige Aufgaben erinnern / UC-10 |
+| **Beschreibung** | Das System weist den Nutzer auf überfällige und heute fällige Aufgaben hin: als Hinweis in der Oberfläche und, wenn erlaubt, als Systembenachrichtigung. |
+| **Akteure** | Nutzer (primär), Datenspeicher (sekundär) |
+| **Priorität** | mittel (Should; Systembenachrichtigung Could) |
+| **Häufigkeit** | hoch (bei jedem Aufruf der Liste; Benachrichtigung höchstens einmal pro Tag und Aufgabe) |
+| **Auslöser** | Der Nutzer ruft die Liste auf (Hinweis), oder die Weboberfläche ist geöffnet und die regelmäßige Prüfung läuft (Benachrichtigung). |
+| **Vorbedingungen** | Das Programm ist gestartet. Für die Benachrichtigung: Weboberfläche geöffnet, Benachrichtigungen im Browser erlaubt. |
+| **Nachbedingungen** | Keine Änderung der Daten. |
+| **Hauptszenario** | 1. System lädt die Aufgaben und bestimmt mit dem aktuellen Datum die fälligen Aufgaben. 2. System zeigt den Hinweis mit der Anzahl überfälliger und heute fälliger Aufgaben. 3. Sind Benachrichtigungen erlaubt, zeigt das System für jede fällige Aufgabe, an die es heute noch nicht erinnert hat, eine Systembenachrichtigung mit ihrem Titel. |
+| **Alternativszenarien** | 1a. Keine Aufgabe ist fällig: kein Hinweis, keine Benachrichtigung, Ende. 3a. Benachrichtigungen nicht erlaubt oder JavaScript abgeschaltet: nur der Hinweis aus Schritt 2, Ende. |
+| **Anforderungen** | REQ-25, REQ-26 |
 
 ### UC-06 bis UC-08 (Kurzform)
 

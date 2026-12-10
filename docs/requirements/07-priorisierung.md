@@ -56,6 +56,10 @@ Durchschnitt bei 4 Epics: 100 / 4 = **25 $**.
 | REQ-20 | Beim Start laden | **Must** | Gegenstück zu REQ-19 (A). |
 | REQ-21 | Aufgabe im Detail anzeigen | **Could** | Macht die Beschreibung (REQ-06, ebenfalls Could) sichtbar; ohne REQ-06 überflüssig (A). Geringer Aufwand (K). |
 | REQ-22 | Bedienung im Browser | **Must** | Entscheidung des Entwicklers (CR-02): Eine Bedienung im Browser ist für Gelegenheitsnutzer leichter als die Kommandozeile (N, vgl. NFR-03). Die Schichtenarchitektur hält den Aufwand klein: nur eine neue Präsentationskomponente (K). |
+| REQ-23 | Dringende Aufgaben farbig, Frist als Text | **Should** | Entscheidung des Entwicklers (CR-03): Wer die Liste öffnet, sieht sofort, was eilt, statt Daten zu vergleichen (N). Baut auf REQ-18 auf (A). Die Frist als Text sorgt dafür, dass Farbe nie die einzige Information ist (Barrierefreiheit). |
+| REQ-24 | Kennzahlen und Fortschritt | **Should** | Überblick und Motivation (N); geringer Aufwand, weil die Zahlen aus denselben Regeln wie REQ-23 entstehen (K). |
+| REQ-25 | Erinnerungshinweis | **Should** | Senkt das Risiko, eine Frist zu übersehen (R); in beiden Oberflächen mit wenig Aufwand (K). |
+| REQ-26 | Systembenachrichtigung | **Could** | Erinnert auch, wenn ein anderes Fenster im Vordergrund ist (N). Braucht JavaScript und die Erlaubnis des Browsers (A, [ADR-007](../architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md)); ohne sie bleibt REQ-25 als Erinnerung. |
 
 EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, weil es keine neue Funktion bringt, sondern eine zweite Bedienung derselben Funktionen. Es ist als bewusst getroffene Entscheidung (CR-02) **Must**.
 

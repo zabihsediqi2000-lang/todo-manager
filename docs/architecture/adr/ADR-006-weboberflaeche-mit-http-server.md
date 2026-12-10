@@ -2,7 +2,7 @@
 
 | Feld | Inhalt |
 |---|---|
-| **Status** | Akzeptiert (08.12.2026), durch [CR-02](../../change-request.md#cr-02-bedienung-im-browser) |
+| **Status** | Akzeptiert (08.12.2026), durch [CR-02](../../change-request.md#cr-02-bedienung-im-browser). Der Punkt „kein JavaScript“ wurde am 10.12.2026 durch [ADR-007](ADR-007-javascript-fuer-systembenachrichtigungen.md) geändert: eine eigene Skriptdatei nur für Systembenachrichtigungen (CR-03). |
 | **Entscheidungsebene** | Technologie-Stack, Verteilung und Herkunft von Komponenten |
 | **Betrifft** | RB-05, RB-06, REQ-22, NFR-03, NFR-05, NFR-08 |
 
