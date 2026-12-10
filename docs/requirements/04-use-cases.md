@@ -8,6 +8,7 @@ Modellierung nach Kursbuch, Kap. 2.5.4 (Use-Case-Diagramm, Aktivitätsdiagramm) 
 flowchart LR
     Nutzer(["🧍 Nutzer<br/>(primärer Akteur)"])
     Speicher[["🗄 Datenspeicher<br/>(sekundärer Akteur)"]]
+    Mailserver[["✉ Mailserver<br/>(sekundärer Akteur, CR-04)"]]
 
     subgraph System["To-do-Manager"]
         UC01(["UC-01 Aufgabe anlegen"])
@@ -44,11 +45,12 @@ flowchart LR
     UC05 --- Speicher
     UC09 --- Speicher
     UC10 --- Speicher
+    UC10 --- Mailserver
 ```
 
 **Erläuterung der Beziehungen**
 
-- **Assoziation** (durchgezogene Linie): Der **Nutzer** interagiert mit UC-01 bis UC-05, UC-09 und UC-10. Der **Datenspeicher** (Dateisystem des Rechners) ist ein **sekundärer Akteur**: Er stellt dem System einen Dienst bereit (Lesen/Schreiben), ist aber kein Nutzer.
+- **Assoziation** (durchgezogene Linie): Der **Nutzer** interagiert mit UC-01 bis UC-05, UC-09 und UC-10. Der **Mailserver** des Nutzers ist seit CR-04 ein weiterer sekundärer Akteur von UC-10: Er nimmt die Erinnerungs-E-Mail entgegen. Der **Datenspeicher** (Dateisystem des Rechners) ist ein **sekundärer Akteur**: Er stellt dem System einen Dienst bereit (Lesen/Schreiben), ist aber kein Nutzer.
 - **«include»** (Pflicht): Bearbeiten, Löschen, Status ändern und Detailanzeige **enthalten immer** „Aufgabe auswählen“, denn ohne Auswahl einer bestehenden Aufgabe (per ID) ist keiner dieser Use Cases möglich.
 - **«extend»** (optional): Filtern und Sortieren **erweitern** „Aufgaben anzeigen“ nur dann, wenn der Nutzer einen Filter bzw. eine Sortierung angibt. Erweiterungspunkt: „Liste ausgeben“ in UC-05.
 - Priorität und Frist werden beim Anlegen (UC-01) oder Bearbeiten (UC-02) gesetzt und sind daher keine eigenen Use Cases.
@@ -162,16 +164,16 @@ flowchart LR
 | Attribut | Wert |
 |---|---|
 | **Name / ID** | An fällige Aufgaben erinnern / UC-10 |
-| **Beschreibung** | Das System weist den Nutzer auf überfällige und heute fällige Aufgaben hin: als Hinweis in der Oberfläche und, wenn erlaubt, als Systembenachrichtigung. |
-| **Akteure** | Nutzer (primär), Datenspeicher (sekundär) |
-| **Priorität** | mittel (Should; Systembenachrichtigung Could) |
+| **Beschreibung** | Das System weist den Nutzer auf überfällige und heute fällige Aufgaben hin: als Hinweis in der Oberfläche, wenn erlaubt als Systembenachrichtigung und auf Aufruf per E-Mail (CR-04). |
+| **Akteure** | Nutzer (primär), Datenspeicher (sekundär), Mailserver (sekundär, nur E-Mail) |
+| **Priorität** | mittel (Should; Systembenachrichtigung und E-Mail Could) |
 | **Häufigkeit** | hoch (bei jedem Aufruf der Liste; Benachrichtigung höchstens einmal pro Tag und Aufgabe) |
-| **Auslöser** | Der Nutzer ruft die Liste auf (Hinweis), oder die Weboberfläche ist geöffnet und die regelmäßige Prüfung läuft (Benachrichtigung). |
+| **Auslöser** | Der Nutzer ruft die Liste auf (Hinweis), die Weboberfläche ist geöffnet und die regelmäßige Prüfung läuft (Benachrichtigung), oder der Nutzer bzw. die von ihm eingerichtete Aufgabenplanung ruft `todo erinnern --mail` auf (E-Mail). |
 | **Vorbedingungen** | Das Programm ist gestartet. Für die Benachrichtigung: Weboberfläche geöffnet, Benachrichtigungen im Browser erlaubt. |
 | **Nachbedingungen** | Keine Änderung der Daten. |
 | **Hauptszenario** | 1. System lädt die Aufgaben und bestimmt mit dem aktuellen Datum die fälligen Aufgaben. 2. System zeigt den Hinweis mit der Anzahl überfälliger und heute fälliger Aufgaben. 3. Sind Benachrichtigungen erlaubt, zeigt das System für jede fällige Aufgabe, an die es heute noch nicht erinnert hat, eine Systembenachrichtigung mit ihrem Titel. |
-| **Alternativszenarien** | 1a. Keine Aufgabe ist fällig: kein Hinweis, keine Benachrichtigung, Ende. 3a. Benachrichtigungen nicht erlaubt oder JavaScript abgeschaltet: nur der Hinweis aus Schritt 2, Ende. |
-| **Anforderungen** | REQ-25, REQ-26 |
+| **Alternativszenarien** | 1a. Keine Aufgabe ist fällig: kein Hinweis, keine Benachrichtigung, keine E-Mail, Ende. 3a. Benachrichtigungen nicht erlaubt oder JavaScript abgeschaltet: nur der Hinweis aus Schritt 2, Ende. 3b. Aufruf mit `--mail`: System sendet über den Mailserver eine E-Mail mit allen fälligen Aufgaben und meldet den Empfänger. 3b1. Mail-Einstellungen unvollständig oder Mailserver lehnt ab: Fehlermeldung mit Ursache, keine E-Mail, Ende. |
+| **Anforderungen** | REQ-25, REQ-26, REQ-27, REQ-28 |
 
 ### UC-06 bis UC-08 (Kurzform)
 

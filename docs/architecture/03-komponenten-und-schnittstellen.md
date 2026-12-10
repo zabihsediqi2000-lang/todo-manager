@@ -27,6 +27,7 @@
 | **Domain** | Geschäftslogik | Datentypen `Task`, `Priority`, `Status` und die Ausnahmen `ValidationError`, `TaskNotFoundError`; die Regeln einer gültigen Aufgabe (Titel, Beschreibung) als Invarianten von `Task` | Ein-/Ausgabe, Speicherung | Glossar, REQ-02, REQ-06 |
 | **JsonTaskRepository** | Datenzugriff | Datei lesen, in Datentypen umwandeln, atomar schreiben, fehlende Datei als „leer“ behandeln | Geschäftsregeln | REQ-19, REQ-20, NFR-02 |
 | **SystemClock** | Datenzugriff / Infrastruktur | aktuelles Datum der Systemuhr liefern | – | REQ-18 (über IClock), A-03 |
+| **SmtpMailer** *(CR-04)* | Datenzugriff / Infrastruktur | Mail-Einstellungen aus Umgebungsvariablen lesen, E-Mail verschlüsselt über `smtplib` senden, Fehler in `MailError` übersetzen ([ADR-008](adr/ADR-008-e-mail-mit-smtplib.md)) | Inhalt der E-Mail, Auswahl der fälligen Aufgaben | REQ-27, REQ-28 (über IMailer), NFR-05 |
 
 ## 3.2 Schnittstellen
 

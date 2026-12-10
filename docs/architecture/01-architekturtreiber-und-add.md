@@ -34,7 +34,7 @@ Das System ist klein. Zerlegt wird daher direkt das **Gesamtsystem „To-do-Mana
 | **QS-1** | Testbarkeit (NFR-06) | Der Entwickler ändert die Sortierregel und will die Kernlogik prüfen. | Die Unit-Tests der Kernlogik laufen **ohne Terminal-Eingaben, ohne echte Datei und ohne echtes Datum** in unter 5 s durch; Zeilenabdeckung der Kernlogik ≥ 80 %. |
 | **QS-2** | Wiederherstellbarkeit (NFR-02) | Das Programm wird **während des Speicherns** abgebrochen (Absturz, Strg+C, Stromausfall). | Beim nächsten Start ist der letzte vollständig gespeicherte Stand lesbar; 0 beschädigte Datendateien. |
 | **QS-3** | Änderbarkeit / Austauschbarkeit | Das Speicherformat soll später von einer JSON-Datei auf eine SQLite-Datenbank umgestellt werden. | Geändert werden nur Dateien der Datenzugriffsschicht; **0 Änderungen** an Geschäftslogik und Präsentation (CLI, Web). |
-| **QS-4** | Vertraulichkeit (NFR-05) | Ein Nutzer legt private Aufgaben an. | 0 Verbindungen zu anderen Rechnern während der gesamten Nutzung; der Webserver lauscht nur auf `127.0.0.1` und lehnt Anfragen fremder Webseiten ab (geändert durch CR-02). |
+| **QS-4** | Vertraulichkeit (NFR-05) | Ein Nutzer legt private Aufgaben an. | 0 Verbindungen zu anderen Rechnern während der gesamten Nutzung, außer beim ausdrücklichen Aufruf `todo erinnern --mail` (verschlüsselt zum Mailserver des Nutzers, geändert durch CR-04); der Webserver lauscht nur auf `127.0.0.1` und lehnt Anfragen fremder Webseiten ab (geändert durch CR-02). |
 
 ### Schritt 3 – Taktiken wählen
 

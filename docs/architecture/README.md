@@ -24,10 +24,11 @@ Dieser Ordner beschreibt die Softwarearchitektur des To-do-Managers (Meilenstein
 | [ADR-005](adr/ADR-005-entwicklungswerkzeuge.md) | pytest, pytest-cov und ruff | Technologie-Stack, Herkunft von Komponenten | Akzeptiert |
 | [ADR-006](adr/ADR-006-weboberflaeche-mit-http-server.md) | Weboberfläche mit `http.server` (CR-02) | Technologie-Stack, Verteilung, Herkunft von Komponenten | Akzeptiert; Punkt „kein JavaScript“ geändert durch ADR-007 |
 | [ADR-007](adr/ADR-007-javascript-fuer-systembenachrichtigungen.md) | Systembenachrichtigungen über den Browser mit eigener JavaScript-Datei (CR-03) | Technologie-Stack, Herkunft von Komponenten | Akzeptiert |
+| [ADR-008](adr/ADR-008-e-mail-mit-smtplib.md) | E-Mail-Erinnerung mit `smtplib`, Zugangsdaten aus Umgebungsvariablen (CR-04) | Technologie-Stack, Sicherheitsmaßnahmen | Akzeptiert |
 
 Jeder ADR enthält **Kontext, Entscheidung mit Begründung und Alternativen, Status und Konsequenzen** (positiv und negativ). Wird eine Entscheidung später geändert, bekommt der alte ADR den Status „Ersetzt durch ADR-xxx“ und wird nicht gelöscht.
 
-**Sicherheitsmaßnahmen** (sechste Entscheidungsebene laut Kursbuch) erhalten keinen eigenen ADR: Bei einem lokalen Einzelnutzer-Programm ohne Netzwerk besteht die Maßnahme aus lokaler Datenhaltung und den Dateirechten des Betriebssystems. Das ist in ADR-002 (inkl. der negativen Konsequenz „unverschlüsselt“) dokumentiert.
+**Sicherheitsmaßnahmen** (sechste Entscheidungsebene laut Kursbuch) erhalten keinen eigenen ADR: Bei einem lokalen Einzelnutzer-Programm ohne Netzwerk besteht die Maßnahme aus lokaler Datenhaltung und den Dateirechten des Betriebssystems. Das ist in ADR-002 (inkl. der negativen Konsequenz „unverschlüsselt“) dokumentiert. Seit CR-04 gibt es mit dem Mailversand eine Verbindung nach außen; die Sicherheitsmaßnahmen dafür (nur verschlüsselt, Zugangsdaten nur in Umgebungsvariablen, nie in Ausgaben) stehen in ADR-008.
 
 ## Kurzfassung
 
