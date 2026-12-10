@@ -63,6 +63,13 @@ class StorageError(TodoError):
         self.path = path
 
 
+class MailError(TodoError):
+    """Die Erinnerungs-E-Mail kann nicht gesendet werden (CR-04, REQ-28).
+
+    Die Meldung nennt die Ursache, z. B. fehlende Umgebungsvariablen, aber nie das Passwort.
+    """
+
+
 # --- Aufzählungen ---------------------------------------------------------------
 
 

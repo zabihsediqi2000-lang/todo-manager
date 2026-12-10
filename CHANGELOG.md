@@ -6,10 +6,13 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 ## [Unreleased]
 
 ### Hinzugefügt
+- CR-04 Erinnerung per E-Mail (#72): Befehl `todo erinnern` und `todo erinnern --mail`; Versand mit `smtplib` nur verschlüsselt, Zugangsdaten aus Umgebungsvariablen `TODO_MAIL_*` (ADR-008); Anleitung für Einrichtung und Windows-Aufgabenplanung in der README; US-16, REQ-27, REQ-28, NFR-05 geändert, Akzeptanztests TC-50 bis TC-54 und M-09
 - CR-03 Dringende Aufgaben hervorheben und erinnern (#68): Weboberfläche mit roten (fällig) und gelben (bald fällig) Zeilen, grünem Haken bei erledigten Aufgaben, Frist als Text („morgen“, „seit 5 Tagen“), Datum, Kennzahlen mit Fortschrittsbalken und Erinnerungshinweis; Systembenachrichtigung über den Browser (`static/erinnerung.js`, Abfrage `/erinnerungen`, ADR-007); Erinnerungszeile bei `todo liste`. Anforderungen US-14, US-15, UC-10, REQ-23 bis REQ-26, Glossar, Impact-Analyse, Klassendiagramm, Akzeptanztests TC-39 bis TC-49 und M-07/M-08, Traceability
 - Reflexion `docs/reflexion.md` (Stand 09.12.2026): was gut lief, was ich anders machen würde, Erfahrung mit KI, hilfreichste Artefakte; Ergänzung um den Benutzbarkeitstest folgt (#60)
 
 ### Geändert
+- Won't „Erinnerung per E-Mail“ (#70) durch CR-04 zurückgenommen (#72)
+- README: Beispiel zu `todo liste` zeigt die Erinnerungszeile aus CR-03 (#72)
 - Erinnerung per E-Mail als verworfene Alternative in ADR-007 und als Won't in der Priorisierung; Won't-Zeile „Erinnerungen / Benachrichtigungen“ an CR-03 angepasst, die noch im Widerspruch dazu stand (#70)
 - Prioritäten in der Weboberfläche in Lila, Blau und Grau statt Rot und Gelb, weil Rot jetzt „fällig“ bedeutet (#68)
 - Content-Security-Policy erlaubt Skripte und Abfragen vom eigenen Server (`script-src 'self'; connect-src 'self'`); ADR-006 entsprechend vermerkt (#68)

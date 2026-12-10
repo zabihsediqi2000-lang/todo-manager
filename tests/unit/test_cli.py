@@ -10,9 +10,9 @@ from io import StringIO
 
 import pytest
 
-from doubles import FixedClock, InMemoryTaskRepository
+from doubles import FakeMailer, FixedClock, InMemoryTaskRepository
 from todo_manager.cli import CommandLineInterface
-from todo_manager.model import Priority, Status, Task
+from todo_manager.model import MailError, Priority, Status, Task
 from todo_manager.service import TaskService
 
 TODAY = date(2026, 12, 10)
@@ -21,14 +21,23 @@ TODAY = date(2026, 12, 10)
 class Terminal:
     """Startet Befehle und merkt sich Ausgaben und die Fragen der Löschbestätigung."""
 
-    def __init__(self, tasks: list[Task] | None = None, answers: list[str] | None = None):
+    def __init__(
+        self,
+        tasks: list[Task] | None = None,
+        answers: list[str] | None = None,
+        mailer_factory=None,
+    ):
         self.repository = InMemoryTaskRepository(tasks)
         self.answers = list(answers or [])
         self.prompts: list[str] = []
         self.out = StringIO()
         self.err = StringIO()
         self.cli = CommandLineInterface(
-            TaskService(self.repository, FixedClock(TODAY)), self._input, self.out, self.err
+            TaskService(self.repository, FixedClock(TODAY)),
+            self._input,
+            self.out,
+            self.err,
+            mailer_factory,
         )
 
     def _input(self, prompt: str) -> str:
@@ -517,3 +526,76 @@ def test_help_of_new_names_options_and_allowed_priorities_nfr_03():
         "TT.MM.JJJJ",
     ):
         assert text in terminal.stdout
+
+
+# --- Befehl „erinnern“ (CR-04, UC-10) ------------------------------------------------------
+
+REMIND_TASKS = [
+    Task(1, "Steuer abgeben", due=date(2026, 12, 5)),
+    Task(2, "Später", due=date(2026, 12, 20)),
+    Task(3, "Mama anrufen", due=TODAY),
+]
+
+
+def test_remind_shows_due_tasks_without_mail_ak_16_5():
+    mailer = FakeMailer()
+    terminal = Terminal(REMIND_TASKS, mailer_factory=lambda: mailer)
+    assert terminal.run("erinnern") == 0
+    assert terminal.stdout == (
+        "Erinnerung: 2 Aufgaben sind fällig (1 überfällig, 1 heute fällig).\n"
+        "  1: Steuer abgeben – überfällig (Frist 05.12.2026)\n"
+        "  3: Mama anrufen – heute fällig (Frist 10.12.2026)\n"
+    )
+    assert mailer.sent == []
+
+
+def test_remind_without_due_tasks():
+    terminal = Terminal([Task(1, "Später", due=date(2026, 12, 20))])
+    terminal.run("erinnern")
+    assert terminal.stdout == "Keine fälligen Aufgaben.\n"
+
+
+def test_remind_mail_sends_and_names_recipient_ak_16_1():
+    mailer = FakeMailer("handy@example.org")
+    terminal = Terminal(REMIND_TASKS, mailer_factory=lambda: mailer)
+    assert terminal.run("erinnern", "--mail") == 0
+    assert terminal.stdout == "Erinnerung per E-Mail an handy@example.org gesendet (2 fällig).\n"
+    assert mailer.sent[0][0] == "To-do-Manager: 2 Aufgaben fällig (10.12.2026)"
+
+
+def test_remind_mail_without_due_tasks_sends_nothing_ak_16_2():
+    mailer = FakeMailer()
+    terminal = Terminal([Task(1, "Später")], mailer_factory=lambda: mailer)
+    assert terminal.run("erinnern", "--mail") == 0
+    assert terminal.stdout == "Keine fälligen Aufgaben. Es wurde keine E-Mail gesendet.\n"
+    assert mailer.sent == []
+
+
+def test_remind_mail_with_missing_settings_ak_16_3():
+    def missing():
+        raise MailError("Mail-Einstellungen fehlen: TODO_MAIL_PASSWORT.")
+
+    terminal = Terminal(REMIND_TASKS, mailer_factory=missing)
+    assert terminal.run("erinnern", "--mail") == 1
+    assert "TODO_MAIL_PASSWORT" in terminal.stderr
+    assert terminal.stdout == ""
+
+
+def test_remind_mail_send_error_ak_16_4():
+    mailer = FakeMailer(error=MailError("E-Mail konnte nicht gesendet werden: abgelehnt."))
+    terminal = Terminal(REMIND_TASKS, mailer_factory=lambda: mailer)
+    assert terminal.run("erinnern", "--mail") == 1
+    assert "E-Mail konnte nicht gesendet werden" in terminal.stderr
+
+
+def test_remind_mail_without_mailer_configured():
+    terminal = Terminal(REMIND_TASKS)
+    assert terminal.run("erinnern", "--mail") == 1
+    assert "nicht eingerichtet" in terminal.stderr
+
+
+def test_help_mentions_remind_command():
+    terminal = Terminal()
+    terminal.run("--help")
+    assert "erinnern" in terminal.stdout
+    assert "todo erinnern --mail" in terminal.stdout

@@ -44,6 +44,45 @@ class IClock(Protocol):
         """Gibt das heutige Datum zurück."""
 
 
+class IMailer(Protocol):
+    """Sendet eine E-Mail an den eingerichteten Empfänger (CR-04, ADR-008).
+
+    Im Programm ``mail.SmtpMailer``, im Test eine Attrappe, die nichts wirklich sendet.
+    """
+
+    @property
+    def recipient(self) -> str:
+        """Adresse, an die die E-Mail geht."""
+
+    def send(self, subject: str, body: str) -> None:
+        """Sendet die E-Mail; wirft ``MailError``, wenn das nicht gelingt."""
+
+
+# --- Text der Erinnerung (REQ-25, REQ-27) -------------------------------------------------
+
+
+def describe_due_task(info: TaskInfo) -> str:
+    """Eine fällige Aufgabe als Zeile, z. B. „Steuer abgeben – überfällig (Frist 05.12.2026)“."""
+    due = info.task.due.strftime("%d.%m.%Y") if info.task.due is not None else "–"
+    return f"{info.task.title} – {info.urgency.value} (Frist {due})"
+
+
+def reminder_mail(overview: TaskOverview) -> tuple[str, str]:
+    """Betreff und Text der Erinnerungs-E-Mail (REQ-27, AK-16.1).
+
+    Enthält nur Titel, Art und Frist der fälligen Aufgaben, keine Beschreibung (NFR-05).
+    """
+    count = f"{overview.due} Aufgabe" if overview.due == 1 else f"{overview.due} Aufgaben"
+    today = overview.today.strftime("%d.%m.%Y")
+    subject = f"To-do-Manager: {count} fällig ({today})"
+    lines = "\n".join(f"- {describe_due_task(info)}" for info in overview.due_tasks)
+    body = (
+        f"Hallo,\n\nam {today} brauchen dich diese Aufgaben:\n\n{lines}\n\n"
+        "Diese E-Mail hat der To-do-Manager mit „todo erinnern --mail“ gesendet.\n"
+    )
+    return subject, body
+
+
 # --- Sortierregeln (REQ-17; Strategy in funktionaler Form, Entwurf 4.3) ------------------
 
 
@@ -73,7 +112,7 @@ _SORT_KEYS: dict[SortKey | None, Callable[[Task], tuple[Any, ...]]] = {
 
 
 class TaskService:
-    """Setzt die Use Cases UC-01 bis UC-09 um.
+    """Setzt die Use Cases UC-01 bis UC-10 um.
 
     Jede Operation lädt den aktuellen Stand neu und hält keinen Zustand zwischen
     Aufrufen (sd Aufgabe löschen 2.3). Eine Änderung wird nur gespeichert, wenn sie
@@ -266,6 +305,24 @@ class TaskService:
             due_soon=counts[Urgency.DUE_SOON],
             due_tasks=tuple(due_tasks),
         )
+
+    def send_reminder(self, mailer: IMailer) -> TaskOverview:
+        """Sendet eine E-Mail mit allen fälligen Aufgaben, falls es welche gibt (UC-10, REQ-27).
+
+        Args:
+            mailer: Versand der E-Mail; wird nur aufgerufen, wenn etwas fällig ist (AK-16.2).
+
+        Returns:
+            Die Übersicht, damit die Oberfläche melden kann, ob gesendet wurde.
+
+        Raises:
+            StorageError: Wenn das Laden scheitert.
+            MailError: Wenn das Senden scheitert (REQ-28).
+        """
+        overview = self.get_overview()
+        if overview.due:
+            mailer.send(*reminder_mail(overview))
+        return overview
 
     # --- Hilfsoperationen ---------------------------------------------------------------
 

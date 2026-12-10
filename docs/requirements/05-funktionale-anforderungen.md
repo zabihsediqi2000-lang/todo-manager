@@ -36,6 +36,8 @@ Das Modalverb drückt die Verbindlichkeit aus. Hier wird durchgängig **„muss�
 | **REQ-24** | Das System muss in der Weboberfläche über der Aufgabenliste die Anzahl der nicht erledigten, der fälligen und der bald fälligen Aufgaben sowie die Anzahl der erledigten von allen Aufgaben mit einem Fortschrittsbalken anzeigen. Die Zahlen müssen sich auf alle gespeicherten Aufgaben beziehen, unabhängig von Filtern. *(neu durch CR-03)* | US-14 | UC-05 |
 | **REQ-25** | Falls mindestens eine Aufgabe fällig ist, muss das System beim Anzeigen der Aufgabenliste einen Erinnerungshinweis mit der Anzahl der überfälligen und der heute fälligen Aufgaben anzeigen, in der Weboberfläche über der Liste und in der Kommandozeile vor der Tabelle. *(neu durch CR-03)* | US-15 | UC-05, UC-10 |
 | **REQ-26** | Das System muss dem Nutzer die Möglichkeit bieten, in der Weboberfläche Systembenachrichtigungen zu erlauben. Falls sie erlaubt sind und die Weboberfläche geöffnet ist, muss das System spätestens 15 Minuten nachdem eine Aufgabe fällig geworden ist, eine Systembenachrichtigung mit ihrem Titel anzeigen, für jede Aufgabe höchstens einmal pro Tag. *(neu durch CR-03)* | US-15 | UC-10 |
+| **REQ-27** | Das System muss dem Nutzer die Möglichkeit bieten, mit dem Befehl `todo erinnern` die fälligen Aufgaben anzuzeigen und mit `todo erinnern --mail` eine E-Mail mit Titel, Art (überfällig oder heute fällig) und Frist jeder fälligen Aufgabe an den eingerichteten Empfänger zu senden. Falls keine Aufgabe fällig ist, darf das System keine E-Mail senden. *(neu durch CR-04)* | US-16 | UC-10 |
+| **REQ-28** | Falls Mail-Einstellungen fehlen oder das Senden scheitert, muss das System eine Fehlermeldung mit der Ursache ausgeben, bei fehlenden Einstellungen mit den Namen der fehlenden Umgebungsvariablen. Das System muss E-Mails nur über eine verschlüsselte Verbindung senden und darf das Passwort in keiner Ausgabe anzeigen. *(neu durch CR-04)* | US-16 | UC-10 |
 
 ## Verfeinerung: User Story → detaillierte Anforderungen
 
@@ -56,3 +58,4 @@ Das Modalverb drückt die Verbindlichkeit aus. Hier wird durchgängig **„muss�
 | US-13 Im Browser bedienen | REQ-22, NFR-05 |
 | US-14 Dringende Aufgaben erkennen | REQ-23, REQ-24 |
 | US-15 An fällige Aufgaben erinnert werden | REQ-25, REQ-26 |
+| US-16 Per E-Mail erinnert werden | REQ-27, REQ-28 |

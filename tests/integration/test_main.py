@@ -39,6 +39,18 @@ def test_task_survives_restart_ak_11_1(data_file, capsys):
     assert stored["tasks"][0]["title"] == "Steuer abgeben"
 
 
+def test_remind_mail_without_settings_names_variables_ak_16_3(data_file, capsys, monkeypatch):
+    """CR-04: ohne Mail-Einstellungen keine Verbindung, Meldung nennt die Variablen."""
+    for name in ("TODO_MAIL_SERVER", "TODO_MAIL_BENUTZER", "TODO_MAIL_PASSWORT"):
+        monkeypatch.delenv(name, raising=False)
+    assert main(["neu", "Mama anrufen", "-f", "01.01.2020"]) == 0
+    assert main(["erinnern", "--mail"]) == 1
+    err = capsys.readouterr().err
+    assert err.startswith(
+        "Mail-Einstellungen fehlen: TODO_MAIL_SERVER, TODO_MAIL_BENUTZER, TODO_MAIL_PASSWORT."
+    )
+
+
 def test_error_goes_to_stderr_with_exit_code_1(data_file, capsys):
     assert main(["status", "1", "offen"]) == 1
     captured = capsys.readouterr()

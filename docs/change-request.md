@@ -112,3 +112,36 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | README, CHANGELOG | ja | Abschnitt zu Farben und Erinnerung | erledigt |
 
 **Bewertung:** Die Änderung betrifft alle drei Schichten, aber jede nur mit einer kleinen, klar abgegrenzten Ergänzung: Domain (eine Regel), Service (eine Operation), Präsentation (Darstellung). Weil die Regel in der Domain steht, zeigen CLI und Weboberfläche dieselbe Zahl fälliger Aufgaben (DRY). Der Preis ist ADR-007: Die Systembenachrichtigung braucht JavaScript und erscheint nur, solange `todo-web` läuft und die Seite geöffnet ist. Ohne JavaScript funktioniert weiterhin alles, nur ohne Pop-up.
+
+## CR-04: Erinnerung per E-Mail
+
+| Feld | Inhalt |
+|---|---|
+| **ID** | CR-04 |
+| **Datum** | 10.12.2026 |
+| **Auslöser** | Wunsch des Entwicklers (10.12.2026): Die Erinnerung soll auch per E-Mail kommen. Die Mail war am selben Tag zunächst bewusst als Won't eingestuft worden (#70, wegen NFR-05, Zugangsdaten und Zeitrahmen). Nach erneuter Nachfrage hat sich der Entwickler entschieden, sie **sofort** umzusetzen, und nimmt die Änderung von NFR-05 bewusst in Kauf. |
+| **Art** | Neue Anforderungen (REQ-27, REQ-28), Änderung einer Qualitätsanforderung (NFR-05) und einer Priorisierung (Won't zurückgenommen) |
+| **Entscheidung** | Angenommen am 10.12.2026 (Entscheidung des Entwicklers, siehe [ADR-008](architecture/adr/ADR-008-e-mail-mit-smtplib.md)) |
+| **Issue / PR** | [#72](https://github.com/zabihsediqi2000-lang/todo-manager/issues/72) |
+| **Priorität** | Could (siehe [Priorisierung](requirements/07-priorisierung.md)) |
+
+### Impact-Analyse
+
+**Kernaussage:** Der Versand ist eine neue Komponente der Datenzugriffs-/Infrastrukturschicht (`SmtpMailer`) hinter einer neuen Schnittstelle `IMailer`, genau wie Datei (`ITaskRepository`) und Uhr (`IClock`). Welche Aufgaben fällig sind, liefert schon `get_overview` aus CR-03; neu im Service ist nur das Zusammenstellen der E-Mail. Datenformat und Weboberfläche bleiben unverändert.
+
+| Artefakt | Betroffen? | Änderung | Stand |
+|---|---|---|---|
+| Glossar ([README](requirements/README.md)) | ja | neu: „Mail-Einstellungen“ | erledigt |
+| Epics und User Stories ([03](requirements/03-epics-und-user-stories.md)) | ja | neu: **US-16** mit AK-16.1 bis AK-16.5 (EP-03) | erledigt |
+| Use Cases ([04](requirements/04-use-cases.md)) | ja | UC-10: Auslöser `todo erinnern --mail`, Alternativen 3b/3b1, neuer sekundärer Akteur **Mailserver** | erledigt |
+| Funktionale Anforderungen ([05](requirements/05-funktionale-anforderungen.md)) | ja | neu: **REQ-27**, **REQ-28** | erledigt |
+| Qualitätsanforderungen ([06](requirements/06-nichtfunktionale-anforderungen.md)) | ja | **NFR-05**: Ausnahme für die ausdrücklich aufgerufene E-Mail | erledigt |
+| Priorisierung ([07](requirements/07-priorisierung.md)) | ja | REQ-27/28 Could; Won't „Erinnerung per E-Mail“ (#70) zurückgenommen, Begründung bleibt nachvollziehbar | erledigt |
+| Architektur ([architecture/](architecture/)) | ja | neu: **ADR-008**; Komponente SmtpMailer; QS-4 angepasst; Vermerk in ADR-007 | erledigt |
+| Detailentwurf ([design/](design/)) | ja | Klassendiagramm: `IMailer`, `SmtpMailer`, `MailSettings`, `send_reminder`, Befehl `erinnern` | erledigt |
+| Datenmodell ([03](design/03-datenmodell.md)) | nein | Mail-Einstellungen sind keine Aufgabendaten und stehen nicht in `tasks.json` | – |
+| Code (`src/`) | ja | neu: `mail.py`; `service.py` (`IMailer`, `send_reminder`), `cli.py` (Befehl `erinnern`), `__main__.py` (Verdrahtung) | erledigt |
+| Tests (`tests/`) | ja | Attrappe `FakeMailer`; Tests für Service, CLI und `SmtpMailer` ohne echtes Netzwerk; Abdeckung `mail.py` 100 % | erledigt |
+| Akzeptanztests, Traceability, README, CHANGELOG | ja | TC-50 bis TC-54; manueller Test M-09 (echte E-Mail); Einrichtung und Aufgabenplanung in der README | erledigt; **M-09 offen** |
+
+**Bewertung:** Fachlich klein, weil CR-03 die Regel „fällig“ schon bereitstellt. Architektonisch die erste Verbindung nach außen; sie liegt wie Datei und Uhr hinter einer Schnittstelle, deshalb bleibt die Geschäftslogik ohne Netzwerk testbar. Der eigentliche Preis ist die Änderung von NFR-05 und die Verantwortung für Zugangsdaten (ADR-008).

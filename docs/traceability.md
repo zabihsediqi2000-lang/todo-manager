@@ -21,7 +21,7 @@ Die Matrix verfolgt jede Anforderung **vorwärts** bis zu Code und Test und jede
 |---|---|---|
 | Z-1 Aufgaben schnell erfassen | EP-01 Aufgaben erfassen und pflegen | US-01, US-02, US-03 |
 | Z-2 Wichtiges zuerst erkennen, Z-3 Fristen einhalten | EP-02 Aufgaben organisieren | US-04, US-05, US-06 |
-| Z-0 Eigene Aufgaben zuverlässig im Blick behalten (dazu Z-2, Z-3) | EP-03 Überblick behalten | US-07, US-08, US-09, US-10, US-12, US-14, US-15 (CR-03) |
+| Z-0 Eigene Aufgaben zuverlässig im Blick behalten (dazu Z-2, Z-3) | EP-03 Überblick behalten | US-07, US-08, US-09, US-10, US-12, US-14, US-15 (CR-03), US-16 (CR-04) |
 | Z-4 Keine Aufgaben verlieren | EP-04 Daten sichern | US-11 |
 | Z-0 (CR-02) | EP-05 Im Browser bedienen | US-13 |
 
@@ -57,8 +57,10 @@ Code: `model` = `model.py`, `service` = `service.py` (`TaskService`), `repo` = `
 | REQ-24 Kennzahlen und Fortschritt, ohne Filter | US-14 / AK-14.6 | UC-05 | TaskService, Web | KD 1.3 (`TaskOverview`) | `service.get_overview`; `views._overview_html` | `test_overview_counts_all_tasks_ak_14_6`, `test_overview_of_empty_list` | TC-44 |
 | REQ-25 Erinnerungshinweis in Web und CLI | US-15 / AK-15.1–15.3 | UC-05, UC-10 | TaskService, Web, CLI | KD 1.3 | `service.get_overview`; `views._reminder_html`, `views.reminder_text`; `cli._cmd_list` | `test_overview_lists_due_tasks_oldest_first_ak_15_1`, `test_overview_without_due_tasks_ak_15_2` | TC-45 bis TC-47 |
 | REQ-26 Systembenachrichtigung | US-15 / AK-15.4, AK-15.5 | UC-10 | Web, ADR-007 | KD 1.3 (Route `/erinnerungen`) | `web._reminders`, `web._static_file`; `static/erinnerung.js` | – (Präsentation; JSON: `test_web.py::test_reminder_json_for_notifications_req_26`) | TC-48, TC-49, **M-07 offen** |
+| REQ-27 `erinnern`, `erinnern --mail` | US-16 / AK-16.1, AK-16.2, AK-16.5 | UC-10 | TaskService, CLI, SmtpMailer, ADR-008 | KD 1.3 (`IMailer`, `send_reminder`) | `service.send_reminder`, `service.reminder_mail`, `service.describe_due_task`; `cli._cmd_remind`; `mail.SmtpMailer` | `test_send_reminder_mails_due_tasks_ak_16_1`, `test_send_reminder_without_due_tasks_sends_nothing_ak_16_2`, `test_reminder_mail_contains_no_description_nfr_05` | TC-50, TC-51, TC-54, **M-09 offen** |
+| REQ-28 Fehler, Verschlüsselung, Passwortschutz | US-16 / AK-16.3, AK-16.4 | UC-10 | SmtpMailer, ADR-008 | KD 1.3 (`MailSettings`) | `mail.MailSettings.from_env`, `mail.SmtpMailer.send`; `model.MailError` | `test_mail.py` (12 Tests, u. a. `test_send_uses_starttls_before_login_req_28`, `test_server_without_encryption_is_not_used_req_28`, `test_password_is_not_shown_in_repr_req_28`) | TC-52, TC-53 |
 
-**Vollständigkeit:** Jede der 26 funktionalen Anforderungen hat Code und mindestens einen Test. Jede Anforderung außer REQ-04, REQ-22 und REQ-26 (reine Präsentation) hat zusätzlich einen Unit-Test der Logik. Für REQ-26 ist nur der Server-Teil automatisch getestet; das Skript im Browser prüft der manuelle Test M-07.
+**Vollständigkeit:** Jede der 28 funktionalen Anforderungen hat Code und mindestens einen Test. Jede Anforderung außer REQ-04, REQ-22 und REQ-26 (reine Präsentation) hat zusätzlich einen Unit-Test der Logik. Für REQ-26 ist nur der Server-Teil automatisch getestet; das Skript im Browser prüft der manuelle Test M-07.
 
 ## 3 Qualitätsanforderungen und Randbedingungen
 
@@ -68,7 +70,7 @@ Code: `model` = `model.py`, `service` = `service.py` (`TaskService`), `repo` = `
 | NFR-02 kein Datenverlust | QS-2 | ADR-002 | `repo.JsonTaskRepository.save`: temporäre Datei, `os.fsync`, `os.replace` | `test_abort_while_saving_keeps_old_file_nfr_02`, `test_damaged_data_file_is_reported_and_not_overwritten_nfr_02` |
 | NFR-03 Erstnutzer ≤ 2 min | – | ADR-006, ADR-003 | beschriftete Formulare (`web_views`); deutsche Hilfe (`cli._Parser`) | Benutzbarkeitstest ([Akzeptanztests 2.3](testing/02-akzeptanztests.md#23-benutzbarkeitstest-nfr-03)): Durchgang 1 am 09.12.2026 nicht erfüllt, Ursache #62 behoben, Durchgang 2 offen; `test_help_lists_all_commands_and_an_example_nfr_03` |
 | NFR-04 verständliche Fehler | – | ADR-001, ADR-003, ADR-006 | Meldungen in `model` (Regeln), Ausgabe an je einer Stelle (`cli.run`, `web.handle`) | TC-02, TC-05, TC-12, TC-15, TC-18; `test_message_names_task_and_problem_in_german_nfr_04` |
-| NFR-05 keine Daten an andere Rechner | QS-4 | ADR-001, ADR-002, ADR-006 | `web.HOST = "127.0.0.1"`; `Handler._is_own_origin`; Sicherheits-Header | `test_server_listens_only_on_localhost_nfr_05`, TC-38 |
+| NFR-05 keine Daten an andere Rechner (Ausnahme E-Mail, CR-04) | QS-4 | ADR-001, ADR-002, ADR-006, ADR-008 | `web.HOST = "127.0.0.1"`; `Handler._is_own_origin`; Sicherheits-Header; `mail.SmtpMailer` nur verschlüsselt; `service.reminder_mail` ohne Beschreibung | `test_server_listens_only_on_localhost_nfr_05`, TC-38; `test_reminder_mail_contains_no_description_nfr_05`, `test_server_without_encryption_is_not_used_req_28` |
 | NFR-06 Abdeckung Kernlogik ≥ 80 % | QS-1 | ADR-001, ADR-004, ADR-005 | Attrappen `tests/doubles.py`; Messbereich `pyproject.toml` | `pytest tests/unit --cov`: 100 % ([Testbericht 3.3](testing/03-testbericht.md#33-testabdeckung)) |
 | NFR-07 Linter ohne Fehler | – | ADR-005 | `[tool.ruff]` in `pyproject.toml`, [Coding-Standard](coding-standard.md) | `ruff check .` |
 | NFR-08 Windows und Ubuntu | – | ADR-002, ADR-003 | nur Standardbibliothek, `pathlib`, `os.replace` | CI-Matrix in `.github/workflows/ci.yml` (#28) |
@@ -82,10 +84,11 @@ Jedes Modul lässt sich auf Anforderungen zurückführen. Es gibt kein Modul ohn
 | Datei | Schicht | Komponente | Begründet durch |
 |---|---|---|---|
 | `model.py` | Geschäftslogik | Domain | REQ-02, 03, 06, 08, 10, 13, 18, 23 (`Urgency`, `TaskOverview`); NFR-04 |
-| `service.py` | Geschäftslogik | TaskService | REQ-01–21, REQ-24, REQ-25 (`get_overview`); QS-1, QS-3 |
+| `service.py` | Geschäftslogik | TaskService | REQ-01–21, REQ-24, REQ-25 (`get_overview`), REQ-27 (`send_reminder`, `IMailer`); QS-1, QS-3 |
 | `repository.py` | Datenzugriff | JsonTaskRepository | REQ-19, REQ-20; NFR-02, NFR-05, NFR-08 |
 | `clock.py` | Datenzugriff | SystemClock | REQ-18; QS-1 (austauschbares Datum) |
-| `cli.py` | Präsentation | CLI | RB-05; REQ-04, 09, 11, 12, 14, 15, 21, 25 (Ein-/Ausgabe); NFR-03, NFR-04 |
+| `mail.py` | Datenzugriff / Infrastruktur | SmtpMailer | REQ-27, REQ-28; NFR-05 (verschlüsselt), ADR-008 |
+| `cli.py` | Präsentation | CLI | RB-05; REQ-04, 09, 11, 12, 14, 15, 21, 25, 27 (Ein-/Ausgabe); NFR-03, NFR-04 |
 | `__main__.py` | – | Composition Root | RB-05 (Start mit `todo`); ADR-004 |
 | `web.py` | Präsentation | Web | REQ-22, REQ-09 (Rückfrage), REQ-11, REQ-12 (`parse_due`), REQ-26 (`/erinnerungen`); NFR-05 |
 | `web_views.py` | Präsentation | Web | REQ-22, REQ-14, 15, 18, 21, 23, 24, 25 (Darstellung); NFR-03 |
@@ -101,6 +104,7 @@ Jedes Modul lässt sich auf Anforderungen zurückführen. Es gibt kein Modul ohn
 | [CR-01](change-request.md#cr-01-detailanzeige-einer-aufgabe) Detailanzeige | US-12, UC-09, REQ-21, AK-12.1–12.3 | `get_task_info` in `ITaskService`, Befehl `zeigen` (ADR-003), KD 1.3 | `service.get_task_info`, `cli._cmd_show` | TC-30 bis TC-32 |
 | [CR-02](change-request.md#cr-02-bedienung-im-browser) Bedienung im Browser | EP-05, US-13, REQ-22, AK-13.1–13.4; RB-05, NFR-03, NFR-05, NFR-06 geändert | Komponente Web, ADR-006, KD 1.3 (Web), SD 2.6, Architektur 2.5 | `web.py`, `web_views.py`, `web_main.py`, `style.css` | `test_web.py`, `test_web_server.py`, `test_web_main.py`; TC-35 bis TC-38 |
 | [CR-03](change-request.md#cr-03-dringende-aufgaben-hervorheben-und-erinnern) Dringende Aufgaben hervorheben und erinnern | US-14, US-15, UC-10, REQ-23 bis REQ-26, AK-14.1–15.5; NFR-05 geändert | ADR-007, KD 1.3 (`Urgency`, `TaskOverview`, `get_overview`) | `model.py`, `service.py`, `cli.py`, `web.py`, `web_views.py`, `style.css`, `erinnerung.js` | `test_model.py`, `test_service.py`, `test_web.py`, `test_cli.py`; TC-39 bis TC-49, M-07, M-08 |
+| [CR-04](change-request.md#cr-04-erinnerung-per-e-mail) Erinnerung per E-Mail | US-16, REQ-27, REQ-28, AK-16.1–16.5; UC-10 und NFR-05 geändert; Won't zurückgenommen | ADR-008, Komponente SmtpMailer, KD 1.3 (`IMailer`, `SmtpMailer`, `MailSettings`) | `mail.py`, `service.py`, `cli.py`, `__main__.py` | `test_mail.py`, `test_service.py`, `test_cli.py`, `test_main.py`; TC-50 bis TC-54, M-09 |
 
 ## 6 Pflege
 

@@ -1,4 +1,4 @@
-"""Test-Doubles (Attrappen) für die Schnittstellen ITaskRepository und IClock (ADR-004).
+"""Test-Doubles (Attrappen) für ITaskRepository, IClock und IMailer (ADR-004, CR-04).
 
 Sie liegen nur in ``tests/`` und gehören nicht zum ausgelieferten Programm.
 """
@@ -45,3 +45,26 @@ class FixedClock:
     def today(self) -> date:
         """Gibt das feste Datum zurück."""
         return self._today
+
+
+class FakeMailer:
+    """Attrappe für IMailer (CR-04): merkt sich E-Mails, statt sie zu senden.
+
+    Args:
+        recipient: Angezeigter Empfänger.
+        error: Ausnahme, die ``send`` werfen soll, z. B. ein ``MailError``.
+
+    Attributes:
+        sent: Gesendete E-Mails als Paare (Betreff, Text).
+    """
+
+    def __init__(self, recipient: str = "ich@example.org", error: Exception | None = None):
+        self.recipient = recipient
+        self._error = error
+        self.sent: list[tuple[str, str]] = []
+
+    def send(self, subject: str, body: str) -> None:
+        """Wirft den vorgegebenen Fehler oder merkt sich die E-Mail."""
+        if self._error is not None:
+            raise self._error
+        self.sent.append((subject, body))

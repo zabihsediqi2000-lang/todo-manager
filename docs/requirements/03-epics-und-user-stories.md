@@ -10,7 +10,7 @@ User Stories folgen der Vorlage **„Als ROLLE möchte ich FUNKTION, um NUTZEN�
 |---|---|---|---|
 | EP-01 | **Aufgaben erfassen und pflegen** | Als Nutzer möchte ich Aufgaben anlegen, ändern und löschen. | Z-1 |
 | EP-02 | **Aufgaben organisieren** | Als Nutzer möchte ich jeder Aufgabe eine Priorität, eine Frist und einen Status geben. | Z-2, Z-3 |
-| EP-03 | **Überblick behalten** | Als Nutzer möchte ich meine Aufgaben übersichtlich angezeigt, gefiltert und sortiert sehen, einzelne Aufgaben im Detail nachlesen und an Fälliges erinnert werden *(erweitert durch CR-03)*. | Z-0, Z-2, Z-3 |
+| EP-03 | **Überblick behalten** | Als Nutzer möchte ich meine Aufgaben übersichtlich angezeigt, gefiltert und sortiert sehen, einzelne Aufgaben im Detail nachlesen und an Fälliges erinnert werden, auch per E-Mail *(erweitert durch CR-03 und CR-04)*. | Z-0, Z-2, Z-3 |
 | EP-04 | **Daten sichern** | Als Nutzer möchte ich, dass meine Aufgaben dauerhaft gespeichert bleiben. | Z-4 |
 | EP-05 | **Im Browser bedienen** *(neu durch CR-02)* | Als Nutzer möchte ich den To-do-Manager in einer übersichtlichen Oberfläche im Browser bedienen. | Z-0 |
 
@@ -116,6 +116,15 @@ Als Nutzer möchte ich an überfällige und heute fällige Aufgaben erinnert wer
 - **AK-15.3** Gegeben eine Aufgabe ist heute fällig, wenn ich `todo liste` aufrufe, dann steht vor der Tabelle „Erinnerung: 1 Aufgabe ist fällig (0 überfällig, 1 heute fällig).“
 - **AK-15.4** Gegeben ich habe Systembenachrichtigungen erlaubt und eine Aufgabe „Mama anrufen“ ist heute fällig, wenn die Weboberfläche geöffnet ist, dann meldet sich das Betriebssystem mit einer Benachrichtigung, die „Mama anrufen“ nennt, an diesem Tag aber nur einmal.
 - **AK-15.5** Gegeben ich habe Benachrichtigungen nicht erlaubt oder JavaScript ist abgeschaltet, wenn ich die Weboberfläche benutze, dann funktionieren alle Funktionen wie bisher und der Hinweis aus AK-15.1 erscheint trotzdem.
+
+**US-16 – Per E-Mail an fällige Aufgaben erinnert werden** *(neu durch CR-04)*
+Als Nutzer möchte ich eine E-Mail mit meinen fälligen Aufgaben bekommen, um auch erinnert zu werden, wenn der To-do-Manager nicht geöffnet ist.
+
+- **AK-16.1** Gegeben die Mail-Einstellungen sind vollständig, heute ist der 10.12.2026 und eine Aufgabe ist überfällig, eine heute fällig, wenn ich `todo erinnern --mail` aufrufe, dann wird eine E-Mail mit dem Betreff „To-do-Manager: 2 Aufgaben fällig (10.12.2026)“ gesendet, die beide Titel mit Frist nennt, und das System meldet, an welche Adresse sie ging.
+- **AK-16.2** Gegeben keine Aufgabe ist fällig, wenn ich `todo erinnern --mail` aufrufe, dann wird keine E-Mail gesendet und das System meldet „Keine fälligen Aufgaben. Es wurde keine E-Mail gesendet.“
+- **AK-16.3** Gegeben die Umgebungsvariable `TODO_MAIL_PASSWORT` fehlt, wenn ich `todo erinnern --mail` aufrufe, dann nennt die Fehlermeldung `TODO_MAIL_PASSWORT`, es wird keine E-Mail gesendet und der Exit-Code ist 1.
+- **AK-16.4** Gegeben der Mailserver lehnt die Anmeldung ab, wenn ich `todo erinnern --mail` aufrufe, dann meldet das System „E-Mail konnte nicht gesendet werden“ mit der Ursache, der Exit-Code ist 1 und das Passwort erscheint in keiner Ausgabe.
+- **AK-16.5** Gegeben eine Aufgabe ist fällig, wenn ich `todo erinnern` ohne `--mail` aufrufe, dann zeigt das System die fälligen Aufgaben im Terminal und sendet keine E-Mail.
 
 ### EP-04 Daten sichern
 

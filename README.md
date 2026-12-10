@@ -99,6 +99,7 @@ Alternativ startet das Programm mit `todo` (oder `python -m todo_manager`). Jede
 | `liste [--status STATUS] [--prioritaet PRIORITÄT] [--sortieren {frist,prioritaet}]` | Aufgaben als Tabelle, gefiltert und sortiert | `todo liste --status offen --sortieren frist` |
 | `zeigen ID` | eine Aufgabe mit allen Feldern | `todo zeigen 1` |
 | `loeschen ID` | Aufgabe löschen, nur nach Bestätigung mit „j“ | `todo loeschen 1` |
+| `erinnern [--mail]` | fällige Aufgaben anzeigen; mit `--mail` per E-Mail senden (CR-04) | `todo erinnern --mail` |
 
 Priorität und Status dürfen groß oder klein geschrieben werden. Texte mit Leerzeichen gehören in Anführungszeichen. Die Hilfe zeigt `todo --help` bzw. `todo BEFEHL --help`.
 
@@ -110,6 +111,7 @@ Aufgabe 1 angelegt.
 > todo neu Einkaufen -f 05.12.2026
 Aufgabe 2 angelegt.
 > todo liste
+Erinnerung: 1 Aufgabe ist fällig (1 überfällig, 0 heute fällig).
 ID | Titel          | Priorität | Frist                 | Status
 ---+----------------+-----------+-----------------------+-------
  1 | Steuer abgeben | hoch      | 31.07.2027            | offen
@@ -123,3 +125,44 @@ $env:TODO_MANAGER_FILE = "$env:TEMP\todo-test.json"
 ```
 
 **Exit-Codes:** 0 = Erfolg, 1 = fachlicher Fehler (z. B. unbekannte ID, ungültige Frist), 2 = falsche Befehlssyntax.
+
+## Erinnerung per E-Mail
+
+`todo erinnern --mail` sendet eine E-Mail mit allen überfälligen und heute fälligen Aufgaben (nur Titel, Art und Frist, keine Beschreibung). Ist nichts fällig, wird keine E-Mail gesendet. Gesendet wird nur verschlüsselt ([ADR-008](docs/architecture/adr/ADR-008-e-mail-mit-smtplib.md)).
+
+> **Datenschutz:** Die Titel der fälligen Aufgaben gehen dabei an deinen Mail-Anbieter. Das ist die einzige Funktion, die Daten den Rechner verlassen lässt (NFR-05), und sie läuft nur, wenn du sie aufrufst.
+
+**1. Mail-Einstellungen eintragen** (einmalig). Die Werte stehen in Umgebungsvariablen deines Windows-Kontos, nie in einer Datei des Projekts:
+
+| Variable | Bedeutung | Beispiel |
+|---|---|---|
+| `TODO_MAIL_SERVER` | SMTP-Server deines Anbieters | `smtp.gmail.com` |
+| `TODO_MAIL_PORT` | optional; 587 (STARTTLS, Standard) oder 465 (SSL) | `587` |
+| `TODO_MAIL_BENUTZER` | deine Mail-Adresse, zugleich Absender | `name@gmail.com` |
+| `TODO_MAIL_PASSWORT` | Passwort; **bei Gmail ein App-Passwort**, nicht das normale Passwort | – |
+| `TODO_MAIL_AN` | optional; Empfänger, sonst an dich selbst | `name@gmail.com` |
+
+```powershell
+[Environment]::SetEnvironmentVariable("TODO_MAIL_SERVER", "smtp.gmail.com", "User")
+[Environment]::SetEnvironmentVariable("TODO_MAIL_BENUTZER", "name@gmail.com", "User")
+[Environment]::SetEnvironmentVariable("TODO_MAIL_PASSWORT", (Read-Host "App-Passwort"), "User")
+```
+
+`Read-Host` fragt das Passwort ab, damit es nicht in der Befehlshistorie steht. Danach ein **neues** Terminal öffnen, damit die Variablen gelten. Bei Gmail braucht das Konto die Bestätigung in zwei Schritten; das App-Passwort legst du unter „Google-Konto → Sicherheit → App-Passwörter“ an und kannst es dort jederzeit widerrufen.
+
+**2. Ausprobieren:**
+
+```powershell
+todo erinnern --mail
+```
+
+Ausgabe z. B. `Erinnerung per E-Mail an name@gmail.com gesendet (2 fällig).` Fehlt eine Einstellung, nennt die Meldung die fehlende Variable.
+
+**3. Täglich automatisch** (optional), z. B. jeden Morgen um 8 Uhr über die Windows-Aufgabenplanung:
+
+```powershell
+$todo = (Get-Command todo).Source
+schtasks /Create /SC DAILY /ST 08:00 /TN "To-do-Manager Erinnerung" /TR "`"$todo`" erinnern --mail"
+```
+
+Die Aufgabe läuft, wenn du an Windows angemeldet bist. Entfernen mit `schtasks /Delete /TN "To-do-Manager Erinnerung"`.
