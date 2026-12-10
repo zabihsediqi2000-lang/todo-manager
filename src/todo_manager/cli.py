@@ -304,11 +304,19 @@ class CommandLineInterface:
         self._print(f"Status von Aufgabe {task.id}: {task.status.value}.")
 
     def _cmd_list(self, args: argparse.Namespace) -> None:
-        """UC-05, UC-07, UC-08: Tabelle ausgeben, gefiltert und sortiert."""
+        """UC-05, UC-07, UC-08, UC-10: Erinnerung und Tabelle, gefiltert und sortiert."""
         status = Status.from_text(args.status) if args.status is not None else None
         priority = Priority.from_text(args.priority) if args.priority is not None else None
         sort_by = SortKey(args.sort_by) if args.sort_by is not None else None
         items = self._service.list_tasks(status, priority, sort_by)
+        overview = self._service.get_overview()
+        if overview.due:
+            # REQ-25, AK-15.3: Erinnerung vor der Tabelle, unabhängig vom Filter
+            verb = "Aufgabe ist" if overview.due == 1 else "Aufgaben sind"
+            self._print(
+                f"Erinnerung: {overview.due} {verb} fällig "
+                f"({overview.overdue} überfällig, {overview.due_today} heute fällig)."
+            )
         if items:
             self._print(self._format_table(items))
         elif status is None and priority is None:

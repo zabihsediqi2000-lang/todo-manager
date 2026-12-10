@@ -2,7 +2,8 @@
 
 Jede Funktion erzeugt eine vollständige HTML-Seite als Text. Alle Werte, die vom
 Nutzer stammen (Titel, Beschreibung, Eingaben), werden mit ``html.escape`` maskiert,
-damit eingegebener HTML-Code nie ausgeführt wird. Die Seiten brauchen kein JavaScript.
+damit eingegebener HTML-Code nie ausgeführt wird. Die Seiten brauchen kein JavaScript;
+die Datei ``erinnerung.js`` ergänzt nur die Systembenachrichtigung (ADR-007).
 """
 
 from __future__ import annotations
@@ -20,6 +21,8 @@ from todo_manager.model import (
     Status,
     Task,
     TaskInfo,
+    TaskOverview,
+    Urgency,
 )
 
 MISSING = "–"
@@ -29,6 +32,18 @@ OVERDUE_MARK = "ÜBERFÄLLIG"
 _PRIORITY_CLASS = {Priority.HIGH: "hoch", Priority.MEDIUM: "mittel", Priority.LOW: "niedrig"}
 _STATUS_CLASS = {Status.OPEN: "offen", Status.IN_PROGRESS: "arbeit", Status.DONE: "erledigt"}
 _SORT_LABELS = {"": "ID", SortKey.DUE.value: "Frist", SortKey.PRIORITY.value: "Priorität"}
+# Zeilenfarbe nach Dringlichkeit (REQ-23): rot = fällig, gelb = bald fällig
+_URGENCY_CLASS = {
+    Urgency.OVERDUE: "dringend",
+    Urgency.DUE_TODAY: "dringend",
+    Urgency.DUE_SOON: "bald",
+    Urgency.NONE: "",
+}
+_WEEKDAYS = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+_MONTHS = (
+    "Januar", "Februar", "März", "April", "Mai", "Juni",
+    "Juli", "August", "September", "Oktober", "November", "Dezember",
+)  # fmt: skip
 
 
 def format_date(value: date | None) -> str:
@@ -36,11 +51,36 @@ def format_date(value: date | None) -> str:
     return value.strftime("%d.%m.%Y") if value is not None else MISSING
 
 
+def long_date(value: date) -> str:
+    """Datum ausgeschrieben, z. B. „Donnerstag, 10. Dezember 2026“.
+
+    Eigene Namenslisten statt ``strftime("%A")``: Dessen Sprache hängt vom System ab.
+    """
+    return f"{_WEEKDAYS[value.weekday()]}, {value.day}. {_MONTHS[value.month - 1]} {value.year}"
+
+
+def relative_due(days: int) -> str:
+    """Frist relativ zu heute als Text (REQ-23), z. B. „morgen“ oder „seit 5 Tagen“."""
+    if days < -1:
+        return f"seit {-days} Tagen"
+    if days == -1:
+        return "seit 1 Tag"
+    if days == 0:
+        return "heute"
+    if days == 1:
+        return "morgen"
+    return f"in {days} Tagen"
+
+
 # --- Grundgerüst ----------------------------------------------------------------------
 
 
 def page(title: str, content: str) -> str:
-    """Vollständige HTML-Seite mit Kopfzeile und Stylesheet."""
+    """Vollständige HTML-Seite mit Kopfzeile, Stylesheet und Erinnerungsskript (ADR-007).
+
+    Das Skript ist auf jeder Seite eingebunden, damit die Benachrichtigung auch kommt,
+    während man eine Aufgabe bearbeitet. ``defer`` lädt es, ohne die Seite aufzuhalten.
+    """
     return f"""<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -48,6 +88,7 @@ def page(title: str, content: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} · To-do-Manager</title>
 <link rel="stylesheet" href="/static/style.css">
+<script src="/static/erinnerung.js" defer></script>
 </head>
 <body>
 <header class="kopf">
@@ -87,11 +128,35 @@ def _status_badge(status: Status) -> str:
 
 
 def _due_html(info: TaskInfo) -> str:
-    """Frist als TT.MM.JJJJ; überfällige Aufgaben mit Kennzeichen „ÜBERFÄLLIG“ (REQ-18)."""
+    """Frist als TT.MM.JJJJ mit relativer Angabe; „ÜBERFÄLLIG“ wenn überfällig (REQ-18, REQ-23).
+
+    Bei erledigten Aufgaben fehlt die relative Angabe: „seit 5 Tagen“ wäre dort irreführend.
+    """
     text = escape(format_date(info.task.due))
+    if info.days_until_due is not None and info.task.status is not Status.DONE:
+        text += f' <span class="relativ">{relative_due(info.days_until_due)}</span>'
     if info.is_overdue:
         return f'{text} <span class="badge ueberfaellig">{OVERDUE_MARK}</span>'
     return text
+
+
+def _check_mark(status: Status) -> str:
+    """Grüner Haken vor erledigten Aufgaben, sonst ein leerer Kreis (REQ-23, AK-14.5)."""
+    if status is Status.DONE:
+        return '<span class="haken" role="img" aria-label="erledigt">✓</span>'
+    return '<span class="kreis" aria-hidden="true"></span>'
+
+
+def _plural(count: int, singular: str, plural: str) -> str:
+    return f"{count} {singular if count == 1 else plural}"
+
+
+def reminder_text(overview: TaskOverview) -> str:
+    """Erinnerungstext (REQ-25, AK-15.1), z. B. „2 Aufgaben brauchen dich heute: …“."""
+    subject = _plural(overview.due, "Aufgabe braucht", "Aufgaben brauchen")
+    return (
+        f"{subject} dich heute: {overview.overdue} überfällig, {overview.due_today} heute fällig."
+    )
 
 
 # --- Formularfelder (Anlegen und Bearbeiten) --------------------------------------------
@@ -124,15 +189,17 @@ def _task_fields(values: Mapping[str, str]) -> str:
 
 def list_page(
     items: list[TaskInfo],
+    overview: TaskOverview,
     filters: Mapping[str, str],
     form: Mapping[str, str],
     success: str | None = None,
     error: str | None = None,
 ) -> str:
-    """Startseite: neue Aufgabe anlegen, filtern, sortieren, Liste (UC-01, UC-05, UC-07, UC-08).
+    """Startseite: Überblick, neue Aufgabe, Filter, Liste (UC-01, UC-05, UC-07, UC-08, UC-10).
 
     Args:
         items: Anzuzeigende Aufgaben, bereits gefiltert und sortiert.
+        overview: Kennzahlen und fällige Aufgaben über alle Aufgaben (REQ-24, REQ-25).
         filters: Aktuelle Filter- und Sortierwerte (``status``, ``prioritaet``, ``sortieren``).
         form: Eingaben im Formular „Neue Aufgabe“, z. B. nach einem Fehler.
         success: Erfolgsmeldung, z. B. „Aufgabe 3 angelegt.“
@@ -189,7 +256,58 @@ def list_page(
   {filter_form}
   {listing}
 </section>"""
-    return page("Aufgaben", _notice(success, "erfolg") + new_form + tasks)
+    content = _notice(success, "erfolg") + _overview_html(overview) + new_form + tasks
+    return page("Aufgaben", content)
+
+
+def _overview_html(overview: TaskOverview) -> str:
+    """Datum, Erinnerung und Kennzahlen über der Liste (REQ-24, REQ-25, REQ-26)."""
+    tiles = "".join(
+        f'<div class="kachel {kind}"><span class="zahl">{value}</span>'
+        f'<span class="bezeichnung">{label}</span></div>'
+        for kind, value, label in (
+            ("", overview.open, "Offen"),
+            ("rot" if overview.due else "", overview.due, "Fällig"),
+            ("gelb" if overview.due_soon else "", overview.due_soon, "Bald fällig"),
+            ("gruen", f"{overview.done} / {overview.total}", "Erledigt"),
+        )
+    )
+    progress = (
+        f'<progress class="fortschritt" value="{overview.done}" max="{overview.total}" '
+        f'aria-label="Erledigt: {overview.done} von {overview.total}"></progress>'
+        if overview.total
+        else ""
+    )
+    return f"""
+<section class="ueberblick">
+  <p class="datum">{long_date(overview.today)}</p>
+  {_reminder_html(overview)}
+  <div class="kacheln">{tiles}</div>
+  {progress}
+  <div class="benachrichtigung">
+    <button class="knopf klein" type="button" id="erinnerung-aktivieren" hidden>
+      🔔 Erinnerungen am Computer aktivieren</button>
+    <p class="tipp" id="erinnerung-zustand" hidden></p>
+  </div>
+</section>"""
+
+
+def _reminder_html(overview: TaskOverview) -> str:
+    """Erinnerungshinweis mit den fälligen Aufgaben, nur wenn es welche gibt (AK-15.2)."""
+    if not overview.due:
+        return ""
+    links = "".join(
+        f'<li><a class="faellig-link" href="/aufgaben/{info.task.id}">'
+        f"{escape(info.task.title)}</a> "
+        f'<span class="relativ">{relative_due(info.days_until_due or 0)}</span></li>'
+        for info in overview.due_tasks
+    )
+    return f"""
+  <div class="erinnerung" role="status">
+    <p class="erinnerung-text"><span class="glocke" aria-hidden="true">🔔</span>
+      {reminder_text(overview)}</p>
+    <ul class="faellig-liste">{links}</ul>
+  </div>"""
 
 
 def _list_row(info: TaskInfo, back: Mapping[str, str]) -> str:
@@ -200,8 +318,9 @@ def _list_row(info: TaskInfo, back: Mapping[str, str]) -> str:
         f'<input type="hidden" name="zurueck_{escape(k)}" value="{escape(v)}">'
         for k, v in back.items()
     )
-    row_class = ' class="erledigt"' if task.status is Status.DONE else ""
-    title_link = f'<a href="/aufgaben/{task.id}">{escape(task.title)}</a>'
+    css_class = "erledigt" if task.status is Status.DONE else _URGENCY_CLASS[info.urgency]
+    row_class = f' class="{css_class}"' if css_class else ""
+    title_link = f'{_check_mark(task.status)}<a href="/aufgaben/{task.id}">{escape(task.title)}</a>'
     return f"""
     <tr{row_class}>
       <td class="id" data-label="ID">{task.id}</td>

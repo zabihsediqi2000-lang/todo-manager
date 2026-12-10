@@ -1,5 +1,7 @@
 /* Design der Weboberfläche (CR-02): ruhige Flächen, klare Typografie, Farben nur mit Bedeutung.
-   Hell- und Dunkelmodus folgen der Einstellung des Betriebssystems. */
+   Hell- und Dunkelmodus folgen der Einstellung des Betriebssystems.
+   Farbsprache seit CR-03: Rot = fällig, Gelb = bald fällig, Grün = erledigt.
+   Prioritäten nutzen deshalb Lila, Blau und Grau, damit „hoch“ nicht wie „fällig“ aussieht. */
 
 :root {
   --hintergrund: #f4f5f9;
@@ -17,6 +19,10 @@
   --warnung: #b45309;
   --warnung-zart: #fdf3e3;
   --neutral-zart: #eef0f4;
+  --lila: #7e22ce;
+  --lila-zart: #f5ecfe;
+  --blau: #1d4ed8;
+  --blau-zart: #e8effe;
   --radius: 14px;
   --schatten: 0 1px 2px rgb(16 24 40 / 6%), 0 4px 16px rgb(16 24 40 / 6%);
   color-scheme: light dark;
@@ -39,6 +45,10 @@
     --warnung: #fbbf24;
     --warnung-zart: #352a12;
     --neutral-zart: #252a36;
+    --lila: #d8b4fe;
+    --lila-zart: #2f1f45;
+    --blau: #93c5fd;
+    --blau-zart: #1b2a47;
     --schatten: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
   }
 }
@@ -247,8 +257,8 @@ input:focus, select:focus, textarea:focus {
   white-space: nowrap;
 }
 
-.prio-hoch { background: var(--gefahr-zart); color: var(--gefahr); }
-.prio-mittel { background: var(--warnung-zart); color: var(--warnung); }
+.prio-hoch { background: var(--lila-zart); color: var(--lila); }
+.prio-mittel { background: var(--blau-zart); color: var(--blau); }
 .prio-niedrig { background: var(--neutral-zart); color: var(--text-leise); }
 .status-offen { background: var(--akzent-zart); color: var(--akzent); }
 .status-arbeit { background: var(--warnung-zart); color: var(--warnung); }
@@ -288,6 +298,34 @@ input:focus, select:focus, textarea:focus {
 .tabelle tr.erledigt td.titel a { color: var(--text-leise); text-decoration: line-through; }
 .tabelle .id { width: 48px; color: var(--text-leise); font-variant-numeric: tabular-nums; }
 
+/* Dringlichkeit (CR-03, REQ-23): farbiger Streifen links und zarte Fläche */
+.tabelle tr.dringend { background: var(--gefahr-zart); }
+.tabelle tr.dringend td:first-child { box-shadow: inset 4px 0 0 var(--gefahr); }
+.tabelle tr.bald { background: var(--warnung-zart); }
+.tabelle tr.bald td:first-child { box-shadow: inset 4px 0 0 var(--warnung); }
+.tabelle tr.erledigt td:first-child { box-shadow: inset 4px 0 0 var(--erfolg); }
+.tabelle tr.dringend:hover, .tabelle tr.bald:hover { filter: brightness(0.98); }
+
+.relativ { color: var(--text-leise); font-size: 13px; }
+tr.dringend .relativ { color: var(--gefahr); font-weight: 650; }
+tr.bald .relativ { color: var(--warnung); font-weight: 650; }
+
+/* Grüner Haken vor erledigten Aufgaben, leerer Kreis vor offenen (AK-14.5) */
+.haken, .kreis {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 50%;
+  vertical-align: -4px;
+}
+
+.haken { background: var(--erfolg); color: #fff; font-size: 12px; font-weight: 800; }
+.kreis { border: 2px solid var(--linie); }
+tr.dringend .kreis { border-color: var(--gefahr); }
+tr.bald .kreis { border-color: var(--warnung); }
+
 .inline { display: flex; gap: 6px; align-items: center; }
 .inline select { width: auto; padding: 5px 8px; font-size: 13px; border-radius: 8px; }
 
@@ -302,6 +340,85 @@ input:focus, select:focus, textarea:focus {
   color: var(--text-leise);
   text-align: center;
 }
+
+/* --- Überblick über der Liste (CR-03, REQ-24, REQ-25) --- */
+
+.ueberblick { display: grid; gap: 14px; }
+
+.datum {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--akzent), var(--lila));
+  background-clip: text;
+  color: transparent;
+}
+
+.kacheln {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.kachel {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  background: var(--flaeche);
+  box-shadow: var(--schatten);
+}
+
+.kachel .zahl { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kachel .bezeichnung { color: var(--text-leise); font-size: 13px; font-weight: 600; }
+.kachel.rot { background: var(--gefahr-zart); border-color: var(--gefahr); }
+.kachel.rot .zahl { color: var(--gefahr); }
+.kachel.gelb { background: var(--warnung-zart); border-color: var(--warnung); }
+.kachel.gelb .zahl { color: var(--warnung); }
+.kachel.gruen .zahl { color: var(--erfolg); }
+
+.fortschritt {
+  width: 100%;
+  height: 8px;
+  border: none;
+  border-radius: 999px;
+  background: var(--neutral-zart);
+  overflow: hidden;
+  appearance: none;
+}
+
+.fortschritt::-webkit-progress-bar { background: var(--neutral-zart); }
+.fortschritt::-webkit-progress-value { background: var(--erfolg); border-radius: 999px; }
+.fortschritt::-moz-progress-bar { background: var(--erfolg); border-radius: 999px; }
+
+.erinnerung {
+  padding: 14px 18px;
+  border: 1px solid var(--gefahr);
+  border-radius: var(--radius);
+  background: var(--gefahr-zart);
+  color: var(--gefahr);
+}
+
+.erinnerung-text { margin: 0; font-weight: 650; }
+.faellig-liste { margin: 8px 0 0; padding-left: 30px; }
+.faellig-liste a { color: inherit; font-weight: 600; }
+.faellig-liste .relativ { color: inherit; }
+
+.glocke { display: inline-block; margin-right: 6px; animation: laeuten 2.4s ease-in-out 2; }
+
+@keyframes laeuten {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30%, 50% { transform: rotate(14deg); }
+  20%, 40% { transform: rotate(-14deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glocke { animation: none; }
+}
+
+.benachrichtigung .tipp { margin: 0; }
 
 /* --- Detailansicht --- */
 
@@ -327,6 +444,7 @@ input:focus, select:focus, textarea:focus {
 
 @media (max-width: 720px) {
   .raster { grid-template-columns: 1fr; }
+  .kacheln { grid-template-columns: repeat(2, 1fr); }
   .tabelle thead { display: none; }
   .tabelle, .tabelle tbody, .tabelle tr, .tabelle td { display: block; width: 100%; }
   .tabelle tr { padding: 10px 0; border-bottom: 1px solid var(--linie); }

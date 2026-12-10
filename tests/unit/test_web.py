@@ -5,6 +5,7 @@
 Die Tests folgen den Akzeptanzkriterien wie die Tests der Kommandozeile.
 """
 
+import json
 import re
 from datetime import date
 
@@ -268,7 +269,7 @@ def test_details_show_all_fields_ak_12_1():
     )
     page = text(browser.get("/aufgaben/1").body)
     assert "ID 1 Titel Steuer abgeben Beschreibung Belege liegen im Ordner" in page
-    assert "Priorität hoch Frist 31.07.2027 Status offen" in page
+    assert "Priorität hoch Frist 31.07.2027 in 233 Tagen Status offen" in page  # REQ-23
 
 
 def test_details_missing_values_as_dash_ak_12_2():
@@ -421,6 +422,151 @@ def test_delete_unknown_id_req_08():
     assert "Aufgabe mit ID 7 nicht gefunden." in response.body
 
 
+# --- Dringende Aufgaben und Erinnerung (CR-03, US-14, US-15) -------------------------------
+
+# Beispiel aus AK-14.6, heute ist der 10.12.2026
+CR03_TASKS = [
+    Task(1, "Steuer abgeben", due=date(2026, 12, 5)),
+    Task(2, "Zimmer aufräumen", due=date(2026, 12, 1), status=Status.DONE),
+    Task(3, "Einkaufen", due=date(2026, 12, 13)),
+    Task(4, "Hausarbeit", due=date(2026, 12, 14)),
+    Task(5, "Mama anrufen", due=TODAY),
+    Task(6, "Lesen"),
+    Task(7, "Bewerbung", due=date(2026, 12, 11)),
+]
+
+
+def row(html: str, task_id: int) -> str:
+    """HTML einer Tabellenzeile; die ID steht in der ersten Zelle."""
+    match = re.search(
+        rf'<tr[^>]*>\s*<td class="id" data-label="ID">{task_id}</td>.*?</tr>', html, re.S
+    )
+    assert match, f"Zeile {task_id} fehlt"
+    return match.group(0)
+
+
+def test_due_today_is_red_with_text_heute_ak_14_1():
+    html = row(Browser(CR03_TASKS).get("/").body, 5)
+    assert html.startswith('<tr class="dringend">')
+    assert '<span class="relativ">heute</span>' in html
+
+
+@pytest.mark.parametrize(("task_id", "relative"), [(7, "morgen"), (3, "in 3 Tagen")])
+def test_due_soon_is_yellow_ak_14_2(task_id, relative):
+    html = row(Browser(CR03_TASKS).get("/").body, task_id)
+    assert html.startswith('<tr class="bald">')
+    assert f'<span class="relativ">{relative}</span>' in html
+
+
+def test_later_due_is_not_colored_ak_14_3():
+    html = row(Browser(CR03_TASKS).get("/").body, 4)
+    assert html.startswith("<tr>")
+    assert '<span class="relativ">in 4 Tagen</span>' in html
+
+
+def test_overdue_is_red_with_mark_and_days_ak_14_4():
+    html = row(Browser(CR03_TASKS).get("/").body, 1)
+    assert html.startswith('<tr class="dringend">')
+    assert '<span class="relativ">seit 5 Tagen</span>' in html
+    assert "ÜBERFÄLLIG" in html
+
+
+def test_one_day_overdue_uses_singular():
+    html = row(Browser([Task(1, "A", due=date(2026, 12, 9))]).get("/").body, 1)
+    assert '<span class="relativ">seit 1 Tag</span>' in html
+
+
+def test_done_task_has_green_check_and_no_warning_ak_14_5():
+    html = row(Browser(CR03_TASKS).get("/").body, 2)
+    assert html.startswith('<tr class="erledigt">')
+    assert '<span class="haken" role="img" aria-label="erledigt">✓</span>' in html
+    assert "relativ" not in html
+    assert "ÜBERFÄLLIG" not in html
+
+
+def test_open_task_has_no_check():
+    assert "haken" not in row(Browser(CR03_TASKS).get("/").body, 6)
+
+
+def test_overview_counts_ignore_filter_ak_14_6():
+    page = text(Browser(CR03_TASKS).get("/?status=erledigt").body)
+    assert "6 Offen 2 Fällig 2 Bald fällig 1 / 7 Erledigt" in page
+    assert '<progress class="fortschritt" value="1" max="7"' in Browser(CR03_TASKS).get("/").body
+
+
+def test_overview_shows_long_date():
+    assert "Donnerstag, 10. Dezember 2026" in Browser().get("/").body
+
+
+def test_empty_list_has_no_progress_bar():
+    assert "<progress" not in Browser().get("/").body
+
+
+def test_reminder_lists_due_tasks_ak_15_1():
+    body = Browser(CR03_TASKS).get("/").body
+    assert "2 Aufgaben brauchen dich heute: 1 überfällig, 1 heute fällig." in text(body)
+    assert re.findall(r'<a class="faellig-link" href="/aufgaben/(\d+)">', body) == ["1", "5"]
+
+
+def test_reminder_singular():
+    body = Browser([Task(1, "Mama anrufen", due=TODAY)]).get("/").body
+    assert "1 Aufgabe braucht dich heute: 0 überfällig, 1 heute fällig." in text(body)
+
+
+def test_no_reminder_without_due_tasks_ak_15_2():
+    body = Browser([Task(1, "Später", due=date(2026, 12, 20))]).get("/").body
+    assert 'class="erinnerung"' not in body
+
+
+def test_reminder_escapes_title():
+    body = Browser([Task(1, "<script>x</script>", due=TODAY)]).get("/").body
+    assert "<script>x" not in body
+    assert "&lt;script&gt;x&lt;/script&gt;" in body
+
+
+def test_reminder_json_for_notifications_req_26():
+    response = Browser(CR03_TASKS).get("/erinnerungen")
+    assert response.status == 200
+    assert response.content_type.startswith("application/json")
+    assert response.headers["Cache-Control"] == "no-store"
+    assert json.loads(response.body) == {
+        "datum": "2026-12-10",
+        "faellig": [
+            {"id": 1, "titel": "Steuer abgeben", "art": "überfällig", "frist": "05.12.2026"},
+            {"id": 5, "titel": "Mama anrufen", "art": "heute fällig", "frist": "10.12.2026"},
+        ],
+    }
+
+
+def test_reminder_json_without_due_tasks():
+    assert json.loads(Browser().get("/erinnerungen").body)["faellig"] == []
+
+
+def test_every_page_loads_reminder_script_but_works_without_it_ak_15_5():
+    browser = Browser([Task(1, "A")])
+    for target in ("/", "/aufgaben/1", "/aufgaben/1/bearbeiten"):
+        assert '<script src="/static/erinnerung.js" defer></script>' in browser.get(target).body
+    # Kein eingebetteter Code: alles läuft über Formulare und Links
+    assert "onclick" not in browser.get("/").body
+
+
+def test_activate_button_is_hidden_until_script_runs():
+    body = Browser().get("/").body
+    assert 'id="erinnerung-aktivieren" hidden' in body
+
+
+def test_reminder_script_is_served():
+    response = Browser().get("/static/erinnerung.js")
+    assert response.status == 200
+    assert response.content_type.startswith("text/javascript")
+    assert 'fetch("/erinnerungen"' in response.body
+    assert "localStorage" in response.body
+
+
+def test_other_static_files_are_not_served():
+    assert Browser().get("/static/geheim.txt").status == 404
+
+
 # --- Sonstiges ----------------------------------------------------------------------------
 
 
@@ -441,7 +587,7 @@ def test_done_task_strikes_through_only_title_not_buttons():
     browser = Browser([Task(1, "Fertig", status=Status.DONE)])
     body = browser.get("/").body
     assert '<tr class="erledigt">' in body
-    assert '<td class="titel" data-label="Titel"><a href="/aufgaben/1">Fertig</a>' in body
+    assert '<a href="/aufgaben/1">Fertig</a>' in body  # nur der Titel-Link wird durchgestrichen
     css = browser.get("/static/style.css").body
     strike_rules = [line for line in css.splitlines() if "line-through" in line]
     assert strike_rules == [

@@ -290,6 +290,7 @@ def test_list_shows_table_sorted_by_id_ak_07_1():
     )
     assert terminal.run("liste") == 0
     assert terminal.stdout == (
+        "Erinnerung: 1 Aufgabe ist fällig (1 überfällig, 0 heute fällig).\n"  # AK-15.3
         "ID | Titel          | Priorität | Frist                 | Status\n"
         "---+----------------+-----------+-----------------------+---------------\n"
         " 1 | Steuer abgeben | hoch      | 31.07.2027            | offen\n"
@@ -317,8 +318,37 @@ def test_list_with_filter_without_match():
 
 
 def rows(terminal: Terminal) -> list[str]:
-    """Titel der Tabellenzeilen in der angezeigten Reihenfolge."""
-    return [line.split(" | ")[1].strip() for line in terminal.stdout.splitlines()[2:]]
+    """Titel der Tabellenzeilen in der angezeigten Reihenfolge (ohne Erinnerungszeile)."""
+    lines = [line for line in terminal.stdout.splitlines() if not line.startswith("Erinnerung:")]
+    return [line.split(" | ")[1].strip() for line in lines[2:]]
+
+
+# --- Erinnerung (CR-03, AK-15.3) ----------------------------------------------------------
+
+
+def test_list_reminds_of_due_task_ak_15_3():
+    terminal = Terminal([Task(1, "Mama anrufen", due=TODAY), Task(2, "Später")])
+    terminal.run("liste")
+    assert terminal.stdout.splitlines()[0] == (
+        "Erinnerung: 1 Aufgabe ist fällig (0 überfällig, 1 heute fällig)."
+    )
+
+
+def test_list_reminder_plural_and_independent_of_filter():
+    terminal = Terminal(
+        [Task(1, "A", due=TODAY), Task(2, "B", due=date(2026, 12, 1)), Task(3, "C")]
+    )
+    terminal.run("liste", "--prioritaet", "hoch")
+    assert terminal.stdout == (
+        "Erinnerung: 2 Aufgaben sind fällig (1 überfällig, 1 heute fällig).\n"
+        "Keine Aufgaben passend zum Filter.\n"
+    )
+
+
+def test_list_without_due_tasks_has_no_reminder():
+    terminal = Terminal([Task(1, "Morgen", due=date(2026, 12, 11))])
+    terminal.run("liste")
+    assert "Erinnerung" not in terminal.stdout
 
 
 def test_list_filter_by_status_ak_08_1():
