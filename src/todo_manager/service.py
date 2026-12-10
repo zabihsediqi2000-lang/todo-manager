@@ -20,6 +20,8 @@ from todo_manager.model import (
     Task,
     TaskCollection,
     TaskInfo,
+    TaskOverview,
+    Urgency,
 )
 
 # --- Schnittstellen (ADR-004) ---------------------------------------------------------
@@ -236,6 +238,35 @@ class TaskService:
         today = self._clock.today()
         return [self._info(task, today) for task in tasks]
 
+    def get_overview(self) -> TaskOverview:
+        """Liefert Kennzahlen über alle Aufgaben und die fälligen Aufgaben (CR-03).
+
+        Die Zahlen gelten für alle gespeicherten Aufgaben, unabhängig von Filtern (REQ-24).
+        Die fälligen Aufgaben sind die Grundlage für Hinweis und Benachrichtigung
+        (REQ-25, REQ-26, UC-10).
+
+        Raises:
+            StorageError: Wenn das Laden scheitert.
+        """
+        today = self._clock.today()
+        infos = [self._info(task, today) for task in self._repository.load().all()]
+        counts = {urgency: 0 for urgency in Urgency}
+        for info in infos:
+            counts[info.urgency] += 1
+        due_tasks = sorted(
+            (info for info in infos if info.urgency.is_due),
+            key=lambda info: (info.task.due, info.task.id),
+        )
+        return TaskOverview(
+            today=today,
+            total=len(infos),
+            done=sum(1 for info in infos if info.task.status is Status.DONE),
+            overdue=counts[Urgency.OVERDUE],
+            due_today=counts[Urgency.DUE_TODAY],
+            due_soon=counts[Urgency.DUE_SOON],
+            due_tasks=tuple(due_tasks),
+        )
+
     # --- Hilfsoperationen ---------------------------------------------------------------
 
     def _change(self, task_id: int, changes: dict[str, Any]) -> Task:
@@ -248,5 +279,5 @@ class TaskService:
 
     @staticmethod
     def _info(task: Task, today: date) -> TaskInfo:
-        """Verbindet eine Aufgabe mit der Angabe, ob sie heute überfällig ist (REQ-18)."""
-        return TaskInfo(task, task.is_overdue(today))
+        """Verbindet eine Aufgabe mit ihren Angaben für heute (REQ-18, REQ-23)."""
+        return TaskInfo.of(task, today)

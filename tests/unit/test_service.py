@@ -21,6 +21,7 @@ from todo_manager.model import (
     Task,
     TaskInfo,
     TaskNotFoundError,
+    Urgency,
     ValidationError,
 )
 from todo_manager.service import TaskService
@@ -122,7 +123,9 @@ def test_get_task_with_unknown_id_raises_req_08():
 def test_get_task_info_marks_overdue_task_req_21():
     task = Task(1, "Einkaufen", due=date(2026, 12, 9))
     service, _ = make_service([task])
-    assert service.get_task_info(1) == TaskInfo(task, is_overdue=True)
+    info = service.get_task_info(1)
+    assert info.task == task
+    assert info.is_overdue is True
 
 
 def test_get_task_info_with_unknown_id_raises_req_08():
@@ -317,6 +320,58 @@ def test_list_tasks_done_task_with_past_due_is_not_overdue_req_18():
 def test_list_tasks_does_not_save():
     service, repository = make_service(LIST_TASKS)
     service.list_tasks(status=Status.OPEN, sort_by=SortKey.PRIORITY)
+    assert repository.save_count == 0
+
+
+def test_list_tasks_adds_urgency_and_days_req_23():
+    service, _ = make_service([Task(1, "Mama anrufen", due=TODAY), Task(2, "Ohne Frist")])
+    first, second = service.list_tasks()
+    assert (first.urgency, first.days_until_due) == (Urgency.DUE_TODAY, 0)
+    assert (second.urgency, second.days_until_due) == (Urgency.NONE, None)
+
+
+# --- Kennzahlen und Erinnerung (CR-03, UC-10) -----------------------------------------------
+
+# Beispiel aus AK-14.6: 7 Aufgaben, heute ist der 10.12.2026
+OVERVIEW_TASKS = [
+    Task(1, "Steuer abgeben", due=date(2026, 12, 5)),  # überfällig
+    Task(2, "Zimmer aufräumen", due=date(2026, 12, 1), status=Status.DONE),  # erledigt
+    Task(3, "Einkaufen", due=date(2026, 12, 12)),  # bald fällig
+    Task(4, "Hausarbeit", due=date(2026, 12, 18)),  # später
+    Task(5, "Mama anrufen", due=TODAY, status=Status.IN_PROGRESS),  # heute fällig
+    Task(6, "Lesen"),  # ohne Frist
+    Task(7, "Bewerbung", due=date(2026, 12, 11)),  # bald fällig
+]
+
+
+def test_overview_counts_all_tasks_ak_14_6():
+    overview = make_service(OVERVIEW_TASKS)[0].get_overview()
+    assert overview.today == TODAY
+    assert (overview.total, overview.done, overview.open) == (7, 1, 6)
+    assert (overview.overdue, overview.due_today, overview.due) == (1, 1, 2)
+    assert overview.due_soon == 2
+
+
+def test_overview_lists_due_tasks_oldest_first_ak_15_1():
+    overview = make_service(OVERVIEW_TASKS)[0].get_overview()
+    assert [info.task.id for info in overview.due_tasks] == [1, 5]
+    assert [info.urgency for info in overview.due_tasks] == [Urgency.OVERDUE, Urgency.DUE_TODAY]
+
+
+def test_overview_without_due_tasks_ak_15_2():
+    overview = make_service([Task(1, "Später", due=date(2026, 12, 20))])[0].get_overview()
+    assert overview.due == 0
+    assert overview.due_tasks == ()
+
+
+def test_overview_of_empty_list():
+    overview = make_service()[0].get_overview()
+    assert (overview.total, overview.done, overview.due, overview.due_soon) == (0, 0, 0, 0)
+
+
+def test_overview_does_not_save():
+    service, repository = make_service(OVERVIEW_TASKS)
+    service.get_overview()
     assert repository.save_count == 0
 
 

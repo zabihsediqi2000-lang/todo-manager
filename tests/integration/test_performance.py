@@ -51,8 +51,10 @@ def seconds(action) -> float:
 @pytest.mark.parametrize("argv", [["liste"], ["liste", "--sortieren", "frist"]])
 def test_cli_lists_1000_tasks_within_one_second_nfr_01(data_file, capsys, argv):
     duration = seconds(lambda: main(argv))
-    output = capsys.readouterr().out
-    assert output.count("\n") == TASK_COUNT + 2  # Kopfzeile, Trennlinie, 1.000 Zeilen
+    lines = capsys.readouterr().out.splitlines()
+    # Die Erinnerungszeile (CR-03) hängt vom echten Datum ab und wird nicht mitgezählt
+    table = [line for line in lines if not line.startswith("Erinnerung:")]
+    assert len(table) == TASK_COUNT + 2  # Kopfzeile, Trennlinie, 1.000 Zeilen
     assert duration <= LIMIT_SECONDS, f"{duration:.3f} s"
 
 

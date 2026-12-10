@@ -6,14 +6,18 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 ## [Unreleased]
 
 ### Hinzugefügt
+- CR-03 Dringende Aufgaben hervorheben und erinnern (#68): Weboberfläche mit roten (fällig) und gelben (bald fällig) Zeilen, grünem Haken bei erledigten Aufgaben, Frist als Text („morgen“, „seit 5 Tagen“), Datum, Kennzahlen mit Fortschrittsbalken und Erinnerungshinweis; Systembenachrichtigung über den Browser (`static/erinnerung.js`, Abfrage `/erinnerungen`, ADR-007); Erinnerungszeile bei `todo liste`. Anforderungen US-14, US-15, UC-10, REQ-23 bis REQ-26, Glossar, Impact-Analyse, Klassendiagramm, Akzeptanztests TC-39 bis TC-49 und M-07/M-08, Traceability
 - Reflexion `docs/reflexion.md` (Stand 09.12.2026): was gut lief, was ich anders machen würde, Erfahrung mit KI, hilfreichste Artefakte; Ergänzung um den Benutzbarkeitstest folgt (#60)
 
 ### Geändert
+- Prioritäten in der Weboberfläche in Lila, Blau und Grau statt Rot und Gelb, weil Rot jetzt „fällig“ bedeutet (#68)
+- Content-Security-Policy erlaubt Skripte und Abfragen vom eigenen Server (`script-src 'self'; connect-src 'self'`); ADR-006 entsprechend vermerkt (#68)
 - CR-02 ehrlich eingeordnet: Die Bedienung im Browser ist eine Entscheidung des Entwicklers, keine schriftliche Vorgabe des Lehrenden (in Aufgabenstellung und Kursunterlagen nicht zu finden). Angepasst in Change Request, RB-05, Priorisierung, ADR-006 und Entwurfsprinzipien (#54)
 - Veraltete Angaben auf Stand 09.12.2026 gebracht: Anzahl der Epics, User Stories und Anforderungen in der Übersicht, Spalte „Stand“ im Change Request, Nachweise in der NFR-Zuordnung, NFR-08 in der Priorisierung (#58)
 - Traceability-Matrix auf Stand 10.12.2026: Regressionstests der Fehler #43, #45, #49 und #62 in den betroffenen Zeilen, Ergebnis des Benutzbarkeitstests bei NFR-03 (#66)
 
 ### Behoben
+- Weboberfläche auf schmalen Bildschirmen: die ID stand unter ihrem Etikett statt daneben; beim Browsertest M-08 gefunden (#68)
 - Weboberfläche: Die Frist ist jetzt ein Textfeld „Frist (TT.MM.JJJJ)“ statt des Datumsfelds des Browsers, das bei englischer Spracheinstellung Tag und Monat vertauschen ließ; gefunden im Benutzbarkeitstest (#62)
 
 ## [0.3.0] – 2026-12-09

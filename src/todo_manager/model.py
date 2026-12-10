@@ -16,6 +16,8 @@ from pathlib import Path
 # Glossar „Titel“ / „Beschreibung“; auch für Hilfetexte verwendet (DRY)
 MAX_TITLE_LENGTH = 100
 MAX_DESCRIPTION_LENGTH = 500
+# Glossar „Bald fällig“: Frist 1 bis 3 Tage nach dem aktuellen Datum (CR-03)
+DUE_SOON_DAYS = 3
 
 
 # --- Ausnahmen (Detailentwurf 1.2) -------------------------------------------
@@ -141,6 +143,23 @@ class SortKey(Enum):
     PRIORITY = "prioritaet"
 
 
+class Urgency(Enum):
+    """Dringlichkeit einer Aufgabe an einem Tag (Glossar, CR-03, REQ-23).
+
+    Die Reihenfolge der Elemente ist die Rangfolge: am dringendsten zuerst.
+    """
+
+    OVERDUE = "überfällig"
+    DUE_TODAY = "heute fällig"
+    DUE_SOON = "bald fällig"
+    NONE = "nicht dringend"  # keine Frist, Frist später als bald oder erledigt
+
+    @property
+    def is_due(self) -> bool:
+        """``True`` für „fällig“ im Sinne des Glossars: überfällig oder heute fällig."""
+        return self in (Urgency.OVERDUE, Urgency.DUE_TODAY)
+
+
 # --- Aufgabe --------------------------------------------------------------------
 
 
@@ -199,22 +218,96 @@ class Task:
             ``True``, wenn eine Frist gesetzt ist, sie vor ``today`` liegt und die Aufgabe
             nicht erledigt ist.
         """
-        return self.due is not None and self.due < today and self.status is not Status.DONE
+        return self.urgency(today) is Urgency.OVERDUE
+
+    def days_until_due(self, today: date) -> int | None:
+        """Tage von ``today`` bis zur Frist: negativ = vorbei, 0 = heute, ``None`` = keine Frist."""
+        return (self.due - today).days if self.due is not None else None
+
+    def urgency(self, today: date) -> Urgency:
+        """Bestimmt die Dringlichkeit nach dem Glossar (überfällig, heute fällig, bald fällig).
+
+        Args:
+            today: Das heutige Datum.
+
+        Returns:
+            ``Urgency.NONE`` für erledigte Aufgaben und Aufgaben ohne Frist, sonst die Stufe
+            nach der Zahl der Tage bis zur Frist (bald fällig: 1 bis ``DUE_SOON_DAYS``).
+        """
+        days = self.days_until_due(today)
+        if days is None or self.status is Status.DONE:
+            return Urgency.NONE
+        if days < 0:
+            return Urgency.OVERDUE
+        if days == 0:
+            return Urgency.DUE_TODAY
+        if days <= DUE_SOON_DAYS:
+            return Urgency.DUE_SOON
+        return Urgency.NONE
 
 
 @dataclass(frozen=True)
 class TaskInfo:
-    """Eine Aufgabe zusammen mit der berechneten Angabe, ob sie überfällig ist.
+    """Eine Aufgabe zusammen mit ihren Angaben, die vom heutigen Datum abhängen.
 
-    So braucht die Kommandozeile weder eine Uhr noch die Geschäftsregel (REQ-18, REQ-21).
+    So brauchen die Oberflächen weder eine Uhr noch die Geschäftsregeln (REQ-18, REQ-21,
+    REQ-23).
+
+    Erzeugt wird es mit ``TaskInfo.of(task, today)``, damit die Angaben immer zur Aufgabe
+    und zum Datum passen.
 
     Attributes:
         task: Die Aufgabe.
-        is_overdue: Ob die Aufgabe am Abfragetag überfällig ist.
+        urgency: Dringlichkeit am Abfragetag (CR-03).
+        days_until_due: Tage bis zur Frist, ``None`` ohne Frist (für „in 2 Tagen“, CR-03).
     """
 
     task: Task
-    is_overdue: bool
+    urgency: Urgency
+    days_until_due: int | None
+
+    @classmethod
+    def of(cls, task: Task, today: date) -> TaskInfo:
+        """Berechnet die Angaben einer Aufgabe für den Tag ``today``."""
+        return cls(task, task.urgency(today), task.days_until_due(today))
+
+    @property
+    def is_overdue(self) -> bool:
+        """Ob die Aufgabe am Abfragetag überfällig ist (REQ-18)."""
+        return self.urgency is Urgency.OVERDUE
+
+
+@dataclass(frozen=True)
+class TaskOverview:
+    """Kennzahlen über alle Aufgaben und die fälligen Aufgaben (REQ-24, REQ-25, REQ-26).
+
+    Attributes:
+        today: Das Datum, für das die Zahlen gelten.
+        total: Anzahl aller Aufgaben.
+        done: Anzahl erledigter Aufgaben.
+        overdue: Anzahl überfälliger Aufgaben.
+        due_today: Anzahl heute fälliger Aufgaben.
+        due_soon: Anzahl bald fälliger Aufgaben.
+        due_tasks: Die fälligen Aufgaben, die überfälligen zuerst, dann nach Frist und ID.
+    """
+
+    today: date
+    total: int
+    done: int
+    overdue: int
+    due_today: int
+    due_soon: int
+    due_tasks: tuple[TaskInfo, ...]
+
+    @property
+    def open(self) -> int:
+        """Anzahl der nicht erledigten Aufgaben."""
+        return self.total - self.done
+
+    @property
+    def due(self) -> int:
+        """Anzahl der fälligen Aufgaben (überfällig oder heute fällig)."""
+        return self.overdue + self.due_today
 
 
 # --- Sammlung aller Aufgaben ------------------------------------------------------

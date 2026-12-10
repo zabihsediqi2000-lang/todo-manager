@@ -10,7 +10,7 @@ User Stories folgen der Vorlage **„Als ROLLE möchte ich FUNKTION, um NUTZEN�
 |---|---|---|---|
 | EP-01 | **Aufgaben erfassen und pflegen** | Als Nutzer möchte ich Aufgaben anlegen, ändern und löschen. | Z-1 |
 | EP-02 | **Aufgaben organisieren** | Als Nutzer möchte ich jeder Aufgabe eine Priorität, eine Frist und einen Status geben. | Z-2, Z-3 |
-| EP-03 | **Überblick behalten** | Als Nutzer möchte ich meine Aufgaben übersichtlich angezeigt, gefiltert und sortiert sehen und einzelne Aufgaben im Detail nachlesen. | Z-0, Z-2, Z-3 |
+| EP-03 | **Überblick behalten** | Als Nutzer möchte ich meine Aufgaben übersichtlich angezeigt, gefiltert und sortiert sehen, einzelne Aufgaben im Detail nachlesen und an Fälliges erinnert werden *(erweitert durch CR-03)*. | Z-0, Z-2, Z-3 |
 | EP-04 | **Daten sichern** | Als Nutzer möchte ich, dass meine Aufgaben dauerhaft gespeichert bleiben. | Z-4 |
 | EP-05 | **Im Browser bedienen** *(neu durch CR-02)* | Als Nutzer möchte ich den To-do-Manager in einer übersichtlichen Oberfläche im Browser bedienen. | Z-0 |
 
@@ -97,6 +97,25 @@ Als Nutzer möchte ich alle Angaben einer einzelnen Aufgabe einschließlich ihre
 - **AK-12.1** Gegeben eine Aufgabe mit ID 1 und der Beschreibung „Belege liegen im Ordner“, wenn ich die Aufgabe 1 im Detail anzeige, dann sehe ich ID, Titel, Beschreibung, Priorität, Frist und Status dieser Aufgabe.
 - **AK-12.2** Gegeben eine Aufgabe ohne Beschreibung und ohne Frist, wenn ich sie im Detail anzeige, dann steht bei Beschreibung und Frist jeweils „–“.
 - **AK-12.3** Gegeben es gibt keine Aufgabe mit ID 99, wenn ich ID 99 im Detail anzeigen will, dann erscheint „Aufgabe mit ID 99 nicht gefunden.“
+
+**US-14 – Dringende Aufgaben auf einen Blick erkennen** *(neu durch CR-03)*
+Als Nutzer möchte ich in der Weboberfläche sofort sehen, welche Aufgaben dringend sind und wie viel ich schon erledigt habe, um meine Zeit richtig einzuteilen.
+
+- **AK-14.1** Gegeben heute ist der 10.12.2026 und eine offene Aufgabe hat die Frist 10.12.2026, wenn ich die Liste aufrufe, dann ist die Aufgabe rot markiert und bei der Frist steht „heute“.
+- **AK-14.2** Gegeben heute ist der 10.12.2026 und offene Aufgaben haben die Fristen 11.12.2026 und 13.12.2026, wenn ich die Liste aufrufe, dann sind beide gelb markiert und bei der Frist steht „morgen“ bzw. „in 3 Tagen“.
+- **AK-14.3** Gegeben heute ist der 10.12.2026 und eine offene Aufgabe hat die Frist 14.12.2026, wenn ich die Liste aufrufe, dann ist sie weder rot noch gelb markiert und bei der Frist steht „in 4 Tagen“.
+- **AK-14.4** Gegeben heute ist der 10.12.2026 und eine offene Aufgabe hat die Frist 05.12.2026, wenn ich die Liste aufrufe, dann ist sie rot markiert, als „ÜBERFÄLLIG“ gekennzeichnet und bei der Frist steht „seit 5 Tagen“.
+- **AK-14.5** Gegeben eine erledigte Aufgabe, wenn ich die Liste aufrufe, dann hat sie einen grünen Haken und ist nicht rot oder gelb markiert, auch wenn ihre Frist vorbei ist.
+- **AK-14.6** Gegeben 7 Aufgaben, davon 1 erledigt, 1 überfällig, 1 heute fällig und 2 bald fällig, wenn ich die Liste aufrufe, dann zeigen die Kennzahlen „Offen 6“, „Fällig 2“, „Bald fällig 2“ und „Erledigt 1 / 7“, auch wenn ein Filter gesetzt ist.
+
+**US-15 – An fällige Aufgaben erinnert werden** *(neu durch CR-03)*
+Als Nutzer möchte ich an überfällige und heute fällige Aufgaben erinnert werden, um keine Frist zu vergessen.
+
+- **AK-15.1** Gegeben eine Aufgabe ist überfällig und eine heute fällig, wenn ich die Weboberfläche öffne, dann erscheint über der Liste der Hinweis „2 Aufgaben brauchen dich heute: 1 überfällig, 1 heute fällig.“
+- **AK-15.2** Gegeben keine Aufgabe ist fällig, wenn ich die Weboberfläche öffne, dann erscheint kein Erinnerungshinweis.
+- **AK-15.3** Gegeben eine Aufgabe ist heute fällig, wenn ich `todo liste` aufrufe, dann steht vor der Tabelle „Erinnerung: 1 Aufgabe ist fällig (0 überfällig, 1 heute fällig).“
+- **AK-15.4** Gegeben ich habe Systembenachrichtigungen erlaubt und eine Aufgabe „Mama anrufen“ ist heute fällig, wenn die Weboberfläche geöffnet ist, dann meldet sich das Betriebssystem mit einer Benachrichtigung, die „Mama anrufen“ nennt, an diesem Tag aber nur einmal.
+- **AK-15.5** Gegeben ich habe Benachrichtigungen nicht erlaubt oder JavaScript ist abgeschaltet, wenn ich die Weboberfläche benutze, dann funktionieren alle Funktionen wie bisher und der Hinweis aus AK-15.1 erscheint trotzdem.
 
 ### EP-04 Daten sichern
 

@@ -14,6 +14,7 @@ Aufbau:
 
 from __future__ import annotations
 
+import json
 import re
 import socket
 import sys
@@ -47,11 +48,15 @@ _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _GERMAN_DATE = re.compile(r"[0-9]{2}\.[0-9]{2}\.[0-9]{4}")
 
 _FILTER_KEYS = ("status", "prioritaet", "sortieren")
+_STATIC_TYPES = {"css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8"}
 
-# Sicherheits-Header: nur eigene Dateien laden, nicht in fremde Seiten einbetten
+# Sicherheits-Header: nur eigene Dateien laden, nicht in fremde Seiten einbetten.
+# script-src und connect-src erlauben nur die eigene Datei erinnerung.js und deren
+# Abfrage von /erinnerungen; eingebetteter Code bleibt verboten (ADR-007).
 _SECURITY_HEADERS = {
     "Content-Security-Policy": (
-        "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'"
+        "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; "
+        "img-src 'self'; form-action 'self'; frame-ancestors 'none'"
     ),
     "X-Content-Type-Options": "nosniff",
     # „no-referrer“ ließe den Browser „Origin: null“ senden; die Prüfung unten braucht den Origin
@@ -65,7 +70,7 @@ class Response:
 
     Attributes:
         status: HTTP-Statuscode, z. B. 200 oder 303.
-        body: Inhalt (HTML oder CSS) als Text.
+        body: Inhalt (HTML, CSS, JavaScript oder JSON) als Text.
         content_type: MIME-Typ des Inhalts.
         headers: Weitere Header, z. B. ``Location`` bei einer Weiterleitung.
     """
@@ -119,7 +124,8 @@ class WebInterface:
         self._service = service
         self._routes: list[tuple[str, re.Pattern[str], Callable[..., Response]]] = [
             ("GET", re.compile(r"/"), self._show_list),
-            ("GET", re.compile(r"/static/style\.css"), self._stylesheet),
+            ("GET", re.compile(r"/static/(style\.css|erinnerung\.js)"), self._static_file),
+            ("GET", re.compile(r"/erinnerungen"), self._reminders),
             ("POST", re.compile(r"/aufgaben"), self._create),
             ("GET", re.compile(r"/aufgaben/([0-9]+)"), self._show_details),
             ("GET", re.compile(r"/aufgaben/([0-9]+)/bearbeiten"), self._show_edit),
@@ -150,7 +156,7 @@ class WebInterface:
             allowed_methods.add(route_method)
             if route_method != method:
                 continue
-            args = [int(group) for group in match.groups()]
+            args = [int(group) if group.isdigit() else group for group in match.groups()]
             try:
                 return action(*args, query=query, form=form or {})
             except TaskNotFoundError as error:
@@ -200,7 +206,9 @@ class WebInterface:
             Priority.from_text(filters["prioritaet"]) if filters["prioritaet"] else None,
             SortKey(filters["sortieren"]) if filters["sortieren"] in _sort_values() else None,
         )
-        return Response(status, views.list_page(items, filters, form, success, error))
+        overview = self._service.get_overview()
+        page = views.list_page(items, overview, filters, form, success, error)
+        return Response(status, page)
 
     def _success_message(self, query: Mapping[str, str]) -> str | None:
         """Meldung nach einer Weiterleitung; nur feste Texte, nie Text aus der Adresse."""
@@ -274,11 +282,39 @@ class WebInterface:
         self._service.delete_task(task_id)
         return _redirect(views.list_url({}, erfolg="geloescht", id=str(task_id)))
 
-    # --- Stylesheet ---------------------------------------------------------------------------
+    # --- Erinnerungen für die Systembenachrichtigung (UC-10, REQ-26, ADR-007) -------------
 
-    def _stylesheet(self, *, query: Mapping[str, str], form: Mapping[str, str]) -> Response:
-        css = resources.files("todo_manager").joinpath("static/style.css").read_text("utf-8")
-        return Response(HTTPStatus.OK, css, "text/css; charset=utf-8")
+    def _reminders(self, *, query: Mapping[str, str], form: Mapping[str, str]) -> Response:
+        """Fällige Aufgaben als JSON für ``erinnerung.js``; die Regel bleibt im Service."""
+        overview = self._service.get_overview()
+        data = {
+            "datum": overview.today.isoformat(),
+            "faellig": [
+                {
+                    "id": info.task.id,
+                    "titel": info.task.title,
+                    "art": info.urgency.value,
+                    "frist": views.format_date(info.task.due),
+                }
+                for info in overview.due_tasks
+            ],
+        }
+        body = json.dumps(data, ensure_ascii=False)
+        return Response(
+            HTTPStatus.OK,
+            body,
+            "application/json; charset=utf-8",
+            headers={"Cache-Control": "no-store"},
+        )
+
+    # --- Eigene Dateien (Stylesheet, Erinnerungsskript) ---------------------------------------
+
+    def _static_file(
+        self, name: str, *, query: Mapping[str, str], form: Mapping[str, str]
+    ) -> Response:
+        """Liefert eine der beiden Dateien aus ``static``; andere Namen lässt die Route nicht zu."""
+        content = resources.files("todo_manager").joinpath(f"static/{name}").read_text("utf-8")
+        return Response(HTTPStatus.OK, content, _STATIC_TYPES[name.rsplit(".", 1)[1]])
 
 
 def _sort_values() -> set[str]:

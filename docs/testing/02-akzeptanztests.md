@@ -58,6 +58,22 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 | TC-31 | AK-12.2 | fehlende Werte als „–“ | `test_show_missing_values_as_dash_ak_12_2` | `test_details_missing_values_as_dash_ak_12_2` | bestanden |
 | TC-32 | AK-12.3 | unbekannte ID 99 in der Detailanzeige | `test_show_unknown_id_ak_12_3` | `test_details_unknown_id_ak_12_3` | bestanden |
 
+**Dringende Aufgaben und Erinnerung (CR-03).** Farben, Kennzahlen und Systembenachrichtigung gibt es nur in der Weboberfläche; die Kommandozeile zeigt die Erinnerungszeile (AK-15.3).
+
+| TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
+|---|---|---|---|---|---|
+| TC-39 | AK-14.1 | Frist heute → rot, „heute“ | – | `test_due_today_is_red_with_text_heute_ak_14_1` | bestanden |
+| TC-40 | AK-14.2 | Frist morgen / in 3 Tagen → gelb | – | `test_due_soon_is_yellow_ak_14_2` | bestanden |
+| TC-41 | AK-14.3 | Frist in 4 Tagen → nicht markiert (Grenzwert) | – | `test_later_due_is_not_colored_ak_14_3` | bestanden |
+| TC-42 | AK-14.4 | überfällig → rot, „ÜBERFÄLLIG“, „seit 5 Tagen“ | – | `test_overdue_is_red_with_mark_and_days_ak_14_4` | bestanden |
+| TC-43 | AK-14.5 | erledigt → grüner Haken, nie rot/gelb | – | `test_done_task_has_green_check_and_no_warning_ak_14_5` | bestanden |
+| TC-44 | AK-14.6 | Kennzahlen für alle Aufgaben, auch mit Filter | – | `test_overview_counts_ignore_filter_ak_14_6` | bestanden |
+| TC-45 | AK-15.1 | Erinnerungshinweis mit Anzahl und Aufgaben | – | `test_reminder_lists_due_tasks_ak_15_1` | bestanden |
+| TC-46 | AK-15.2 | nichts fällig → kein Hinweis | `test_list_without_due_tasks_has_no_reminder` | `test_no_reminder_without_due_tasks_ak_15_2` | bestanden |
+| TC-47 | AK-15.3 | `todo liste` mit Erinnerungszeile | `test_list_reminds_of_due_task_ak_15_3` | – | bestanden |
+| TC-48 | AK-15.4 | Daten für die Systembenachrichtigung | – | `test_reminder_json_for_notifications_req_26` (Server-Teil); Pop-up: M-07 | Server-Teil bestanden; M-07 offen |
+| TC-49 | AK-15.5 | ohne JavaScript alles wie bisher, Hinweis trotzdem | – | `test_every_page_loads_reminder_script_but_works_without_it_ak_15_5`, `test_activate_button_is_hidden_until_script_runs` | bestanden |
+
 ### EP-04 Daten sichern
 
 | TC | AK | Kurzfassung | Test Kommandozeile | Test Weboberfläche | Ergebnis |
@@ -93,15 +109,19 @@ todo-web
 | M-04 | – (Design, CR-02) | Fenster schmal ziehen (< 720 px); Dunkelmodus des Betriebssystems einschalten | Tabelle wird zu Karten, nichts wird abgeschnitten; Seite erscheint dunkel und gut lesbar | 09.12.2026, KI¹ (Browser der Claude-App, nachgestellt²) | bestanden |
 | M-05 | REQ-08, NFR-04 | Adresse `http://127.0.0.1:8000/aufgaben/99` aufrufen | Fehlerseite „Aufgabe mit ID 99 nicht gefunden.“ mit Link zurück | 09.12.2026, KI¹ (Chrome) | bestanden |
 | M-06 | – (Betrieb) | im Terminal Strg+C drücken | „Beendet.“; die Seite ist danach nicht mehr erreichbar | 09.12.2026, KI¹ (Terminal der Claude-App) | bestanden |
+| M-07 | AK-15.4 (CR-03) | In Chrome oder Edge mit einer Aufgabe, die heute fällig ist: „Erinnerungen am Computer aktivieren“ klicken und erlauben; Seite neu laden; danach ein anderes Fenster in den Vordergrund holen | Windows zeigt eine Benachrichtigung „To-do-Manager: heute fällig“ mit dem Titel; nach dem Neuladen kommt sie **nicht** erneut; Klick darauf öffnet die Aufgabe | – | **offen** (im Browser der Claude-App sind Benachrichtigungen gesperrt; Durchführung durch den Projektverantwortlichen) |
+| M-08 | AK-14.1–14.6, AK-15.1 (CR-03) | Mit 7 Beispielaufgaben (überfällig, heute, morgen, in 2 Tagen, in 8 Tagen, ohne Frist, erledigt) die Liste ansehen: breit und schmal, hell und dunkel | rote, gelbe und neutrale Zeilen wie erwartet; grüner Haken bei der erledigten Aufgabe; Kennzahlen „6 / 2 / 2 / 1 von 7“; Hinweis nennt beide fälligen Aufgaben; Knopf „Erinnerungen aktivieren“ nur mit JavaScript sichtbar | 10.12.2026, KI¹ (Browser der Claude-App, nachgestellt²) | bestanden nach zwei Korrekturen (siehe unten) |
 
 ¹ Auf Wunsch des Projektverantwortlichen von Claude (Claude Code) durchgeführt: Bedienung mit Maus und Tastatur in einem eigenen Tab des echten Chrome, mit einer eigenen, leeren Testdatei; `todo liste` (M-02) und Strg+C (M-06) in einem Terminal. Der Projektverantwortliche hat M-01 selbst durchgeführt und die Ergebnisse nachvollzogen. Siehe [KI-Nutzung](../ki-nutzung.md).
 
 ² Fensterbreite 420 px und Dunkelmodus wurden im Browser emuliert, nicht über die Einstellung von Windows. Geprüft wurde zusätzlich, dass kein Element breiter als das Fenster ist.
 
-**Beobachtungen und Funde bei der Durchführung am 09.12.2026**
+**Beobachtungen und Funde bei der Durchführung am 09.12.2026 und 10.12.2026**
 
 | Beobachtung | Bewertung | Folge |
 |---|---|---|
+| M-08 (10.12.): Knopf „Erinnerungen aktivieren“ war trotz `hidden` sichtbar, weil `.knopf` `display: inline-flex` setzt | Fehler | in [#68](https://github.com/zabihsediqi2000-lang/todo-manager/issues/68) behoben (`[hidden] { display: none !important; }`), Regressionstest `test_activate_button_is_hidden_until_script_runs` |
+| M-08 (10.12.): auf schmalen Bildschirmen hing der Farbstreifen an der ID-Zelle, die ID rutschte unter ihr Etikett | Darstellungsfehler (ID-Breite schon seit CR-02) | in #68 behoben; erneut im Browser geprüft |
 | Bei erledigten Aufgaben waren auch „Bearbeiten“ und „Löschen“ durchgestrichen | Fehler | [#43](https://github.com/zabihsediqi2000-lang/todo-manager/issues/43), behoben in PR #44 |
 | Status ließ sich scheinbar nicht setzen; Ursache: 7 Kopien von `todo-web` liefen unbemerkt auf Port 8000 | Fehler | [#45](https://github.com/zabihsediqi2000-lang/todo-manager/issues/45), behoben in PR #46; danach erneut geprüft: zweiter Start meldet „Port 8000 ist belegt“ |
 | Das Datumsfeld zeigt bei englisch eingestelltem Browser `mm/dd/yyyy`; „08.12.“ wurde als 12. August eingegeben | Benutzbarkeit (NFR-03), kein Programmfehler: das Format bestimmt die Spracheinstellung des Browsers, bei deutscher Einstellung erscheint `tt.mm.jjjj` | im Benutzbarkeitstest gezielt beobachten; dort führte es zu einem falsch gespeicherten Datum (siehe 2.3, [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)) |

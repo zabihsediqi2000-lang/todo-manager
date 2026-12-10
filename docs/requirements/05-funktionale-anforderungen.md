@@ -32,6 +32,10 @@ Das Modalverb drückt die Verbindlichkeit aus. Hier wird durchgängig **„muss�
 | **REQ-20** | Das System muss beim Start alle gespeicherten Aufgaben aus dem Datenspeicher laden. Falls noch kein Datenspeicher existiert, muss das System mit einer leeren Aufgabenliste starten. | US-11 | UC-01 bis UC-05, UC-09 |
 | **REQ-21** | Das System muss dem Nutzer die Möglichkeit bieten, eine einzelne Aufgabe über ihre ID mit allen Feldern (ID, Titel, Beschreibung, Priorität, Frist, Status) anzuzeigen. Fehlende Werte (keine Beschreibung, keine Frist) muss das System als „–“ anzeigen. Falls die Aufgabe überfällig ist, muss das System sie mit „ÜBERFÄLLIG“ kennzeichnen. | US-12 | UC-09 |
 | **REQ-22** | Das System muss dem Nutzer die Möglichkeit bieten, alle Funktionen aus REQ-01 bis REQ-21 in einem Webbrowser zu nutzen. Kommandozeile und Weboberfläche müssen denselben Datenspeicher verwenden. *(neu durch CR-02)* | US-13 | UC-01 bis UC-09 |
+| **REQ-23** | Das System muss in der Aufgabenliste der Weboberfläche jede überfällige und jede heute fällige Aufgabe rot und jede bald fällige Aufgabe gelb kennzeichnen. Erledigte Aufgaben muss das System mit einem grünen Haken kennzeichnen. Zusätzlich zur Farbe muss das System die Frist relativ zum aktuellen Datum als Text anzeigen: „seit 1 Tag“ bzw. „seit N Tagen“, „heute“, „morgen“, „in N Tagen“. *(neu durch CR-03)* | US-14 | UC-05 |
+| **REQ-24** | Das System muss in der Weboberfläche über der Aufgabenliste die Anzahl der nicht erledigten, der fälligen und der bald fälligen Aufgaben sowie die Anzahl der erledigten von allen Aufgaben mit einem Fortschrittsbalken anzeigen. Die Zahlen müssen sich auf alle gespeicherten Aufgaben beziehen, unabhängig von Filtern. *(neu durch CR-03)* | US-14 | UC-05 |
+| **REQ-25** | Falls mindestens eine Aufgabe fällig ist, muss das System beim Anzeigen der Aufgabenliste einen Erinnerungshinweis mit der Anzahl der überfälligen und der heute fälligen Aufgaben anzeigen, in der Weboberfläche über der Liste und in der Kommandozeile vor der Tabelle. *(neu durch CR-03)* | US-15 | UC-05, UC-10 |
+| **REQ-26** | Das System muss dem Nutzer die Möglichkeit bieten, in der Weboberfläche Systembenachrichtigungen zu erlauben. Falls sie erlaubt sind und die Weboberfläche geöffnet ist, muss das System spätestens 15 Minuten nachdem eine Aufgabe fällig geworden ist, eine Systembenachrichtigung mit ihrem Titel anzeigen, für jede Aufgabe höchstens einmal pro Tag. *(neu durch CR-03)* | US-15 | UC-10 |
 
 ## Verfeinerung: User Story → detaillierte Anforderungen
 
@@ -50,3 +54,5 @@ Das Modalverb drückt die Verbindlichkeit aus. Hier wird durchgängig **„muss�
 | US-11 Dauerhaft speichern | REQ-19, REQ-20 |
 | US-12 Aufgabe im Detail anzeigen | REQ-08, REQ-21 |
 | US-13 Im Browser bedienen | REQ-22, NFR-05 |
+| US-14 Dringende Aufgaben erkennen | REQ-23, REQ-24 |
+| US-15 An fällige Aufgaben erinnert werden | REQ-25, REQ-26 |
