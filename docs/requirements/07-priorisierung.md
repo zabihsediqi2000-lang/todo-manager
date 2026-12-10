@@ -80,7 +80,8 @@ EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, w
 
 | Funktion | Begründung |
 |---|---|
-| Erinnerungen / Benachrichtigungen | Erfordern einen dauerhaft laufenden Hintergrundprozess; zu aufwendig im Zeitrahmen (K). |
+| Erinnerungen bei geschlossenem Programm | Erfordern einen dauerhaft laufenden Hintergrundprozess oder einen Eintrag in der Aufgabenplanung des Betriebssystems; zu aufwendig im Zeitrahmen (K). *(geändert durch CR-03: Erinnerungen bei geöffnetem Programm sind jetzt REQ-25 und REQ-26; bisher: „Erinnerungen / Benachrichtigungen“)* |
+| Erinnerung per E-Mail | Am 10.12.2026 erwogen und verworfen: Die Aufgabentitel gingen an einen Mail-Anbieter, das widerspricht NFR-05 (R). Das Programm bräuchte Zugangsdaten zu einem Mail-Konto, die sicher außerhalb des Repositorys liegen müssten (R). Zusätzlicher Aufwand von etwa einem Arbeitstag kurz vor der Abgabe (K). Siehe [ADR-007](../architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md). |
 | Mehrere Nutzer, Anmeldung | Widerspricht der Annahme A-01; kein Nutzen für die Zielgruppe (N). |
 | Synchronisation zwischen Geräten | Erfordert Netzwerk und Server; widerspricht NFR-05 (R). |
 | Wiederkehrende Aufgaben | Komplexe Datums-Logik; geringer Nutzen im Verhältnis zum Aufwand (K). |

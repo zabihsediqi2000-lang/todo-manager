@@ -10,6 +10,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Reflexion `docs/reflexion.md` (Stand 09.12.2026): was gut lief, was ich anders machen würde, Erfahrung mit KI, hilfreichste Artefakte; Ergänzung um den Benutzbarkeitstest folgt (#60)
 
 ### Geändert
+- Erinnerung per E-Mail als verworfene Alternative in ADR-007 und als Won't in der Priorisierung; Won't-Zeile „Erinnerungen / Benachrichtigungen“ an CR-03 angepasst, die noch im Widerspruch dazu stand (#70)
 - Prioritäten in der Weboberfläche in Lila, Blau und Grau statt Rot und Gelb, weil Rot jetzt „fällig“ bedeutet (#68)
 - Content-Security-Policy erlaubt Skripte und Abfragen vom eigenen Server (`script-src 'self'; connect-src 'self'`); ADR-006 entsprechend vermerkt (#68)
 - CR-02 ehrlich eingeordnet: Die Bedienung im Browser ist eine Entscheidung des Entwicklers, keine schriftliche Vorgabe des Lehrenden (in Aufgabenstellung und Kursunterlagen nicht zu finden). Angepasst in Change Request, RB-05, Priorisierung, ADR-006 und Entwurfsprinzipien (#54)
