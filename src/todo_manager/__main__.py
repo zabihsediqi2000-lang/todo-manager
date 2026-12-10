@@ -6,11 +6,13 @@ Klassen erzeugt und zusammengesteckt.
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Sequence
 
 from todo_manager.cli import CommandLineInterface
 from todo_manager.clock import SystemClock
+from todo_manager.mail import MailSettings, SmtpMailer
 from todo_manager.repository import JsonTaskRepository, default_data_path
 from todo_manager.service import TaskService
 
@@ -25,7 +27,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         Exit-Code (0 = Erfolg, 1 = fachlicher Fehler, 2 = falsche Befehlssyntax).
     """
     service = TaskService(JsonTaskRepository(default_data_path()), SystemClock())
-    cli = CommandLineInterface(service, input, sys.stdout, sys.stderr)
+    cli = CommandLineInterface(
+        service,
+        input,
+        sys.stdout,
+        sys.stderr,
+        mailer_factory=lambda: SmtpMailer(MailSettings.from_env(os.environ)),  # CR-04
+    )
     return cli.run(sys.argv[1:] if argv is None else argv)
 
 

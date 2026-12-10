@@ -18,14 +18,16 @@ from typing import TextIO
 from todo_manager.model import (
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
+    MailError,
     Priority,
     SortKey,
     Status,
     TaskInfo,
+    TaskOverview,
     TodoError,
     ValidationError,
 )
-from todo_manager.service import TaskService
+from todo_manager.service import IMailer, TaskService, describe_due_task
 
 DATE_FORMAT = "%d.%m.%Y"
 DATE_EXAMPLE = "31.07.2027"
@@ -42,6 +44,7 @@ Beispiele:
   todo bearbeiten 1 --keine-frist
   todo zeigen 1
   todo loeschen 1
+  todo erinnern --mail
 
 Hilfe zu einem Befehl: todo BEFEHL -h, z. B. todo neu -h"""
 
@@ -91,13 +94,15 @@ class _Parser(argparse.ArgumentParser):
 
 
 class CommandLineInterface:
-    """Nimmt Befehle entgegen und gibt die Ergebnisse als Text aus (UC-01 bis UC-09).
+    """Nimmt Befehle entgegen und gibt die Ergebnisse als Text aus (UC-01 bis UC-10).
 
     Args:
         service: Anwendungslogik, an die alle Use Cases weitergegeben werden.
         input_func: Liest eine Eingabezeile, z. B. ``input``; für die Löschbestätigung.
         out: Ziel für normale Ausgaben, z. B. ``sys.stdout``.
         err: Ziel für Fehlermeldungen, z. B. ``sys.stderr``.
+        mailer_factory: Erzeugt den Mailversand erst bei ``erinnern --mail`` (CR-04). So
+            stören fehlende Mail-Einstellungen keinen anderen Befehl.
     """
 
     def __init__(
@@ -106,8 +111,10 @@ class CommandLineInterface:
         input_func: Callable[[str], str],
         out: TextIO,
         err: TextIO,
+        mailer_factory: Callable[[], IMailer] | None = None,
     ) -> None:
         self._service = service
+        self._mailer_factory = mailer_factory
         self._input = input_func
         self._out = out
         self._err = err
@@ -224,6 +231,21 @@ class CommandLineInterface:
         )
         show.add_argument("task_id", metavar="ID", type=_parse_id, help="ID der Aufgabe")
         show.set_defaults(handler=self._cmd_show)
+
+        remind = commands.add_parser(
+            "erinnern",
+            help="fällige Aufgaben anzeigen oder per E-Mail senden",
+            description=(
+                "Zeigt die überfälligen und heute fälligen Aufgaben. Mit --mail wird eine "
+                "E-Mail an die eingerichtete Adresse gesendet, aber nur, wenn etwas fällig ist. "
+                "Einrichtung: README, Abschnitt „Erinnerung per E-Mail“."
+            ),
+            epilog="Beispiel: todo erinnern --mail",
+        )
+        remind.add_argument(
+            "--mail", action="store_true", help="Erinnerung per E-Mail senden (CR-04)"
+        )
+        remind.set_defaults(handler=self._cmd_remind)
         return parser
 
     @staticmethod
@@ -312,17 +334,44 @@ class CommandLineInterface:
         overview = self._service.get_overview()
         if overview.due:
             # REQ-25, AK-15.3: Erinnerung vor der Tabelle, unabhängig vom Filter
-            verb = "Aufgabe ist" if overview.due == 1 else "Aufgaben sind"
-            self._print(
-                f"Erinnerung: {overview.due} {verb} fällig "
-                f"({overview.overdue} überfällig, {overview.due_today} heute fällig)."
-            )
+            self._print(self._reminder_line(overview))
         if items:
             self._print(self._format_table(items))
         elif status is None and priority is None:
             self._print("Keine Aufgaben vorhanden.")
         else:
             self._print("Keine Aufgaben passend zum Filter.")
+
+    def _cmd_remind(self, args: argparse.Namespace) -> None:
+        """UC-10: fällige Aufgaben anzeigen oder per E-Mail senden (REQ-27, REQ-28)."""
+        if not args.mail:
+            overview = self._service.get_overview()
+            if not overview.due:
+                self._print("Keine fälligen Aufgaben.")
+                return
+            self._print(self._reminder_line(overview))
+            for info in overview.due_tasks:
+                self._print(f"  {info.task.id}: {describe_due_task(info)}")
+            return
+        if self._mailer_factory is None:
+            raise MailError("Der Mailversand ist in diesem Programm nicht eingerichtet.")
+        mailer = self._mailer_factory()  # wirft MailError bei fehlenden Einstellungen
+        overview = self._service.send_reminder(mailer)
+        if overview.due:
+            self._print(
+                f"Erinnerung per E-Mail an {mailer.recipient} gesendet ({overview.due} fällig)."
+            )
+        else:
+            self._print("Keine fälligen Aufgaben. Es wurde keine E-Mail gesendet.")
+
+    @staticmethod
+    def _reminder_line(overview: TaskOverview) -> str:
+        """Erinnerungszeile, z. B. „Erinnerung: 1 Aufgabe ist fällig (…)“ (REQ-25)."""
+        verb = "Aufgabe ist" if overview.due == 1 else "Aufgaben sind"
+        return (
+            f"Erinnerung: {overview.due} {verb} fällig "
+            f"({overview.overdue} überfällig, {overview.due_today} heute fällig)."
+        )
 
     def _cmd_show(self, args: argparse.Namespace) -> None:
         """UC-09: eine Aufgabe mit allen Feldern anzeigen (REQ-21)."""
