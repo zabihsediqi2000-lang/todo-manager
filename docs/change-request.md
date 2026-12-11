@@ -142,6 +142,6 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Datenmodell ([03](design/03-datenmodell.md)) | nein | Mail-Einstellungen sind keine Aufgabendaten und stehen nicht in `tasks.json` | – |
 | Code (`src/`) | ja | neu: `mail.py`; `service.py` (`IMailer`, `send_reminder`), `cli.py` (Befehl `erinnern`), `__main__.py` (Verdrahtung) | erledigt |
 | Tests (`tests/`) | ja | Attrappe `FakeMailer`; Tests für Service, CLI und `SmtpMailer` ohne echtes Netzwerk; Abdeckung `mail.py` 100 % | erledigt |
-| Akzeptanztests, Traceability, README, CHANGELOG | ja | TC-50 bis TC-54; manueller Test M-09 (echte E-Mail); Einrichtung und Aufgabenplanung in der README | erledigt; **M-09 offen** |
+| Akzeptanztests, Traceability, README, CHANGELOG | ja | TC-50 bis TC-54; manueller Test M-09 (echte E-Mail); Einrichtung und Aufgabenplanung in der README | erledigt; M-09 nicht durchgeführt (Zugangsdaten nötig, siehe Akzeptanztests) |
 
 **Bewertung:** Fachlich klein, weil CR-03 die Regel „fällig“ schon bereitstellt. Architektonisch die erste Verbindung nach außen; sie liegt wie Datei und Uhr hinter einer Schnittstelle, deshalb bleibt die Geschäftslogik ohne Netzwerk testbar. Der eigentliche Preis ist die Änderung von NFR-05 und die Verantwortung für Zugangsdaten (ADR-008).
