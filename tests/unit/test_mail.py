@@ -123,6 +123,27 @@ def test_line_break_in_settings_is_rejected(name):
         MailSettings.from_env(ENV | {name: value})
 
 
+@pytest.mark.parametrize("name", ["TODO_MAIL_BENUTZER", "TODO_MAIL_AN"])
+@pytest.mark.parametrize(
+    "address", ["ichexample.org", "@example.org", "ich@", "ich@@example.org", "ich @example.org"]
+)
+def test_address_without_valid_at_sign_is_rejected(name, address):
+    """#84: Eine Adresse ohne „@“ führte erst beim Versand zu „Connection unexpectedly closed“."""
+    with pytest.raises(MailError) as raised:
+        MailSettings.from_env(ENV | {name: address})
+    assert raised.value.message == (
+        f"Ungültige Adresse „{address}“ in {name}. Erwartet wird eine vollständige "
+        "Mail-Adresse, z. B. name@gmail.com."
+    )
+
+
+def test_valid_addresses_are_accepted():
+    settings = MailSettings.from_env(
+        ENV | {"TODO_MAIL_BENUTZER": "vor.name+todo@mail.example.org", "TODO_MAIL_AN": "a@b.de"}
+    )
+    assert (settings.user, settings.recipient) == ("vor.name+todo@mail.example.org", "a@b.de")
+
+
 def test_password_is_not_shown_in_repr_req_28():
     assert PASSWORD not in repr(MailSettings.from_env(ENV))
 
@@ -196,3 +217,18 @@ def test_unreachable_server_gives_system_message():
         "E-Mail konnte nicht gesendet werden über smtp.example.org:587 "
         "(Systemmeldung: getaddrinfo failed)."
     )
+
+
+def test_closed_connection_names_likely_causes_without_password():
+    """#84: Gmail beendete die Verbindung; die englische Systemmeldung allein half nicht."""
+    smtp = fake(smtplib.SMTPServerDisconnected("Connection unexpectedly closed"), "login")
+    with pytest.raises(MailError) as raised:
+        SmtpMailer(MailSettings.from_env(ENV), smtp=smtp).send("Betreff", "Text")
+    message = raised.value.message
+    assert message.startswith(
+        "E-Mail konnte nicht gesendet werden: smtp.example.org:587 hat die Verbindung beendet "
+        "(Systemmeldung: Connection unexpectedly closed)."
+    )
+    assert "TODO_MAIL_BENUTZER" in message
+    assert "App-Passwort" in message
+    assert PASSWORD not in message

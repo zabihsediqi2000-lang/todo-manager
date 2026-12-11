@@ -31,6 +31,14 @@ MAX_PORT = 65535
 _HINT = "Einrichtung: README, Abschnitt „Erinnerung per E-Mail“."
 
 
+def _looks_like_address(text: str) -> bool:
+    """Grobe Prüfung: genau ein „@“ mit Text davor und danach, kein Leerzeichen."""
+    local, at, domain = text.partition("@")
+    return (
+        bool(at and local and domain) and "@" not in domain and not any(c.isspace() for c in text)
+    )
+
+
 @dataclass(frozen=True)
 class MailSettings:
     """Mail-Einstellungen (Glossar), gelesen aus Umgebungsvariablen.
@@ -58,7 +66,8 @@ class MailSettings:
 
         Raises:
             MailError: Wenn Pflichtangaben fehlen (mit deren Namen), der Port keine Zahl von
-                1 bis 65535 ist oder ein Wert einen Zeilenumbruch enthält.
+                1 bis 65535 ist, eine Adresse kein „@“ hat oder ein Wert einen Zeilenumbruch
+                enthält.
         """
         names = (ENV_SERVER, ENV_PORT, ENV_USER, ENV_PASSWORD, ENV_RECIPIENT)
         values = {name: env.get(name, "").strip() for name in names}
@@ -69,6 +78,13 @@ class MailSettings:
         broken = [name for name, value in values.items() if "\n" in value or "\r" in value]
         if broken:
             raise MailError(f"Zeilenumbruch in {', '.join(broken)} ist nicht erlaubt. {_HINT}")
+        for name in (ENV_USER, ENV_RECIPIENT):
+            # Ohne „@“ bricht der Server die Verbindung ohne verständlichen Grund ab (#84)
+            if values[name] and not _looks_like_address(values[name]):
+                raise MailError(
+                    f"Ungültige Adresse „{values[name]}“ in {name}. Erwartet wird eine "
+                    f"vollständige Mail-Adresse, z. B. name@gmail.com."
+                )
         port_text = values[ENV_PORT] or str(DEFAULT_PORT)
         # isdecimal statt isdigit: „²“ ist eine Ziffer, aber keine Zahl für int()
         if not (port_text.isascii() and port_text.isdecimal() and 1 <= int(port_text) <= MAX_PORT):
@@ -140,6 +156,13 @@ class SmtpMailer:
             raise MailError(
                 "E-Mail konnte nicht gesendet werden: Der Mailserver hat Benutzername oder "
                 "Passwort abgelehnt. Bei Gmail wird ein App-Passwort gebraucht. " + _HINT
+            ) from None
+        except smtplib.SMTPServerDisconnected as error:
+            raise MailError(
+                f"E-Mail konnte nicht gesendet werden: {settings.server}:{settings.port} hat die "
+                f"Verbindung beendet (Systemmeldung: {error}). Bitte Adresse in {ENV_USER} und "
+                f"Passwort in {ENV_PASSWORD} prüfen; bei Gmail wird ein App-Passwort gebraucht. "
+                + _HINT
             ) from None
         except (smtplib.SMTPException, OSError) as error:
             raise MailError(

@@ -2,13 +2,13 @@
 
 In diesem Text schaue ich auf mein Projekt „To-do-Manager“ zurück. Ich beantworte die drei Fragen aus der Projektaufgabe und erzähle außerdem, wie ich die Arbeit mit KI erlebt habe.
 
-*Stand: 11.12.2026. Nach dem Benutzbarkeitstest mit drei Personen ergänze ich den Text noch.*
+*Stand: 12.12.2026. Nach dem Benutzbarkeitstest mit drei Personen ergänze ich den Text noch.*
 
 ## Was lief gut?
 
 Ich habe am Ende ein Programm, das sehr gut läuft. Damit bin ich wirklich sehr zufrieden.
 
-Am wichtigsten ist mir, dass es zuverlässig ist. Meine Aufgaben gehen nicht verloren, selbst wenn beim Speichern etwas schiefgeht. Außerdem laufen alle 413 automatischen Tests durch, unter Windows genauso wie unter Ubuntu.
+Am wichtigsten ist mir, dass es zuverlässig ist. Meine Aufgaben gehen nicht verloren, selbst wenn beim Speichern etwas schiefgeht. Außerdem laufen alle 426 automatischen Tests durch, unter Windows genauso wie unter Ubuntu.
 
 Genauso wichtig ist mir, dass ich verstehe, was im Programm passiert. Ich kann erklären, wie die drei Schichten zusammenarbeiten. Am besten geht das mit dem Bild von einem Restaurant: Die Oberflächen sind die Kellner, sie nehmen meine Eingaben an. Der `TaskService` ist der Koch, er kennt die Regeln. Und das Repository ist die Vorratskammer, dort wird alles in einer Datei gespeichert. Weil diese Teile sauber getrennt sind, konnte später die Bedienung im Browser dazukommen, ohne dass der alte Code geändert werden musste.
 

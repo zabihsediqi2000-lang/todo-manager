@@ -13,6 +13,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 ### Geändert
 - Manueller Test M-07 (Systembenachrichtigung) bestanden und eingetragen (#76)
 - Manueller Test M-09 (echte E-Mail) als nicht durchgeführt dokumentiert (#80)
+- Reflexion auf Stand 11.12.2026: Zahl der Tests, Absatz zum vertauschten Datum (#78)
+- Testbericht auf Stand 12.12.2026: 413 Tests, Abdeckung mit `mail.py`, Funde aus M-08 und #74, Einschränkungen (#82)
+- README: Einrichtung der E-Mail Schritt für Schritt (direkte Adresse der App-Passwörter, Adresse mit `@`, 16 Buchstaben ohne Leerzeichen); Hinweis zu „Port ist belegt“ (#84)
 - Review #74: Datumsformat TT.MM.JJJJ an einer Stelle (`format_date`, `parse_date` in `model.py`) statt an fünf; Dokumente auf CR-03/CR-04 nachgezogen (Klassendiagramm mit `MailError`, `IMailer`, `FakeMailer`, Befehl `erinnern`; Architekturstil 2.6, ADR-004-Nachtrag, Coding-Standard, Testkonzept, Akzeptanztests: Stand, Abdeckung 54/54, M-01 bis M-03 als bestanden; Vision, Kontext, Zielzuordnung)
 - Won't „Erinnerung per E-Mail“ (#70) durch CR-04 zurückgenommen (#72)
 - README: Beispiel zu `todo liste` zeigt die Erinnerungszeile aus CR-03 (#72)
@@ -24,6 +27,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Traceability-Matrix auf Stand 10.12.2026: Regressionstests der Fehler #43, #45, #49 und #62 in den betroffenen Zeilen, Ergebnis des Benutzbarkeitstests bei NFR-03 (#66)
 
 ### Behoben
+- Mail-Einstellungen: Eine Adresse ohne `@` in `TODO_MAIL_BENUTZER` oder `TODO_MAIL_AN` wird jetzt sofort verständlich gemeldet; vorher scheiterte der Versand mit „Connection unexpectedly closed“. Beendet der Mailserver die Verbindung, nennt die Meldung Adresse und App-Passwort als mögliche Ursache; gefunden beim Versuch, M-09 durchzuführen (#84)
+- `todo-web`: Bei belegtem Port nennt die Meldung zuerst die Adresse der vielleicht schon laufenden Seite statt nur einen anderen Port (#84)
 - Review #74: `TODO_MAIL_PORT` mit „²“ oder außerhalb 1–65535 und Zeilenumbrüche in den Mail-Einstellungen führten zu Abstürzen; jetzt verständliche Meldung
 - Review #74: Webserver stürzte bei ungültiger Längenangabe (`Content-Length`) ab bzw. las bis zum Verbindungsabbruch; jetzt Status 400
 - Review #74: `todo-web --port 70000` und Strg+C bei der Löschfrage zeigten englische Tracebacks
