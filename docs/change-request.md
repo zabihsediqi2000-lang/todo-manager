@@ -106,7 +106,7 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Datenmodell ([03](design/03-datenmodell.md)) | nein | Die Dringlichkeit wird jedes Mal aus Frist, Status und Datum berechnet und nicht gespeichert | – |
 | Code (`src/`) | ja | `model.py`, `service.py`, `cli.py`, `web.py`, `web_views.py`, `static/style.css`; neu: `static/erinnerung.js` | erledigt |
 | Tests (`tests/`) | ja | neue Tests in `test_model.py`, `test_service.py`, `test_web.py`, `test_cli.py`; angepasst: drei Tests, deren erwartete Ausgabe sich bewusst geändert hat (Erinnerungszeile, relative Frist, Haken) | erledigt |
-| Akzeptanztests (`docs/testing/`) | ja | TC-39 bis TC-49; manuelle Tests M-07 (Systembenachrichtigung) und M-08 (Darstellung) | TC und M-08 erledigt; **M-07 offen** |
+| Akzeptanztests (`docs/testing/`) | ja | TC-39 bis TC-49; manuelle Tests M-07 (Systembenachrichtigung) und M-08 (Darstellung) | erledigt (M-07 am 10.12.2026 bestanden) |
 | Testbericht ([03](testing/03-testbericht.md)) | ja | Zahlen und CI-Ergebnis | offen: wird nach dem Merge mit dem CI-Lauf fortgeschrieben (v0.9) |
 | Traceability ([traceability.md](traceability.md)) | ja | Zeilen für REQ-23 bis REQ-26, US-14, US-15 | erledigt |
 | README, CHANGELOG | ja | Abschnitt zu Farben und Erinnerung | erledigt |
