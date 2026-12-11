@@ -6,35 +6,36 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Merkmal | Wert |
 |---|---|
-| Datum | 09.12.2026 |
-| Stand | `main` nach Merge von PR #63 (Commit `d613711`, Behebung von [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)) |
+| Datum | 12.12.2026 |
+| Stand | `main` nach Merge von PR #81 (Commit `0e36577`); enthält CR-03, CR-04 und die Gesamtdurchsicht #74 |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
-| Python | 3.12.10 |
-| Werkzeuge | pytest 9.2.0, pytest-cov, ruff 0.17.6 |
+| Python | 3.12.10 (lokal und CI Windows), 3.12.16 (CI Ubuntu) |
+| Werkzeuge | pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.6 |
 | CI | GitHub Actions, `.github/workflows/ci.yml` (#28, PR #40); läuft bei jedem Push und Pull Request |
 
 ## 3.2 Ergebnis der automatisierten Tests
 
 | Umgebung | Ergebnis |
 |---|---|
-| Windows 11, lokal | 313 passed in 8.39s |
-| GitHub Actions, Ubuntu 24.04 | 313 passed (CI-Lauf des Pull Requests zu #62); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
-| GitHub Actions, Windows | 313 passed (CI-Lauf des Pull Requests zu #62); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| Windows 11, lokal | 413 passed in 13.37s |
+| GitHub Actions, Ubuntu 24.04 | 413 passed in 7.81s (CI-Lauf von PR #81); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| GitHub Actions, Windows | 413 passed in 9.94s (CI-Lauf von PR #81); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
 | Datei | Stufe | Tests (mit Parametrisierung) | Ergebnis |
 |---|---|---|---|
-| `tests/unit/test_model.py` | Unit | 51 | bestanden |
-| `tests/unit/test_service.py` | Unit | 55 | bestanden |
+| `tests/unit/test_model.py` | Unit | 81 | bestanden |
+| `tests/unit/test_service.py` | Unit | 66 | bestanden |
 | `tests/unit/test_repository.py` | Unit (inkl. Vertragstests mit echter Datei) | 52 | bestanden |
-| `tests/unit/test_cli.py` | Unit (Präsentation) | 70 | bestanden |
-| `tests/unit/test_web.py` | Unit (Präsentation) | 63 | bestanden |
-| `tests/integration/test_main.py` | Integration / System (Kommandozeile, eigener Prozess) | 5 | bestanden |
-| `tests/integration/test_web_server.py` | Integration / System (echter Server, HTTP) | 10 | bestanden |
-| `tests/integration/test_web_main.py` | System (Start von `todo-web`) | 4 | bestanden |
+| `tests/unit/test_mail.py` | Unit (Mailversand mit Attrappe statt echtem Server) | 20 | bestanden |
+| `tests/unit/test_cli.py` | Unit (Präsentation) | 82 | bestanden |
+| `tests/unit/test_web.py` | Unit (Präsentation) | 84 | bestanden |
+| `tests/integration/test_main.py` | Integration / System (Kommandozeile, eigener Prozess) | 6 | bestanden |
+| `tests/integration/test_web_server.py` | Integration / System (echter Server, HTTP) | 12 | bestanden |
+| `tests/integration/test_web_main.py` | System (Start von `todo-web`) | 7 | bestanden |
 | `tests/integration/test_performance.py` | System (Antwortzeit, NFR-01) | 3 | bestanden |
-| **Summe** | | **313** | **0 fehlgeschlagen** |
+| **Summe** | | **413** | **0 fehlgeschlagen** |
 
-**Akzeptanztests:** 38 von 38 Testfällen bestanden ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Die manuellen Tests im Browser M-01 bis M-06 sind am 09.12.2026 bestanden ([Akzeptanztests 2.2](02-akzeptanztests.md#22-manuelle-abnahmetests-im-browser)); dabei wurden die Fehler #43 und #45 gefunden, bei der Vorbereitung des Benutzbarkeitstests außerdem #49; alle drei sind behoben. Der Benutzbarkeitstest (NFR-03) wurde am 09.12.2026 durchgeführt und hat das Problem [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) gefunden (siehe 3.5).
+**Akzeptanztests:** 54 von 54 Testfällen bestanden ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Von den manuellen Tests ([Akzeptanztests 2.2](02-akzeptanztests.md#22-manuelle-abnahmetests-im-browser)) sind M-01 bis M-06 am 09.12.2026 und M-07 und M-08 am 10.12.2026 bestanden; M-09 (echte E-Mail) wurde nicht durchgeführt (siehe 3.6). Dabei wurden die Fehler #43 und #45 gefunden, bei der Vorbereitung des Benutzbarkeitstests außerdem #49, bei M-08 zwei Darstellungsfehler; alle sind behoben. Der Benutzbarkeitstest (NFR-03) wurde am 09.12.2026 durchgeführt und hat das Problem [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) gefunden (siehe 3.5).
 
 ## 3.3 Testabdeckung
 
@@ -42,19 +43,20 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Modul | Anweisungen | nicht ausgeführt | Abdeckung |
 |---|---|---|---|
-| `model.py` | 114 | 0 | 100 % |
-| `service.py` | 67 | 0 | 100 % |
+| `model.py` | 172 | 0 | 100 % |
+| `service.py` | 91 | 0 | 100 % |
 | `repository.py` | 107 | 0 | 100 % |
+| `mail.py` | 70 | 0 | 100 % |
 | `clock.py` | 4 | 0 | 100 % |
-| **Kernlogik** | **292** | **0** | **100 %** (gefordert ≥ 80 %) |
+| **Kernlogik** | **444** | **0** | **100 %** (gefordert ≥ 80 %) |
 
-**Gesamter Code zur Information** (alle Tests, ohne Ausschlüsse): 766 Anweisungen, 3 nicht ausgeführt, **99 %**. Nicht ausgeführt werden nur die zwei Zeilen `sys.exit(main())` unter `if __name__ == "__main__":` (werden beim Start als Programm ausgeführt, im Test wird `main()` direkt aufgerufen) und in `web.py` der Abbruch beim Wegwerfen eines Formulars, wenn der Browser weniger schickt als angekündigt.
+**Gesamter Code zur Information** (alle Tests, ohne Ausschlüsse): 996 Anweisungen, 3 nicht ausgeführt, **99 %**. Nicht ausgeführt werden nur die zwei Zeilen `sys.exit(main())` (in `__main__.py` und `web_main.py`) unter `if __name__ == "__main__":` (werden beim Start als Programm ausgeführt, im Test wird `main()` direkt aufgerufen) und in `web.py` der Abbruch beim Wegwerfen eines Formulars, wenn der Browser weniger schickt als angekündigt.
 
 **Coding-Standard (NFR-07):** `ruff check .` → `All checks passed!`; `ruff format --check src tests` → keine Abweichung.
 
 ## 3.4 Gefundene Fehler
 
-Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in `main` behoben (Ausnahmen: #36, gefunden im Code-Review, sowie #43, #45, #49 und #62, gefunden bei manuellen Tests und im Benutzbarkeitstest, jeweils nach dem Merge) und durch einen Regressionstest abgesichert. Jeder Fehler ist als Issue mit Label `bug` dokumentiert.
+Alle Fehler wurden durch einen Regressionstest abgesichert. Die meisten wurden während der Entwicklung gefunden und **vor** der Übernahme in `main` behoben. Ausnahmen sind #36 (Code-Review), #43, #45, #49 und #62 (manuelle Tests und Benutzbarkeitstest) sowie die Funde der Gesamtdurchsicht #74; sie wurden nach dem Merge gefunden. Fehler aus Tests sind als Issue mit Label `bug` dokumentiert; die zwei Darstellungsfehler aus M-08 und die Funde aus #74 wurden im jeweiligen Pull Request behoben und stehen dort und im CHANGELOG.
 
 | Issue | Fehler | Gefunden durch | Ursache | Behoben in | Regressionstest |
 |---|---|---|---|---|---|
@@ -66,9 +68,11 @@ Alle Fehler wurden während der Entwicklung gefunden, **vor** der Übernahme in 
 | [#43](https://github.com/zabihsediqi2000-lang/todo-manager/issues/43) | Bei erledigten Aufgaben waren auch „Bearbeiten“ und „Löschen“ durchgestrichen | manueller Browsertest (09.12.2026) | CSS-Regel traf alle Links der Zeile statt nur den Titel | PR #44 | `test_done_task_strikes_through_only_title_not_buttons` |
 | [#45](https://github.com/zabihsediqi2000-lang/todo-manager/issues/45) | Unter Windows liefen mehrere `todo-web` unbemerkt auf demselben Port; Änderung und Anzeige landeten bei verschiedenen Kopien (im Test: Status ließ sich scheinbar nicht setzen) | manueller Browsertest (09.12.2026) | `HTTPServer` setzt `SO_REUSEADDR`; das erlaubt unter Windows mehrere Prozesse auf einem Port. Der alte Test blockierte den Port mit einem einfachen Socket und erkannte das nicht | PR #46 | `test_second_todo_web_on_same_port_is_rejected` |
 | [#49](https://github.com/zabihsediqi2000-lang/todo-manager/issues/49) | Weboberfläche hing (leeres Fenster, lädt endlos) | Vorbereitung des Benutzbarkeitstests (09.12.2026) | Chrome öffnet Verbindungen vorab, ohne etwas zu schicken; der Server wartete auf diese Verbindung und nahm keine andere an | PR #50 | `test_open_idle_connection_does_not_block_other_requests` |
-| [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) | Frist „15.01.2027“ wurde als 01.12.2027 gespeichert | Benutzbarkeitstest NFR-03, Person 3 (09.12.2026) | Datumsfeld `type=date` richtet sein Format nach der Sprache des Browsers (Englisch: `mm/dd/yyyy`); ein vertauschtes Datum ist oft trotzdem gültig und fällt nicht auf | Pull Request zu #62 | `test_due_field_asks_for_german_format_not_browser_date_field`, `test_due_typed_as_day_month_year_is_stored_correctly` |
+| [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) | Frist „15.01.2027“ wurde als 01.12.2027 gespeichert | Benutzbarkeitstest NFR-03, Person 3 (09.12.2026) | Datumsfeld `type=date` richtet sein Format nach der Sprache des Browsers (Englisch: `mm/dd/yyyy`); ein vertauschtes Datum ist oft trotzdem gültig und fällt nicht auf | PR #63 | `test_due_field_asks_for_german_format_not_browser_date_field`, `test_due_typed_as_day_month_year_is_stored_correctly` |
+| [#68](https://github.com/zabihsediqi2000-lang/todo-manager/issues/68) (M-08) | Knopf „Erinnerungen aktivieren“ war sichtbar, obwohl er versteckt sein sollte; auf schmalen Bildschirmen rutschte die ID unter ihr Etikett | manueller Test M-08 (10.12.2026) | CSS `display: inline-flex` hob `hidden` auf; zu schmale ID-Spalte | PR #69 | `test_activate_button_is_hidden_until_script_runs`; Darstellung erneut im Browser geprüft |
+| [#74](https://github.com/zabihsediqi2000-lang/todo-manager/issues/74) | Absturz bei `TODO_MAIL_PORT` „²“ oder außerhalb 1–65535 und bei Zeilenumbrüchen in den Mail-Einstellungen; Absturz bzw. Hängen bei ungültiger Längenangabe (`Content-Length`) im Webserver; englische Tracebacks bei `todo-web --port 70000` und bei Strg+C in der Löschfrage | Gesamtdurchsicht von Code und Dokumenten (10.12.2026) | fehlende Prüfung von Eingaben aus Umgebung, Netzwerk und Tastatur | PR #75 | u. a. `test_port_must_be_number_from_1_to_65535`, `test_line_break_in_settings_is_rejected`, `test_invalid_content_length_gives_400`, `test_invalid_port_gives_german_hint_and_exit_code_2`, `test_delete_aborted_with_ctrl_c_keeps_task` |
 
-**Erkenntnis:** Sechs der neun Fehler (#32, #33, #34, #45, #49, #62) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. #43 ist nur zu sehen, wenn ein Mensch auf die Seite schaut, und #62 erst, wenn jemand ohne Vorwissen das Programm benutzt. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
+**Erkenntnis:** Sechs der Fehler (#32, #33, #34, #45, #49, #62) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. #43 und die Funde aus M-08 sind nur zu sehen, wenn ein Mensch auf die Seite schaut, und #62 erst, wenn jemand ohne Vorwissen das Programm benutzt. Die Funde aus #74 zeigen, dass ungewöhnliche Eingaben (Sonderzeichen, Grenzwerte, Abbruch mit Strg+C) gezielt geprüft werden müssen. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
 
 Offene Issues mit Label `bug`: **keine**.
 
@@ -80,19 +84,21 @@ Offene Issues mit Label `bug`: **keine**.
 | NFR-02 kein Datenverlust bei Abbruch | `test_abort_while_saving_keeps_old_file_nfr_02`, `test_damaged_data_file_is_reported_and_not_overwritten_nfr_02` | alte Datei unverändert lesbar | erfüllt |
 | NFR-03 Erstnutzer in ≤ 2 min | Benutzbarkeitstest mit 3 Personen ([Akzeptanztests 2.3](02-akzeptanztests.md#23-benutzbarkeitstest-nfr-03)); für die CLI zusätzlich `test_help_*_nfr_03` | Durchgang 1 (09.12.2026): Zeiten 0:40, 0:12, 0:20; P3 speicherte eine falsche Frist (Datumsfeld, [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)); P2 hatte bei P1 zugeschaut | **nicht erfüllt** in Durchgang 1; Ursache behoben, Durchgang 2 mit neuen Personen offen |
 | NFR-04 verständliche Fehlermeldungen | Tests zu AK-01.2, 01.5, 04.2, 05.2, 06.2 prüfen den Text der Meldung (betroffene Eingabe und erlaubte Werte bzw. Beispiel); `test_message_names_task_and_problem_in_german_nfr_04` | alle Meldungen nennen Eingabe und Beispiel/erlaubte Werte | erfüllt |
-| NFR-05 keine Daten an andere Rechner | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Code-Review der `import`-Zeilen | nur `http.server` (lokaler Server) und `urllib.parse` (nur Zerlegen von Text) in `web.py`/`web_views.py`; keine Bibliothek, die Verbindungen aufbaut | erfüllt |
+| NFR-05 keine Daten an andere Rechner, Ausnahme E-Mail-Erinnerung (CR-04) | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Mail nur bei `todo erinnern --mail` (`test_remind_shows_due_tasks_without_mail_ak_16_5`), ohne Beschreibung (`test_reminder_mail_contains_no_description_nfr_05`), nur verschlüsselt (`test_send_uses_starttls_before_login_req_28`, `test_server_without_encryption_is_not_used_req_28`); Code-Review der `import`-Zeilen | Verbindungen nach außen nur in `mail.py` (`smtplib`); Weboberfläche nur `http.server` (lokal) und `urllib.parse` (Zerlegen von Text) | erfüllt (Versand an echten Mailserver nicht geprüft, siehe 3.6) |
 | NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % | erfüllt |
 | NFR-07 Linter ohne Fehler | `ruff check .` | 0 Fehler | erfüllt |
-| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 311 bestanden (CI-Lauf nach PR #50) | erfüllt |
+| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 413 bestanden (CI-Lauf von PR #81) | erfüllt |
 
 ## 3.6 Bekannte Einschränkungen
 
 | Einschränkung | Bewertung |
 |---|---|
 | Laufen Kommandozeile und Browser **gleichzeitig** und speichern im selben Moment, gewinnt der zuletzt gespeicherte Stand. | bewusst in Kauf genommen (A-01, [Architektur 3.4](../architecture/03-komponenten-und-schnittstellen.md)); die Datei wird dabei nie beschädigt (NFR-02). Innerhalb der Weboberfläche tritt es nicht auf, weil der Server die Anfragen nacheinander bearbeitet (Sperre, ADR-006). |
-| Die Darstellung im echten Browser (Layout, Dunkelmodus) ist nicht automatisiert geprüft. | Prüfung durch die manuellen Tests M-01 bis M-06 (bestanden am 09.12.2026) |
+| Die Darstellung im echten Browser (Layout, Dunkelmodus, Farben) ist nicht automatisiert geprüft. | Prüfung durch die manuellen Tests M-01 bis M-08 (bestanden am 09. und 10.12.2026) |
+| Die Windows-Benachrichtigung (CR-03) kommt nur, solange `todo-web` läuft und die Seite in einem Browser-Tab geöffnet ist. | bewusst so entworfen ([ADR-007](../architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md)); für Erinnerungen ohne geöffnetes Programm gibt es die E-Mail (CR-04) |
+| Der Versand an einen **echten** Mailserver ist nicht getestet (M-09 nicht durchgeführt): Dafür wären die Bestätigung in zwei Schritten und ein Gmail-App-Passwort des Projektverantwortlichen nötig gewesen. | Verbindungsaufbau, Verschlüsselung, Anmeldung und Fehlermeldungen sind mit einer Attrappe von `smtplib` geprüft (TC-50 bis TC-54, `test_mail.py`); ob ein bestimmter Anbieter die Mail annimmt, ist damit nicht nachgewiesen |
 | Einige Syntaxfehler-Meldungen von `argparse` bleiben englisch. | bekannt aus [ADR-003](../architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md); Befehle, Hilfe und alle fachlichen Meldungen sind deutsch |
 
 ## 3.7 Fazit
 
-Alle automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist in beiden Oberflächen nachgewiesen. Der Benutzbarkeitstest (NFR-03) hat im ersten Durchgang ein echtes Problem gefunden ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)), das inzwischen behoben ist. Für die Abnahme von v0.9 fehlt der zweite Durchgang mit neuen Personen.
+Alle 413 automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist durch einen Test nachgewiesen (die Kriterien vor CR-03 in beiden Oberflächen). Nicht geprüft ist der Versand an einen echten Mailserver (M-09). Der Benutzbarkeitstest (NFR-03) hat im ersten Durchgang ein echtes Problem gefunden ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)), das inzwischen behoben ist. Für die Abnahme von v0.9 fehlt der zweite Durchgang mit neuen Personen.
