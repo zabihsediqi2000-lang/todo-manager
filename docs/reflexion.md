@@ -2,13 +2,13 @@
 
 In diesem Text schaue ich auf mein Projekt „To-do-Manager“ zurück. Ich beantworte die drei Fragen aus der Projektaufgabe und erzähle außerdem, wie ich die Arbeit mit KI erlebt habe.
 
-*Stand: 09.12.2026. Nach dem Benutzbarkeitstest mit drei Personen ergänze ich den Text noch.*
+*Stand: 11.12.2026. Nach dem Benutzbarkeitstest mit drei Personen ergänze ich den Text noch.*
 
 ## Was lief gut?
 
 Ich habe am Ende ein Programm, das sehr gut läuft. Damit bin ich wirklich sehr zufrieden.
 
-Am wichtigsten ist mir, dass es zuverlässig ist. Meine Aufgaben gehen nicht verloren, selbst wenn beim Speichern etwas schiefgeht. Außerdem laufen alle 311 automatischen Tests durch, unter Windows genauso wie unter Ubuntu.
+Am wichtigsten ist mir, dass es zuverlässig ist. Meine Aufgaben gehen nicht verloren, selbst wenn beim Speichern etwas schiefgeht. Außerdem laufen alle 413 automatischen Tests durch, unter Windows genauso wie unter Ubuntu.
 
 Genauso wichtig ist mir, dass ich verstehe, was im Programm passiert. Ich kann erklären, wie die drei Schichten zusammenarbeiten. Am besten geht das mit dem Bild von einem Restaurant: Die Oberflächen sind die Kellner, sie nehmen meine Eingaben an. Der `TaskService` ist der Koch, er kennt die Regeln. Und das Repository ist die Vorratskammer, dort wird alles in einer Datei gespeichert. Weil diese Teile sauber getrennt sind, konnte später die Bedienung im Browser dazukommen, ohne dass der alte Code geändert werden musste.
 
@@ -42,7 +42,7 @@ Beim Testen am 09.12.2026 sind mir im Browser Dinge aufgefallen, die nicht richt
 
 Alle drei Fehler sind behoben. Für jeden gibt es jetzt einen eigenen Test, damit er nicht wiederkommt ([Testbericht 3.4](testing/03-testbericht.md#34-gefundene-fehler)).
 
-Aufgefallen ist mir auch, dass aus meinem Datum 08.12. plötzlich der 12.08. wurde. Das war aber kein Fehler im Programm. Mein Chrome ist auf Englisch eingestellt und erwartet das Datum deshalb als Monat/Tag/Jahr. Darauf achte ich beim Benutzbarkeitstest besonders.
+Aufgefallen ist mir auch, dass aus meinem Datum 08.12. plötzlich der 12.08. wurde. Erst dachte ich, das liegt nur an meinem Chrome, weil er auf Englisch eingestellt ist und das Datum als Monat/Tag/Jahr erwartet. Aber als es im Benutzbarkeitstest auch einer anderen Person passiert ist, habe ich gemerkt, dass es doch ein Problem im Programm war. Jetzt gibt man die Frist einfach als TT.MM.JJJJ ein ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)).
 
 ## Mein Fazit
 
