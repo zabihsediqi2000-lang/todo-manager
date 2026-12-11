@@ -82,6 +82,8 @@ Der Browser öffnet sich mit `http://127.0.0.1:8000/`. Dort lassen sich Aufgaben
 | Option | Wirkung |
 |---|---|
 | `--port 8001` | anderer Port, falls 8000 belegt ist |
+
+**„Port 8000 ist belegt“** heißt meist: `todo-web` läuft schon in einem anderen Terminal. Dann keinen zweiten Server starten, sondern einfach `http://127.0.0.1:8000/` im Browser öffnen.
 | `--kein-browser` | Browser nicht automatisch öffnen |
 
 Die Seite ist nur auf dem eigenen Rechner erreichbar (`127.0.0.1`). Browser und Kommandozeile verwenden dieselbe Datendatei.
@@ -139,17 +141,27 @@ $env:TODO_MANAGER_FILE = "$env:TEMP\todo-test.json"
 |---|---|---|
 | `TODO_MAIL_SERVER` | SMTP-Server deines Anbieters | `smtp.gmail.com` |
 | `TODO_MAIL_PORT` | optional; 587 (STARTTLS, Standard) oder 465 (SSL) | `587` |
-| `TODO_MAIL_BENUTZER` | deine Mail-Adresse, zugleich Absender | `name@gmail.com` |
-| `TODO_MAIL_PASSWORT` | Passwort; **bei Gmail ein App-Passwort**, nicht das normale Passwort | – |
+| `TODO_MAIL_BENUTZER` | deine vollständige Mail-Adresse (mit `@`), zugleich Absender | `name@gmail.com` |
+| `TODO_MAIL_PASSWORT` | Passwort; **bei Gmail ein App-Passwort** (16 Buchstaben, ohne Leerzeichen), **nicht** das normale Passwort | – |
 | `TODO_MAIL_AN` | optional; Empfänger, sonst an dich selbst | `name@gmail.com` |
+
+**Bei Gmail vorher:** Das Konto braucht die Bestätigung in zwei Schritten. Dann `myaccount.google.com/apppasswords` im Browser öffnen (im Menü des Google-Kontos ist die Seite oft nicht zu finden), einen Namen wie `To-do-Manager` eingeben und „Erstellen“ klicken. Google zeigt 16 Buchstaben in Vierergruppen; das Fenster offen lassen, bis sie eingetragen sind. Das App-Passwort lässt sich dort jederzeit löschen. Kein Bildschirmfoto davon machen und es nicht weitergeben.
+
+Die drei Befehle einzeln eingeben. Bei den letzten beiden fragt das Terminal nach dem Wert (`Read-Host`), damit er nicht in der Befehlshistorie steht: erst die Adresse, dann die 16 Buchstaben ohne Leerzeichen.
 
 ```powershell
 [Environment]::SetEnvironmentVariable("TODO_MAIL_SERVER", "smtp.gmail.com", "User")
-[Environment]::SetEnvironmentVariable("TODO_MAIL_BENUTZER", "name@gmail.com", "User")
+```
+
+```powershell
+[Environment]::SetEnvironmentVariable("TODO_MAIL_BENUTZER", (Read-Host "Mail-Adresse"), "User")
+```
+
+```powershell
 [Environment]::SetEnvironmentVariable("TODO_MAIL_PASSWORT", (Read-Host "App-Passwort"), "User")
 ```
 
-`Read-Host` fragt das Passwort ab, damit es nicht in der Befehlshistorie steht. Danach ein **neues** Terminal öffnen, damit die Variablen gelten. Bei Gmail braucht das Konto die Bestätigung in zwei Schritten; das App-Passwort legst du unter „Google-Konto → Sicherheit → App-Passwörter“ an und kannst es dort jederzeit widerrufen.
+Danach ein **neues** Terminal öffnen, damit die Variablen gelten. Eine falsche Angabe korrigierst du, indem du denselben Befehl noch einmal eingibst.
 
 **2. Ausprobieren:**
 
@@ -157,7 +169,7 @@ $env:TODO_MANAGER_FILE = "$env:TEMP\todo-test.json"
 todo erinnern --mail
 ```
 
-Ausgabe z. B. `Erinnerung per E-Mail an name@gmail.com gesendet (2 fällig).` Fehlt eine Einstellung, nennt die Meldung die fehlende Variable.
+Ausgabe z. B. `Erinnerung per E-Mail an name@gmail.com gesendet (2 fällig).` Fehlt eine Einstellung oder hat die Adresse kein `@`, nennt die Meldung die betroffene Variable. Lehnt der Mailserver die Anmeldung ab oder beendet er die Verbindung, liegt es fast immer an Adresse oder Passwort; bei Gmail muss es das App-Passwort sein.
 
 **3. Täglich automatisch** (optional), z. B. jeden Morgen um 8 Uhr über die Windows-Aufgabenplanung:
 

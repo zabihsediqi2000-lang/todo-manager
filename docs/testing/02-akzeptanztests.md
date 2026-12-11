@@ -6,7 +6,7 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 - **Web:** `tests/unit/test_web.py` (Weboberfläche ohne Netzwerk)
 - Andere Dateien sind ausgeschrieben.
 
-**Stand:** 10.12.2026 (nach CR-04 und Review #74), Commit dieses Dokuments, Ergebnis aller automatisierten Tests siehe [Testbericht](03-testbericht.md). „bestanden“ heißt: alle genannten Tests laufen grün.
+**Stand:** 12.12.2026 (nach CR-04, Review #74 und #84), Commit dieses Dokuments, Ergebnis aller automatisierten Tests siehe [Testbericht](03-testbericht.md). „bestanden“ heißt: alle genannten Tests laufen grün.
 
 ## 2.1 Automatisierte Akzeptanztests
 

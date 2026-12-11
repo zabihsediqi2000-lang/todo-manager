@@ -13,7 +13,7 @@ Die Matrix verfolgt jede Anforderung **vorwärts** bis zu Code und Test und jede
 | KD 1.x, SD 2.x | [Klassendiagramm](design/01-klassendiagramm.md), [Sequenzdiagramme](design/02-sequenzdiagramme.md) |
 | TC-xx | Testfall in [Akzeptanztests](testing/02-akzeptanztests.md) (je ein Test für CLI und Web) |
 
-**Stand:** 10.12.2026, nach Merge von PR #63 (Frist als Textfeld, #62). Regressionstests zu Fehlern stehen in der Zeile der betroffenen Anforderung.
+**Stand:** 12.12.2026, nach CR-03, CR-04, der Gesamtdurchsicht #74 und den Hinweisen aus #84. Regressionstests zu Fehlern stehen in der Zeile der betroffenen Anforderung.
 
 ## 1 Ziele und Epics
 
@@ -58,7 +58,7 @@ Code: `model` = `model.py`, `service` = `service.py` (`TaskService`), `repo` = `
 | REQ-25 Erinnerungshinweis in Web und CLI | US-15 / AK-15.1–15.3 | UC-05, UC-10 | TaskService, Web, CLI | KD 1.3 | `service.get_overview`; `views._reminder_html`, `views.reminder_text`; `cli._cmd_list` | `test_overview_lists_due_tasks_oldest_first_ak_15_1`, `test_overview_without_due_tasks_ak_15_2` | TC-45 bis TC-47 |
 | REQ-26 Systembenachrichtigung | US-15 / AK-15.4, AK-15.5 | UC-10 | Web, ADR-007 | KD 1.3 (Route `/erinnerungen`) | `web._reminders`, `web._static_file`; `static/erinnerung.js` | – (Präsentation; JSON: `test_web.py::test_reminder_json_for_notifications_req_26`) | TC-48, TC-49, M-07 |
 | REQ-27 `erinnern`, `erinnern --mail` | US-16 / AK-16.1, AK-16.2, AK-16.5 | UC-10 | TaskService, CLI, SmtpMailer, ADR-008 | KD 1.3 (`IMailer`, `send_reminder`) | `service.send_reminder`, `service.reminder_mail`, `service.describe_due_task`; `cli._cmd_remind`; `mail.SmtpMailer` | `test_send_reminder_mails_due_tasks_ak_16_1`, `test_send_reminder_without_due_tasks_sends_nothing_ak_16_2`, `test_reminder_mail_contains_no_description_nfr_05` | TC-50, TC-51, TC-54; M-09 nicht durchgeführt |
-| REQ-28 Fehler, Verschlüsselung, Passwortschutz | US-16 / AK-16.3, AK-16.4 | UC-10 | SmtpMailer, ADR-008 | KD 1.3 (`MailSettings`) | `mail.MailSettings.from_env`, `mail.SmtpMailer.send`; `model.MailError` | `test_mail.py` (12 Tests, u. a. `test_send_uses_starttls_before_login_req_28`, `test_server_without_encryption_is_not_used_req_28`, `test_password_is_not_shown_in_repr_req_28`) | TC-52, TC-53 |
+| REQ-28 Fehler, Verschlüsselung, Passwortschutz | US-16 / AK-16.3, AK-16.4 | UC-10 | SmtpMailer, ADR-008 | KD 1.3 (`MailSettings`) | `mail.MailSettings.from_env`, `mail.SmtpMailer.send`; `model.MailError` | `test_mail.py` (32 Tests, u. a. `test_send_uses_starttls_before_login_req_28`, `test_server_without_encryption_is_not_used_req_28`, `test_password_is_not_shown_in_repr_req_28`; Regression #84: `test_address_without_valid_at_sign_is_rejected`, `test_closed_connection_names_likely_causes_without_password`) | TC-52, TC-53 |
 
 **Vollständigkeit:** Jede der 28 funktionalen Anforderungen hat Code und mindestens einen Test. Jede Anforderung außer REQ-04, REQ-22 und REQ-26 (reine Präsentation) hat zusätzlich einen Unit-Test der Logik. Für REQ-26 ist nur der Server-Teil automatisch getestet; das Skript im Browser prüft der manuelle Test M-07.
 

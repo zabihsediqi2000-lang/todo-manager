@@ -52,8 +52,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         server = make_server(WebInterface(service), args.port)
     except OSError:
+        other = 8002 if args.port == 8001 else 8001
         print(
-            f"Port {args.port} ist belegt. Anderen Port wählen, z. B. todo-web --port 8001",
+            f"Port {args.port} ist belegt. Läuft todo-web schon? Dann einfach "
+            f"http://{HOST}:{args.port}/ im Browser öffnen. Sonst einen anderen Port wählen, "
+            f"z. B. todo-web --port {other}",
             file=sys.stderr,
         )
         return 1

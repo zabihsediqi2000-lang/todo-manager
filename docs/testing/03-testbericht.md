@@ -7,7 +7,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | Merkmal | Wert |
 |---|---|
 | Datum | 12.12.2026 |
-| Stand | `main` nach Merge von PR #81 (Commit `0e36577`); enthält CR-03, CR-04 und die Gesamtdurchsicht #74 |
+| Stand | Pull Request zu [#84](https://github.com/zabihsediqi2000-lang/todo-manager/issues/84) auf Basis von `main` `a0b6db6`; enthält CR-03, CR-04, die Gesamtdurchsicht #74 und #84 |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 (lokal und CI Windows), 3.12.16 (CI Ubuntu) |
 | Werkzeuge | pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.6 |
@@ -17,23 +17,23 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Umgebung | Ergebnis |
 |---|---|
-| Windows 11, lokal | 413 passed in 13.37s |
-| GitHub Actions, Ubuntu 24.04 | 413 passed in 7.81s (CI-Lauf von PR #81); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
-| GitHub Actions, Windows | 413 passed in 9.94s (CI-Lauf von PR #81); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| Windows 11, lokal | 426 passed in 12.91s |
+| GitHub Actions, Ubuntu 24.04 | 426 passed (CI-Lauf des Pull Requests zu #84); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| GitHub Actions, Windows | 426 passed (CI-Lauf des Pull Requests zu #84); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
 | Datei | Stufe | Tests (mit Parametrisierung) | Ergebnis |
 |---|---|---|---|
 | `tests/unit/test_model.py` | Unit | 81 | bestanden |
 | `tests/unit/test_service.py` | Unit | 66 | bestanden |
 | `tests/unit/test_repository.py` | Unit (inkl. Vertragstests mit echter Datei) | 52 | bestanden |
-| `tests/unit/test_mail.py` | Unit (Mailversand mit Attrappe statt echtem Server) | 20 | bestanden |
+| `tests/unit/test_mail.py` | Unit (Mailversand mit Attrappe statt echtem Server) | 32 | bestanden |
 | `tests/unit/test_cli.py` | Unit (Präsentation) | 82 | bestanden |
 | `tests/unit/test_web.py` | Unit (Präsentation) | 84 | bestanden |
 | `tests/integration/test_main.py` | Integration / System (Kommandozeile, eigener Prozess) | 6 | bestanden |
 | `tests/integration/test_web_server.py` | Integration / System (echter Server, HTTP) | 12 | bestanden |
-| `tests/integration/test_web_main.py` | System (Start von `todo-web`) | 7 | bestanden |
+| `tests/integration/test_web_main.py` | System (Start von `todo-web`) | 8 | bestanden |
 | `tests/integration/test_performance.py` | System (Antwortzeit, NFR-01) | 3 | bestanden |
-| **Summe** | | **413** | **0 fehlgeschlagen** |
+| **Summe** | | **426** | **0 fehlgeschlagen** |
 
 **Akzeptanztests:** 54 von 54 Testfällen bestanden ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Von den manuellen Tests ([Akzeptanztests 2.2](02-akzeptanztests.md#22-manuelle-abnahmetests-im-browser)) sind M-01 bis M-06 am 09.12.2026 und M-07 und M-08 am 10.12.2026 bestanden; M-09 (echte E-Mail) wurde nicht durchgeführt (siehe 3.6). Dabei wurden die Fehler #43 und #45 gefunden, bei der Vorbereitung des Benutzbarkeitstests außerdem #49, bei M-08 zwei Darstellungsfehler; alle sind behoben. Der Benutzbarkeitstest (NFR-03) wurde am 09.12.2026 durchgeführt und hat das Problem [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) gefunden (siehe 3.5).
 
@@ -46,17 +46,17 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | `model.py` | 172 | 0 | 100 % |
 | `service.py` | 91 | 0 | 100 % |
 | `repository.py` | 107 | 0 | 100 % |
-| `mail.py` | 70 | 0 | 100 % |
+| `mail.py` | 78 | 0 | 100 % |
 | `clock.py` | 4 | 0 | 100 % |
-| **Kernlogik** | **444** | **0** | **100 %** (gefordert ≥ 80 %) |
+| **Kernlogik** | **452** | **0** | **100 %** (gefordert ≥ 80 %) |
 
-**Gesamter Code zur Information** (alle Tests, ohne Ausschlüsse): 996 Anweisungen, 3 nicht ausgeführt, **99 %**. Nicht ausgeführt werden nur die zwei Zeilen `sys.exit(main())` (in `__main__.py` und `web_main.py`) unter `if __name__ == "__main__":` (werden beim Start als Programm ausgeführt, im Test wird `main()` direkt aufgerufen) und in `web.py` der Abbruch beim Wegwerfen eines Formulars, wenn der Browser weniger schickt als angekündigt.
+**Gesamter Code zur Information** (alle Tests, ohne Ausschlüsse): 1005 Anweisungen, 3 nicht ausgeführt, **99 %**. Nicht ausgeführt werden nur die zwei Zeilen `sys.exit(main())` (in `__main__.py` und `web_main.py`) unter `if __name__ == "__main__":` (werden beim Start als Programm ausgeführt, im Test wird `main()` direkt aufgerufen) und in `web.py` der Abbruch beim Wegwerfen eines Formulars, wenn der Browser weniger schickt als angekündigt.
 
 **Coding-Standard (NFR-07):** `ruff check .` → `All checks passed!`; `ruff format --check src tests` → keine Abweichung.
 
 ## 3.4 Gefundene Fehler
 
-Alle Fehler wurden durch einen Regressionstest abgesichert. Die meisten wurden während der Entwicklung gefunden und **vor** der Übernahme in `main` behoben. Ausnahmen sind #36 (Code-Review), #43, #45, #49 und #62 (manuelle Tests und Benutzbarkeitstest) sowie die Funde der Gesamtdurchsicht #74; sie wurden nach dem Merge gefunden. Fehler aus Tests sind als Issue mit Label `bug` dokumentiert; die zwei Darstellungsfehler aus M-08 und die Funde aus #74 wurden im jeweiligen Pull Request behoben und stehen dort und im CHANGELOG.
+Alle Fehler wurden durch einen Regressionstest abgesichert. Die meisten wurden während der Entwicklung gefunden und **vor** der Übernahme in `main` behoben. Ausnahmen sind #36 (Code-Review), #43, #45, #49 und #62 (manuelle Tests und Benutzbarkeitstest) sowie die Funde der Gesamtdurchsicht #74 und des Versuchs, M-09 durchzuführen (#84); sie wurden nach dem Merge gefunden. Fehler aus Tests sind als Issue mit Label `bug` dokumentiert; die zwei Darstellungsfehler aus M-08 und die Funde aus #74 wurden im jeweiligen Pull Request behoben und stehen dort und im CHANGELOG.
 
 | Issue | Fehler | Gefunden durch | Ursache | Behoben in | Regressionstest |
 |---|---|---|---|---|---|
@@ -71,6 +71,7 @@ Alle Fehler wurden durch einen Regressionstest abgesichert. Die meisten wurden w
 | [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) | Frist „15.01.2027“ wurde als 01.12.2027 gespeichert | Benutzbarkeitstest NFR-03, Person 3 (09.12.2026) | Datumsfeld `type=date` richtet sein Format nach der Sprache des Browsers (Englisch: `mm/dd/yyyy`); ein vertauschtes Datum ist oft trotzdem gültig und fällt nicht auf | PR #63 | `test_due_field_asks_for_german_format_not_browser_date_field`, `test_due_typed_as_day_month_year_is_stored_correctly` |
 | [#68](https://github.com/zabihsediqi2000-lang/todo-manager/issues/68) (M-08) | Knopf „Erinnerungen aktivieren“ war sichtbar, obwohl er versteckt sein sollte; auf schmalen Bildschirmen rutschte die ID unter ihr Etikett | manueller Test M-08 (10.12.2026) | CSS `display: inline-flex` hob `hidden` auf; zu schmale ID-Spalte | PR #69 | `test_activate_button_is_hidden_until_script_runs`; Darstellung erneut im Browser geprüft |
 | [#74](https://github.com/zabihsediqi2000-lang/todo-manager/issues/74) | Absturz bei `TODO_MAIL_PORT` „²“ oder außerhalb 1–65535 und bei Zeilenumbrüchen in den Mail-Einstellungen; Absturz bzw. Hängen bei ungültiger Längenangabe (`Content-Length`) im Webserver; englische Tracebacks bei `todo-web --port 70000` und bei Strg+C in der Löschfrage | Gesamtdurchsicht von Code und Dokumenten (10.12.2026) | fehlende Prüfung von Eingaben aus Umgebung, Netzwerk und Tastatur | PR #75 | u. a. `test_port_must_be_number_from_1_to_65535`, `test_line_break_in_settings_is_rejected`, `test_invalid_content_length_gives_400`, `test_invalid_port_gives_german_hint_and_exit_code_2`, `test_delete_aborted_with_ctrl_c_keeps_task` |
+| [#84](https://github.com/zabihsediqi2000-lang/todo-manager/issues/84) | Mail-Adresse ohne „@“ wurde angenommen, der Versand scheiterte dann nur mit „Connection unexpectedly closed“; bei belegtem Port wurde ein neuer Port empfohlen, obwohl meist schon ein `todo-web` lief | Versuch, M-09 durchzuführen, und Bedienung durch den Projektverantwortlichen (11.12.2026) | Adresse wurde nicht geprüft; Meldungen nannten die wahrscheinliche Ursache nicht | Pull Request zu #84 | `test_address_without_valid_at_sign_is_rejected`, `test_closed_connection_names_likely_causes_without_password`, `test_port_in_use_gives_hint_and_exit_code_1` |
 
 **Erkenntnis:** Sechs der Fehler (#32, #33, #34, #45, #49, #62) betreffen das Zusammenspiel mit der Umgebung (Browser, Windows-Shell, Windows-Netzwerk) und waren mit Attrappen allein nicht zu finden. #43 und die Funde aus M-08 sind nur zu sehen, wenn ein Mensch auf die Seite schaut, und #62 erst, wenn jemand ohne Vorwissen das Programm benutzt. Die Funde aus #74 zeigen, dass ungewöhnliche Eingaben (Sonderzeichen, Grenzwerte, Abbruch mit Strg+C) gezielt geprüft werden müssen. Das bestätigt, dass neben den Unit-Tests Integrationstests mit echtem Server und manuelle Tests nötig sind.
 
@@ -87,7 +88,7 @@ Offene Issues mit Label `bug`: **keine**.
 | NFR-05 keine Daten an andere Rechner, Ausnahme E-Mail-Erinnerung (CR-04) | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Mail nur bei `todo erinnern --mail` (`test_remind_shows_due_tasks_without_mail_ak_16_5`), ohne Beschreibung (`test_reminder_mail_contains_no_description_nfr_05`), nur verschlüsselt (`test_send_uses_starttls_before_login_req_28`, `test_server_without_encryption_is_not_used_req_28`); Code-Review der `import`-Zeilen | Verbindungen nach außen nur in `mail.py` (`smtplib`); Weboberfläche nur `http.server` (lokal) und `urllib.parse` (Zerlegen von Text) | erfüllt (Versand an echten Mailserver nicht geprüft, siehe 3.6) |
 | NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % | erfüllt |
 | NFR-07 Linter ohne Fehler | `ruff check .` | 0 Fehler | erfüllt |
-| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 413 bestanden (CI-Lauf von PR #81) | erfüllt |
+| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 426 bestanden (CI-Lauf des Pull Requests zu #84) | erfüllt |
 
 ## 3.6 Bekannte Einschränkungen
 
@@ -101,4 +102,4 @@ Offene Issues mit Label `bug`: **keine**.
 
 ## 3.7 Fazit
 
-Alle 413 automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist durch einen Test nachgewiesen (die Kriterien vor CR-03 in beiden Oberflächen). Nicht geprüft ist der Versand an einen echten Mailserver (M-09). Der Benutzbarkeitstest (NFR-03) hat im ersten Durchgang ein echtes Problem gefunden ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)), das inzwischen behoben ist. Für die Abnahme von v0.9 fehlt der zweite Durchgang mit neuen Personen.
+Alle 426 automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist durch einen Test nachgewiesen (die Kriterien vor CR-03 in beiden Oberflächen). Nicht geprüft ist der Versand an einen echten Mailserver (M-09). Der Benutzbarkeitstest (NFR-03) hat im ersten Durchgang ein echtes Problem gefunden ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)), das inzwischen behoben ist. Für die Abnahme von v0.9 fehlt der zweite Durchgang mit neuen Personen.

@@ -54,8 +54,19 @@ def test_port_in_use_gives_hint_and_exit_code_1(opened, capsys):
         assert web_main.main(["--port", str(port)]) == 1
     err = capsys.readouterr().err
     assert f"Port {port} ist belegt." in err
+    # #84: Meist läuft todo-web schon; dann hilft die Adresse mehr als ein neuer Port
+    assert f"Läuft todo-web schon? Dann einfach http://127.0.0.1:{port}/ im Browser öffnen." in err
     assert "todo-web --port 8001" in err
     assert opened == []
+
+
+def test_port_8001_in_use_suggests_another_port(monkeypatch, opened, capsys):
+    def busy(*args):
+        raise OSError("Port belegt")
+
+    monkeypatch.setattr(web_main, "make_server", busy)
+    assert web_main.main(["--port", "8001"]) == 1
+    assert "todo-web --port 8002" in capsys.readouterr().err
 
 
 def test_second_todo_web_on_same_port_is_rejected(opened, capsys):
