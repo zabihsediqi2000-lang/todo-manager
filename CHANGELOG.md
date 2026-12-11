@@ -11,6 +11,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Reflexion `docs/reflexion.md` (Stand 09.12.2026): was gut lief, was ich anders machen würde, Erfahrung mit KI, hilfreichste Artefakte; Ergänzung um den Benutzbarkeitstest folgt (#60)
 
 ### Geändert
+- Manueller Test M-07 (Systembenachrichtigung) bestanden und eingetragen (#76)
 - Review #74: Datumsformat TT.MM.JJJJ an einer Stelle (`format_date`, `parse_date` in `model.py`) statt an fünf; Dokumente auf CR-03/CR-04 nachgezogen (Klassendiagramm mit `MailError`, `IMailer`, `FakeMailer`, Befehl `erinnern`; Architekturstil 2.6, ADR-004-Nachtrag, Coding-Standard, Testkonzept, Akzeptanztests: Stand, Abdeckung 54/54, M-01 bis M-03 als bestanden; Vision, Kontext, Zielzuordnung)
 - Won't „Erinnerung per E-Mail“ (#70) durch CR-04 zurückgenommen (#72)
 - README: Beispiel zu `todo liste` zeigt die Erinnerungszeile aus CR-03 (#72)
