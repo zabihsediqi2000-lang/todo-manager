@@ -3,6 +3,11 @@
 Die CLI bekommt einen echten ``TaskService`` mit den Attrappen ``InMemoryTaskRepository``
 und ``FixedClock`` sowie ``StringIO`` statt Terminal. Die Tests folgen den
 Akzeptanzkriterien (AK-…) aus ``docs/requirements/03-epics-und-user-stories.md``.
+
+Teststufe: Unit-Test (Testkonzept 1.2). Testnamen mit ``ak_…`` gehören zu einem
+Akzeptanzkriterium und stehen in ``docs/testing/02-akzeptanztests.md``.
+
+Entstanden am 08.12.2026 (#24, v0.3), mit jeder neuen Funktion erweitert.
 """
 
 from datetime import date

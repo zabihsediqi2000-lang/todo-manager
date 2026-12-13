@@ -4,6 +4,15 @@ Setzt die Schnittstelle ``IMailer`` aus ``service.py`` mit ``smtplib`` aus der
 Standardbibliothek um (ADR-008). Die Zugangsdaten kommen nur aus Umgebungsvariablen und
 stehen deshalb in keiner Datei des Projekts. Gesendet wird nur verschlüsselt: über Port 465
 direkt mit SSL, sonst mit STARTTLS. Das Passwort erscheint in keiner Meldung (REQ-28).
+
+Warum Umgebungsvariablen? Das Repository ist öffentlich. Ein Passwort in einer Datei des
+Projekts könnte versehentlich hochgeladen werden (NFR-05).
+
+Aufbau: ``MailSettings.from_env`` (Einstellungen lesen und prüfen) → ``SmtpMailer.send``
+(Verbindung aufbauen, verschlüsseln, anmelden, senden, Fehler übersetzen).
+
+Entstanden am 10.12.2026 (#72, CR-04). Verständlichere Meldungen bei falscher Adresse
+und beendeter Verbindung nach dem ersten echten Versuch (#84).
 """
 
 from __future__ import annotations
@@ -18,6 +27,7 @@ from typing import Any
 
 from todo_manager.model import MailError
 
+# Namen der Umgebungsvariablen; deutsch, passend zu den Befehlen (README, „Erinnerung per E-Mail“)
 ENV_SERVER = "TODO_MAIL_SERVER"
 ENV_PORT = "TODO_MAIL_PORT"
 ENV_USER = "TODO_MAIL_BENUTZER"
@@ -26,7 +36,7 @@ ENV_RECIPIENT = "TODO_MAIL_AN"
 
 DEFAULT_PORT = 587  # Port für STARTTLS
 SSL_PORT = 465  # Port für eine von Anfang an verschlüsselte Verbindung
-TIMEOUT_SECONDS = 30
+TIMEOUT_SECONDS = 30  # ohne Grenze würde das Programm bei Netzproblemen ewig warten
 MAX_PORT = 65535
 _HINT = "Einrichtung: README, Abschnitt „Erinnerung per E-Mail“."
 
@@ -71,6 +81,7 @@ class MailSettings:
         """
         names = (ENV_SERVER, ENV_PORT, ENV_USER, ENV_PASSWORD, ENV_RECIPIENT)
         values = {name: env.get(name, "").strip() for name in names}
+        # Alle fehlenden Angaben auf einmal nennen, nicht nacheinander (NFR-04)
         missing = [name for name in (ENV_SERVER, ENV_USER, ENV_PASSWORD) if not values[name]]
         if missing:
             raise MailError(f"Mail-Einstellungen fehlen: {', '.join(missing)}. {_HINT}")
@@ -97,6 +108,7 @@ class MailSettings:
             port=int(port_text),
             user=values[ENV_USER],
             password=values[ENV_PASSWORD],
+            # Ohne eigenen Empfänger schickt man sich die Erinnerung selbst
             recipient=values[ENV_RECIPIENT] or values[ENV_USER],
         )
 
@@ -116,6 +128,7 @@ class SmtpMailer:
         smtp: Callable[..., Any] = smtplib.SMTP,
         smtp_ssl: Callable[..., Any] = smtplib.SMTP_SSL,
     ) -> None:
+        # Die SMTP-Klassen sind austauschbar, damit kein Test eine echte E-Mail sendet
         self._settings = settings
         self._smtp = smtp
         self._smtp_ssl = smtp_ssl
@@ -132,26 +145,32 @@ class SmtpMailer:
             MailError: Wenn Verbindung, Verschlüsselung, Anmeldung oder Versand scheitern.
         """
         settings = self._settings
+        # 1. Nachricht zusammenbauen (nur Text, keine Beschreibung der Aufgaben, NFR-05)
         message = EmailMessage()
         message["From"] = settings.user
         message["To"] = settings.recipient
         message["Subject"] = subject
         message["Date"] = formatdate(localtime=True)
         message.set_content(body)
+        # 2. Sichere Standardeinstellungen: Zertifikat des Servers wird geprüft
         context = ssl.create_default_context()
         try:
+            # 3. Verbindung: Port 465 sofort verschlüsselt, sonst erst offen und dann STARTTLS
             if settings.port == SSL_PORT:
                 connection = self._smtp_ssl(
                     settings.server, settings.port, timeout=TIMEOUT_SECONDS, context=context
                 )
             else:
                 connection = self._smtp(settings.server, settings.port, timeout=TIMEOUT_SECONDS)
-            with connection:
+            with connection:  # schließt die Verbindung in jedem Fall wieder
                 if settings.port != SSL_PORT:
                     # Ohne Verschlüsselung wird nicht weitergemacht (REQ-28)
                     connection.starttls(context=context)
                 connection.login(settings.user, settings.password)
                 connection.send_message(message)
+        # 4. Technische Fehler in deutsche Meldungen mit Hinweis übersetzen (NFR-04).
+        #    „from None“ blendet den englischen Traceback aus; das Passwort steht in keiner
+        #    Meldung (REQ-28). Die Reihenfolge ist wichtig: speziellere Fehler zuerst.
         except smtplib.SMTPAuthenticationError:
             raise MailError(
                 "E-Mail konnte nicht gesendet werden: Der Mailserver hat Benutzername oder "

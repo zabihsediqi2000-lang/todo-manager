@@ -11,6 +11,17 @@ Aufbau:
   Standardbibliothek. Der Server lauscht nur auf ``127.0.0.1`` (NFR-05).
 
 Gestartet wird über ``web_main.main`` (Composition Root für ``todo-web``).
+
+Warum eine Weboberfläche? Wunsch im Change Request CR-02: Aufgaben auch mit der Maus
+verwalten. Weil die Schichten getrennt sind, kam sie dazu, ohne dass Service, Modell oder
+Speicherung geändert werden mussten – das zeigt, dass die Architektur trägt.
+
+Warum ``http.server`` statt Flask/Django? Keine Zusatzbibliothek, kleiner Umfang, und der
+Server ist nur für eine Person auf dem eigenen Rechner gedacht (ADR-006).
+
+Entstanden am 08.12.2026 (#26, v0.3). Später ergänzt: Threads gegen hängende Verbindungen
+(#49), exklusiver Port unter Windows (#45), Datumseingabe als TT.MM.JJJJ (#62), Farben,
+Kennzahlen und Erinnerungen (CR-03, #68), Prüfungen aus der Gesamtdurchsicht (#74).
 """
 
 from __future__ import annotations
@@ -42,9 +53,10 @@ from todo_manager.model import (
 )
 from todo_manager.service import TaskService
 
+# Nur der eigene Rechner kann die Seite öffnen, niemand im Netzwerk (NFR-05, ADR-006)
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
-MAX_BODY_BYTES = 64 * 1024
+MAX_BODY_BYTES = 64 * 1024  # Obergrenze für ein Formular; schützt vor riesigen Eingaben
 IDLE_TIMEOUT_SECONDS = 30
 
 _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
@@ -117,6 +129,9 @@ class WebInterface:
 
     def __init__(self, service: TaskService) -> None:
         self._service = service
+        # Routentabelle: Methode + Adresse → Methode, die die Seite erzeugt. Die Zahl in
+        # der Adresse (z. B. /aufgaben/3) wird als ID übergeben. Ändern geht nur per POST,
+        # damit ein bloßes Öffnen eines Links nie etwas verändert.
         self._routes: list[tuple[str, re.Pattern[str], Callable[..., Response]]] = [
             ("GET", re.compile(r"/"), self._show_list),
             ("GET", re.compile(r"/static/(style\.css|erinnerung\.js)"), self._static_file),
@@ -154,6 +169,8 @@ class WebInterface:
             args = [int(group) if group.isdigit() else group for group in match.groups()]
             try:
                 return action(*args, query=query, form=form or {})
+            # Fachliche Fehler werden zu einer Fehlerseite mit passendem HTTP-Status,
+            # genau wie die Kommandozeile sie an einer Stelle ausgibt (NFR-04)
             except TaskNotFoundError as error:
                 page = views.error_page("Nicht gefunden", error.message)
                 return Response(HTTPStatus.NOT_FOUND, page)
@@ -162,6 +179,7 @@ class WebInterface:
                 return Response(HTTPStatus.INTERNAL_SERVER_ERROR, page)
             except TodoError as error:
                 return Response(HTTPStatus.BAD_REQUEST, views.error_page("Fehler", error.message))
+        # Adresse gibt es, aber nicht für diese Methode (z. B. GET auf /aufgaben)
         if allowed_methods:
             page = views.error_page("Nicht erlaubt", "Diese Aktion ist hier nicht möglich.")
             return Response(
@@ -184,6 +202,7 @@ class WebInterface:
                 parse_due(form.get("frist", "")),
             )
         except ValidationError as error:
+            # Formular mit den Eingaben erneut zeigen, damit nichts neu getippt werden muss
             return self._list_response({}, form, None, error.message, HTTPStatus.BAD_REQUEST)
         return _redirect(views.list_url({}, erfolg="angelegt", id=str(task.id)))
 
@@ -195,6 +214,8 @@ class WebInterface:
         error: str | None,
         status: int = HTTPStatus.OK,
     ) -> Response:
+        # Filter stehen in der Adresse (?status=offen), damit man sie als Lesezeichen
+        # speichern und mit „Zurück“ wiederfinden kann
         filters = {key: query.get(key, "") for key in _FILTER_KEYS}
         items = self._service.list_tasks(
             Status.from_text(filters["status"]) if filters["status"] else None,
@@ -207,6 +228,8 @@ class WebInterface:
 
     def _success_message(self, query: Mapping[str, str]) -> str | None:
         """Meldung nach einer Weiterleitung; nur feste Texte, nie Text aus der Adresse."""
+        # Sicherheit: Ein fremder Link wie ?erfolg=<script> kann keinen eigenen Text
+        # einschleusen, weil nur die festen Texte unten angezeigt werden
         kind, raw_id = query.get("erfolg"), query.get("id", "")
         if not raw_id.isdigit():
             return None
@@ -250,7 +273,7 @@ class WebInterface:
                 description=form.get("beschreibung", ""),
                 priority=Priority.from_text(form.get("prioritaet", "")),
                 due=due,
-                clear_due=due is None,
+                clear_due=due is None,  # leeres Fristfeld im Formular = Frist entfernen
             )
         except ValidationError as error:
             page = views.edit_page(task_id, form, error.message)
@@ -263,6 +286,7 @@ class WebInterface:
         self, task_id: int, *, query: Mapping[str, str], form: Mapping[str, str]
     ) -> Response:
         self._service.change_status(task_id, Status.from_text(form.get("status", "")))
+        # Nach dem Statuswechsel zurück zur Liste mit denselben Filtern wie vorher
         back = {key: form.get(f"zurueck_{key}", "") for key in _FILTER_KEYS}
         return _redirect(views.list_url(back, erfolg="status", id=str(task_id)))
 
@@ -370,6 +394,7 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
                 form = {
                     key: values[0] for key, values in parse_qs(raw, keep_blank_values=True).items()
                 }
+            # Immer nur eine Anfrage gleichzeitig an die Datei (laden → ändern → speichern)
             with handle_lock:
                 response = web.handle(method, self.path, form)
             self._send(response)

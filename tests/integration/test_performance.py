@@ -3,6 +3,10 @@
 Gemessen wird ein vollständiger Aufruf über alle Schichten: Datei laden, filtern bzw.
 sortieren und die Ausgabe erzeugen, einmal für die Kommandozeile und einmal für die
 Weboberfläche.
+
+Teststufe: Systemtest für eine Qualitätsanforderung (Testkonzept 1.2).
+
+Entstanden am 08.12.2026 (#28, v0.3), zusammen mit der CI.
 """
 
 import time

@@ -2,6 +2,11 @@
 
 Ein echter Server auf einem freien Port von ``127.0.0.1`` arbeitet mit einer
 temporären JSON-Datei; die echte Datendatei des Nutzers wird nie berührt.
+
+Teststufe: Integrationstest über echtes HTTP (Testkonzept 1.2). Hier werden auch die
+Schutzmaßnahmen geprüft: nur 127.0.0.1, fremde Seiten abgelehnt, zu große Eingaben.
+
+Entstanden am 08.12.2026 (#26, v0.3); Regressionstest für #49.
 """
 
 import http.client

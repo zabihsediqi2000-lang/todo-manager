@@ -2,6 +2,11 @@
 
 Der Browser wird nicht wirklich geöffnet und der Server nicht dauerhaft gestartet:
 ``webbrowser.open`` wird aufgezeichnet, ``serve_forever`` simuliert ein Strg+C.
+
+Teststufe: Systemtest (Testkonzept 1.2).
+
+Entstanden am 08.12.2026 (#31, v0.3); zweiter Server auf demselben Port (#45), Hinweis bei
+belegtem Port (#84).
 """
 
 import socket

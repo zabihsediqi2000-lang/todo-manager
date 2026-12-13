@@ -26,16 +26,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         Exit-Code (0 = Erfolg, 1 = fachlicher Fehler, 2 = falsche Befehlssyntax).
     """
+    # Von unten nach oben zusammenstecken (Dependency Injection, ADR-004): Der Service
+    # bekommt die echte Datei und die echte Uhr. In den Tests stecken stattdessen
+    # Attrappen aus tests/doubles.py darin, der Service merkt keinen Unterschied.
     service = TaskService(JsonTaskRepository(default_data_path()), SystemClock())
     cli = CommandLineInterface(
         service,
-        input,
+        input,  # Eingabe für die Löschbestätigung (REQ-09); im Test eine feste Antwort
         sys.stdout,
-        sys.stderr,
-        mailer_factory=lambda: SmtpMailer(MailSettings.from_env(os.environ)),  # CR-04
+        sys.stderr,  # Fehlermeldungen getrennt von der normalen Ausgabe
+        # CR-04: Der Mailer wird erst erzeugt, wenn „erinnern --mail“ ihn braucht. So
+        # stören fehlende Mail-Einstellungen bei allen anderen Befehlen nicht.
+        mailer_factory=lambda: SmtpMailer(MailSettings.from_env(os.environ)),
     )
     return cli.run(sys.argv[1:] if argv is None else argv)
 
 
 if __name__ == "__main__":
+    # Nur beim Start als Programm; der Exit-Code geht an die Shell (0, 1 oder 2)
     sys.exit(main())

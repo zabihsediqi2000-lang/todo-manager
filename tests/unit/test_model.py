@@ -1,4 +1,14 @@
-"""Unit-Tests für das Domänenmodell (src/todo_manager/model.py)."""
+"""Unit-Tests für das Domänenmodell (src/todo_manager/model.py).
+
+Geprüft werden die Regeln, die überall gelten: Prüfregeln von ``Task`` (Titel, Länge,
+ID), Datumseingabe TT.MM.JJJJ, Dringlichkeit (überfällig, heute, bald fällig) und die
+ID-Vergabe von ``TaskCollection`` (REQ-03). Keine Datei, keine Uhr: Das Datum wird
+jedem Test direkt übergeben.
+
+Teststufe: Unit-Test (Testkonzept 1.2).
+
+Entstanden am 08.12.2026 (#15, im Review #20 neu gegliedert, v0.3).
+"""
 
 import dataclasses
 from datetime import date

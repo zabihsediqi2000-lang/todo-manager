@@ -2,6 +2,10 @@
 
 Statt Datei und Systemuhr bekommt der ``TaskService`` die Attrappen
 ``InMemoryTaskRepository`` und ``FixedClock`` (Dependency Injection, ADR-004).
+
+Teststufe: Unit-Test (Testkonzept 1.2).
+
+Entstanden am 08.12.2026 (#22, v0.3); erweitert um Übersicht (CR-03) und Mail (CR-04).
 """
 
 import ast

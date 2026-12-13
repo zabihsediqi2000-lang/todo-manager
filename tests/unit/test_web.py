@@ -3,6 +3,10 @@
 ``WebInterface.handle`` wird direkt aufgerufen, ohne Netzwerk und ohne Browser. Der
 ``TaskService`` arbeitet mit den Attrappen ``InMemoryTaskRepository`` und ``FixedClock``.
 Die Tests folgen den Akzeptanzkriterien wie die Tests der Kommandozeile.
+
+Teststufe: Unit-Test (Testkonzept 1.2).
+
+Entstanden am 08.12.2026 (#26, v0.3); Regressionstest für das Datumsformat aus #62.
 """
 
 import json
