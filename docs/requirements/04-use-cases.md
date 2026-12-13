@@ -6,13 +6,13 @@ Modellierung nach Kursbuch, Kap. 2.5.4 (Use-Case-Diagramm, Aktivitätsdiagramm) 
 
 ![UML-Use-Case-Diagramm des To-do-Managers](diagramme/use-case-diagramm.svg)
 
-Notation wie im Kursbuch (Abb. 2.8): Akteure als Strichmännchen, Use Cases als Ellipsen innerhalb der Systemgrenze „To-do-Manager“; der Erweiterungspunkt steht in der Ellipse von UC-05.
+Notation wie im Kursbuch (Abb. 2.8): Akteure als Strichmännchen, Use Cases als Ellipsen; der Erweiterungspunkt steht in der Ellipse von UC-05. Wie im UML-Standard zeigt zusätzlich der Rahmen „To-do-Manager“ die Systemgrenze, und «include» und «extend» sind gestrichelte Pfeile.
 
 **Erläuterung der Beziehungen**
 
 - **Assoziation** (durchgezogene Linie): Der **Nutzer** interagiert mit UC-01 bis UC-05, UC-09 und UC-10. Der **Mailserver** des Nutzers ist seit CR-04 ein weiterer sekundärer Akteur von UC-10: Er nimmt die Erinnerungs-E-Mail entgegen. Der **Datenspeicher** (Dateisystem des Rechners) ist ein **sekundärer Akteur**: Er stellt dem System einen Dienst bereit (Lesen/Schreiben), ist aber kein Nutzer.
-- **«include»** (Pflicht, gestrichelter Pfeil vom Basis-Use-Case zum eingebundenen): Bearbeiten, Löschen, Status ändern und Detailanzeige **enthalten immer** „Aufgabe auswählen“, denn ohne Auswahl einer bestehenden Aufgabe (per ID) ist keiner dieser Use Cases möglich.
-- **«extend»** (optional, gestrichelter Pfeil vom erweiternden Use Case zum Basis-Use-Case): Filtern und Sortieren **erweitern** „Aufgaben anzeigen“ nur dann, wenn der Nutzer einen Filter bzw. eine Sortierung angibt. Erweiterungspunkt: „Liste ausgeben“ in UC-05.
+- **«include»** (Pflicht, Pfeil vom Basis-Use-Case zum eingebundenen): Bearbeiten, Löschen, Status ändern und Detailanzeige **enthalten immer** „Aufgabe auswählen“, denn ohne Auswahl einer bestehenden Aufgabe (per ID) ist keiner dieser Use Cases möglich.
+- **«extend»** (optional, Pfeil vom erweiternden Use Case zum Basis-Use-Case): Filtern und Sortieren **erweitern** „Aufgaben anzeigen“ nur dann, wenn der Nutzer einen Filter bzw. eine Sortierung angibt. Erweiterungspunkt: „Liste ausgeben“ in UC-05.
 - Priorität und Frist werden beim Anlegen (UC-01) oder Bearbeiten (UC-02) gesetzt und sind daher keine eigenen Use Cases.
 
 ## 4.2 Use-Case-Vorlagen
@@ -145,6 +145,6 @@ Notation wie im Kursbuch (Abb. 2.8): Akteure als Strichmännchen, Use Cases als 
 
 ## 4.3 Aktivitätsdiagramm: UC-01 Aufgabe anlegen
 
-Notation nach Kursbuch, Kap. 2.5.4 (Abb. 2.9): Startknoten (schwarzer Punkt), Aktionen (abgerundete Rechtecke), Objektknoten „Aufgabe“ (Rechteck), Entscheidungsknoten (Raute) mit den Bedingungen in eckigen Klammern an den Kanten, Endknoten (Punkt mit Ring) und Swimlanes für die Verantwortlichkeiten. Jeder Fehlerpfad endet in einem eigenen Endknoten.
+Notation nach Kursbuch, Kap. 2.5.4 (Abb. 2.9): Startknoten (schwarzer Punkt), Aktionen (abgerundete Rechtecke), Entscheidungsknoten (Raute) mit den Bedingungen an den Kanten, Endknoten (Punkt mit Ring) und Swimlanes für die Verantwortlichkeiten. Die Bedingungen stehen wie im UML-Standard in eckigen Klammern; jeder Fehlerpfad endet in einem eigenen Endknoten.
 
 ![UML-Aktivitätsdiagramm zu UC-01 Aufgabe anlegen](diagramme/aktivitaetsdiagramm-uc-01.svg)
