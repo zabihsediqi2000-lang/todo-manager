@@ -56,7 +56,7 @@ OVERDUE_MARK = "ÜBERFÄLLIG"
 # Platzhalter für leere Felder, z. B. keine Frist (REQ-21)
 MISSING = "–"
 
-# Erscheint unter „todo -h“, damit man ohne README sofort loslegen kann (NFR-03)
+# Erscheint unter „todo -h“, damit man ohne README sofort loslegen kann
 _EXAMPLES = f"""\
 Beispiele:
   todo neu "Steuer abgeben" -p hoch -f {DATE_EXAMPLE}
@@ -82,7 +82,7 @@ def _parse_id(text: str) -> int:
         # Versuchen, den Text in eine ganze Zahl umzuwandeln
         return int(text)
     except ValueError:
-        # argparse würde sonst „invalid int value“ auf Englisch melden (NFR-04)
+        # Ohne eigene Meldung zeigte argparse hier einen englischen Text (NFR-04)
         raise argparse.ArgumentTypeError(
             f"ungültige ID „{text}“. Erwartet wird eine ganze Zahl, z. B. 3."
         ) from None
@@ -90,7 +90,8 @@ def _parse_id(text: str) -> int:
 
 # --- Deutsche Hilfe ---------------------------------------------------------------
 # argparse ist von Haus aus englisch. Die beiden kleinen Klassen unten machen die
-# Hilfe und die Fehlermeldungen deutsch, ohne argparse selbst zu verändern.
+# Überschriften der Hilfe und das Fehlerpräfix deutsch; die eigentlichen Fehlertexte
+# von argparse bleiben englisch (ADR-003, Konsequenzen).
 
 
 class _GermanHelpFormatter(argparse.RawDescriptionHelpFormatter):

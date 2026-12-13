@@ -6,7 +6,7 @@ stehen deshalb in keiner Datei des Projekts. Gesendet wird nur verschlüsselt: �
 direkt mit SSL, sonst mit STARTTLS. Das Passwort erscheint in keiner Meldung (REQ-28).
 
 Warum Umgebungsvariablen? Das Repository ist öffentlich. Ein Passwort in einer Datei des
-Projekts könnte versehentlich hochgeladen werden (NFR-05).
+Projekts könnte versehentlich hochgeladen werden (ADR-008, Alternativen).
 
 Aufbau: ``MailSettings.from_env`` (Einstellungen lesen und prüfen) → ``SmtpMailer.send``
 (Verbindung aufbauen, verschlüsseln, anmelden, senden, Fehler übersetzen).
@@ -31,7 +31,7 @@ from typing import Any
 # Die einzige Fehlerklasse, die nach außen geht
 from todo_manager.model import MailError
 
-# Namen der Umgebungsvariablen; deutsch, passend zu den Befehlen (README, „Erinnerung per E-Mail“)
+# Namen der Umgebungsvariablen (Einrichtung: README, Abschnitt „Erinnerung per E-Mail“)
 ENV_SERVER = "TODO_MAIL_SERVER"
 ENV_PORT = "TODO_MAIL_PORT"
 ENV_USER = "TODO_MAIL_BENUTZER"

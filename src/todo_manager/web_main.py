@@ -57,8 +57,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     # Schritt 2: Bausteine zusammenstecken und Server starten. Dieselben wie in
-    # __main__.py, nur mit der Weboberfläche statt der
-    # Kommandozeile davor (CR-02). Beide Oberflächen benutzen dieselbe Datendatei.
+    # __main__.py, nur mit der Weboberfläche statt der Kommandozeile davor (CR-02).
+    # Beide Oberflächen benutzen dieselbe Datendatei.
     service = TaskService(JsonTaskRepository(default_data_path()), SystemClock())
     try:
         server = make_server(WebInterface(service), args.port)
@@ -79,7 +79,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print("Beenden mit Strg+C.")
     # Schritt 4: Browser öffnen, außer --kein-browser wurde angegeben
     if not args.kein_browser:
-        webbrowser.open(url)  # AK-13.1: Browser öffnet sich von selbst
+        webbrowser.open(url)  # M-01: Browser öffnet sich von selbst
     try:
         server.serve_forever()  # wartet auf Anfragen, bis Strg+C gedrückt wird
     except KeyboardInterrupt:

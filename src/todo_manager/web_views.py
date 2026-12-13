@@ -357,7 +357,7 @@ def _list_row(info: TaskInfo, back: Mapping[str, str]) -> str:
         f'<input type="hidden" name="zurueck_{escape(k)}" value="{escape(v)}">'
         for k, v in back.items()
     )
-    # Zeilenfarbe: erledigt = grau mit Haken, sonst rot/gelb nach Dringlichkeit (CR-03)
+    # Zeilenfarbe: erledigt = grüner Streifen, sonst rot/gelb nach Dringlichkeit (CR-03)
     css_class = "erledigt" if task.status is Status.DONE else _URGENCY_CLASS[info.urgency]
     row_class = f' class="{css_class}"' if css_class else ""
     # Haken oder Kreis, dann der Titel als Link zur Detailseite
