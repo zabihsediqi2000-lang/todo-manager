@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 805" width="900" height="805" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#222">
+  <title>UML-Aktivitätsdiagramm UC-01 Aufgabe anlegen</title>
+  <defs>
+    <marker id="offen" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#333" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect width="900" height="805" fill="#ffffff"/>
+  <!-- Swimlanes -->
+  <rect x="20" y="20" width="860" height="770" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <line x1="20" y1="56" x2="880" y2="56" stroke="#333" stroke-width="1.5"/>
+  <line x1="270" y1="20" x2="270" y2="790" stroke="#333" stroke-width="1.5"/>
+  <text x="145.0" y="42.9" text-anchor="middle" font-size="14" font-weight="bold">Nutzer</text>
+  <text x="575.0" y="42.9" text-anchor="middle" font-size="14" font-weight="bold">To-do-Manager</text>
+  <!-- Nutzer -->
+  <circle cx="145.0" cy="100" r="10" fill="#222"/>
+  <rect x="45.0" y="149.0" width="200" height="52" rx="10" fill="#f5f8fc" stroke="#333" stroke-width="1.4"/>
+  <text x="145.0" y="171.6" text-anchor="middle" font-size="13">Titel und optionale</text>
+  <text x="145.0" y="187.6" text-anchor="middle" font-size="13">Angaben eingeben</text>
+  <line x1="145.0" y1="110" x2="145.0" y2="149.0" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <!-- Prüfung des Formats: Priorität und Frist -->
+  <polygon points="430,159 446,175 430,191 414,175" fill="#ffffff" stroke="#333" stroke-width="1.4"/>
+  <line x1="245.0" y1="175" x2="414" y2="175" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <rect x="562.0" y="149.0" width="236" height="52" rx="10" fill="#f5f8fc" stroke="#333" stroke-width="1.4"/>
+  <text x="680" y="171.6" text-anchor="middle" font-size="13">Fehlermeldung mit erlaubten</text>
+  <text x="680" y="187.6" text-anchor="middle" font-size="13">Werten bzw. Beispiel anzeigen</text>
+  <line x1="446" y1="175" x2="562.0" y2="175" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <text x="504.0" y="148.8" text-anchor="middle" font-size="11" font-style="italic" fill="#333">[Priorität oder</text>
+  <text x="504.0" y="162.8" text-anchor="middle" font-size="11" font-style="italic" fill="#333">Frist ungültig]</text>
+  <circle cx="838" cy="175" r="12" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="838" cy="175" r="7.5" fill="#222"/>
+  <line x1="798.0" y1="175" x2="826" y2="175" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <!-- Prüfung der Regeln: Titel und Beschreibung -->
+  <polygon points="430,259 446,275 430,291 414,275" fill="#ffffff" stroke="#333" stroke-width="1.4"/>
+  <line x1="430" y1="191" x2="430" y2="259" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <text x="440" y="225.8" text-anchor="start" font-size="11" font-style="italic" fill="#333">[Priorität und Frist gültig]</text>
+  <rect x="562.0" y="255.0" width="236" height="40" rx="10" fill="#f5f8fc" stroke="#333" stroke-width="1.4"/>
+  <text x="680" y="279.6" text-anchor="middle" font-size="13">Fehlermeldung anzeigen</text>
+  <line x1="446" y1="275" x2="562.0" y2="275" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <text x="504.0" y="248.8" text-anchor="middle" font-size="11" font-style="italic" fill="#333">[Titel oder</text>
+  <text x="504.0" y="262.9" text-anchor="middle" font-size="11" font-style="italic" fill="#333">Beschreibung ungültig]</text>
+  <circle cx="838" cy="275" r="12" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="838" cy="275" r="7.5" fill="#222"/>
+  <line x1="798.0" y1="275" x2="826" y2="275" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <!-- Anlegen und Speichern -->
+  <rect x="312.0" y="352.0" width="236" height="46" rx="10" fill="#f5f8fc" stroke="#333" stroke-width="1.4"/>
+  <text x="430" y="371.6" text-anchor="middle" font-size="13">Neue ID vergeben,</text>
+  <text x="430" y="387.6" text-anchor="middle" font-size="13">Standardwerte setzen</text>
+  <line x1="430" y1="291" x2="430" y2="352.0" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <text x="440" y="310.9" text-anchor="start" font-size="11" font-style="italic" fill="#333">[Titel 1–100 Zeichen,</text>
+  <text x="440" y="324.9" text-anchor="start" font-size="11" font-style="italic" fill="#333">Beschreibung ≤ 500 Zeichen]</text>
+  <rect x="375.0" y="438.0" width="110" height="34" fill="#e3e8ee" stroke="#333" stroke-width="1.4"/>
+  <text x="430" y="459.6" text-anchor="middle" font-size="13">Aufgabe</text>
+  <line x1="430" y1="398.0" x2="430" y2="438.0" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <rect x="330.0" y="510.0" width="200" height="40" rx="10" fill="#f5f8fc" stroke="#333" stroke-width="1.4"/>
+  <text x="430" y="534.5" text-anchor="middle" font-size="13">Aufgabe speichern</text>
+  <line x1="430" y1="472.0" x2="430" y2="510.0" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <!-- Ergebnis des Speicherns -->
+  <polygon points="430,594 446,610 430,626 414,610" fill="#ffffff" stroke="#333" stroke-width="1.4"/>
+  <line x1="430" y1="550.0" x2="430" y2="594" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <rect x="562.0" y="584.0" width="236" height="52" rx="10" fill="#f5f8fc" stroke="#333" stroke-width="1.4"/>
+  <text x="680" y="606.5" text-anchor="middle" font-size="13">Fehlermeldung anzeigen,</text>
+  <text x="680" y="622.5" text-anchor="middle" font-size="13">alter Datenstand bleibt</text>
+  <line x1="446" y1="610" x2="562.0" y2="610" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <text x="504.0" y="583.9" text-anchor="middle" font-size="11" font-style="italic" fill="#333">[Speichern</text>
+  <text x="504.0" y="597.9" text-anchor="middle" font-size="11" font-style="italic" fill="#333">fehlgeschlagen]</text>
+  <circle cx="838" cy="610" r="12" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="838" cy="610" r="7.5" fill="#222"/>
+  <line x1="798.0" y1="610" x2="826" y2="610" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <rect x="312.0" y="675.0" width="236" height="40" rx="10" fill="#f5f8fc" stroke="#333" stroke-width="1.4"/>
+  <text x="430" y="699.5" text-anchor="middle" font-size="13">Bestätigung mit ID anzeigen</text>
+  <line x1="430" y1="626" x2="430" y2="675.0" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+  <text x="440" y="651.9" text-anchor="start" font-size="11" font-style="italic" fill="#333">[gespeichert]</text>
+  <circle cx="430" cy="760" r="12" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="430" cy="760" r="7.5" fill="#222"/>
+  <line x1="430" y1="715.0" x2="430" y2="748" stroke="#333" stroke-width="1.3" marker-end="url(#offen)"/>
+</svg>
