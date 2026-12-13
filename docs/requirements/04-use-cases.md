@@ -4,55 +4,15 @@ Modellierung nach Kursbuch, Kap. 2.5.4 (Use-Case-Diagramm, Aktivitätsdiagramm) 
 
 ## 4.1 Use-Case-Diagramm
 
-```mermaid
-flowchart LR
-    Nutzer(["🧍 Nutzer<br/>(primärer Akteur)"])
-    Speicher[["🗄 Datenspeicher<br/>(sekundärer Akteur)"]]
-    Mailserver[["✉ Mailserver<br/>(sekundärer Akteur, CR-04)"]]
+![UML-Use-Case-Diagramm des To-do-Managers](diagramme/use-case-diagramm.svg)
 
-    subgraph System["To-do-Manager"]
-        UC01(["UC-01 Aufgabe anlegen"])
-        UC02(["UC-02 Aufgabe bearbeiten"])
-        UC03(["UC-03 Aufgabe löschen"])
-        UC04(["UC-04 Status ändern"])
-        UC05(["UC-05 Aufgaben anzeigen"])
-        UC06(["UC-06 Aufgabe auswählen"])
-        UC07(["UC-07 Aufgaben filtern"])
-        UC08(["UC-08 Aufgaben sortieren"])
-        UC09(["UC-09 Aufgabe im Detail anzeigen"])
-        UC10(["UC-10 An fällige Aufgaben erinnern"])
-    end
-
-    Nutzer --- UC01
-    Nutzer --- UC02
-    Nutzer --- UC03
-    Nutzer --- UC04
-    Nutzer --- UC05
-    Nutzer --- UC09
-    Nutzer --- UC10
-
-    UC02 -. "«include»" .-> UC06
-    UC03 -. "«include»" .-> UC06
-    UC04 -. "«include»" .-> UC06
-    UC09 -. "«include»" .-> UC06
-    UC07 -. "«extend»" .-> UC05
-    UC08 -. "«extend»" .-> UC05
-
-    UC01 --- Speicher
-    UC02 --- Speicher
-    UC03 --- Speicher
-    UC04 --- Speicher
-    UC05 --- Speicher
-    UC09 --- Speicher
-    UC10 --- Speicher
-    UC10 --- Mailserver
-```
+Notation wie im Kursbuch (Abb. 2.8): Akteure als Strichmännchen, Use Cases als Ellipsen; der Erweiterungspunkt steht in der Ellipse von UC-05. Wie im UML-Standard zeigt zusätzlich der Rahmen „To-do-Manager“ die Systemgrenze, und «include» und «extend» sind gestrichelte Pfeile.
 
 **Erläuterung der Beziehungen**
 
 - **Assoziation** (durchgezogene Linie): Der **Nutzer** interagiert mit UC-01 bis UC-05, UC-09 und UC-10. Der **Mailserver** des Nutzers ist seit CR-04 ein weiterer sekundärer Akteur von UC-10: Er nimmt die Erinnerungs-E-Mail entgegen. Der **Datenspeicher** (Dateisystem des Rechners) ist ein **sekundärer Akteur**: Er stellt dem System einen Dienst bereit (Lesen/Schreiben), ist aber kein Nutzer.
-- **«include»** (Pflicht): Bearbeiten, Löschen, Status ändern und Detailanzeige **enthalten immer** „Aufgabe auswählen“, denn ohne Auswahl einer bestehenden Aufgabe (per ID) ist keiner dieser Use Cases möglich.
-- **«extend»** (optional): Filtern und Sortieren **erweitern** „Aufgaben anzeigen“ nur dann, wenn der Nutzer einen Filter bzw. eine Sortierung angibt. Erweiterungspunkt: „Liste ausgeben“ in UC-05.
+- **«include»** (Pflicht, Pfeil vom Basis-Use-Case zum eingebundenen): Bearbeiten, Löschen, Status ändern und Detailanzeige **enthalten immer** „Aufgabe auswählen“, denn ohne Auswahl einer bestehenden Aufgabe (per ID) ist keiner dieser Use Cases möglich.
+- **«extend»** (optional, Pfeil vom erweiternden Use Case zum Basis-Use-Case): Filtern und Sortieren **erweitern** „Aufgaben anzeigen“ nur dann, wenn der Nutzer einen Filter bzw. eine Sortierung angibt. Erweiterungspunkt: „Liste ausgeben“ in UC-05.
 - Priorität und Frist werden beim Anlegen (UC-01) oder Bearbeiten (UC-02) gesetzt und sind daher keine eigenen Use Cases.
 
 ## 4.2 Use-Case-Vorlagen
@@ -185,26 +145,6 @@ flowchart LR
 
 ## 4.3 Aktivitätsdiagramm: UC-01 Aufgabe anlegen
 
-Notation nach Kursbuch, Kap. 2.5.4: Start- und Endknoten, Aktionen (abgerundet), Entscheidungsknoten (Raute), Swimlanes für Verantwortlichkeiten.
+Notation nach Kursbuch, Kap. 2.5.4 (Abb. 2.9): Startknoten (schwarzer Punkt), Aktionen (abgerundete Rechtecke), Entscheidungsknoten (Raute) mit den Bedingungen an den Kanten, Endknoten (Punkt mit Ring) und Swimlanes für die Verantwortlichkeiten. Die Bedingungen stehen wie im UML-Standard in eckigen Klammern; jeder Fehlerpfad endet in einem eigenen Endknoten.
 
-```mermaid
-flowchart TD
-    subgraph N["Nutzer"]
-        S((Start)) --> A1(Titel und optionale Angaben eingeben)
-    end
-    subgraph SY["To-do-Manager"]
-        A1 --> D1{Priorität und Frist<br/>gültig?}
-        D1 -- nein --> F1(Fehlermeldung mit erlaubten<br/>Werten bzw. Beispiel anzeigen)
-        D1 -- ja --> D2{Titel 1–100 Zeichen und<br/>Beschreibung ≤ 500 Zeichen?}
-        D2 -- nein --> F2(Fehlermeldung anzeigen)
-        D2 -- ja --> A2(Neue ID vergeben,<br/>Standardwerte setzen)
-        A2 --> A3(Aufgabe speichern)
-        A3 --> D3{Speichern<br/>erfolgreich?}
-        D3 -- nein --> F3(Fehlermeldung anzeigen,<br/>alter Datenstand bleibt)
-        D3 -- ja --> A4(Bestätigung mit ID anzeigen)
-    end
-    F1 --> E((Ende))
-    F2 --> E
-    F3 --> E
-    A4 --> E
-```
+![UML-Aktivitätsdiagramm zu UC-01 Aufgabe anlegen](diagramme/aktivitaetsdiagramm-uc-01.svg)
