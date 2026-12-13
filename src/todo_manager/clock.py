@@ -14,5 +14,5 @@ class SystemClock:
     def today(self) -> date:
         """Gibt das heutige Datum zurück."""
         # Eigene Klasse statt direkt date.today() im Service: So kann ein Test ein festes
-        # Datum einsetzen (FixedClock), und „überfällig“ (REQ-20) bleibt jeden Tag gleich.
+        # Datum einsetzen (FixedClock), und „überfällig“ (REQ-18) bleibt jeden Tag gleich.
         return date.today()
