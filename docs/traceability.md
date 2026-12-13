@@ -13,7 +13,7 @@ Die Matrix verfolgt jede Anforderung **vorwärts** bis zu Code und Test und jede
 | KD 1.x, SD 2.x | [Klassendiagramm](design/01-klassendiagramm.md), [Sequenzdiagramme](design/02-sequenzdiagramme.md) |
 | TC-xx | Testfall in [Akzeptanztests](testing/02-akzeptanztests.md) (je ein Test für CLI und Web) |
 
-**Stand:** 13.12.2026 (v1.0), nach CR-03, CR-04, der Gesamtdurchsicht #74 und den Hinweisen aus #84; seither nur Kommentare im Code ergänzt (#93, #95, #97), keine Anforderung, kein Test und kein Codeverweis hat sich geändert. Regressionstests zu Fehlern stehen in der Zeile der betroffenen Anforderung.
+**Stand:** 14.12.2026 (v1.0), nach CR-03, CR-04, der Gesamtdurchsicht #74 und den Hinweisen aus #84; seither nur Kommentare im Code ergänzt (#93, #95, #97) und in der Abschlussdurchsicht Dokumente überarbeitet (#102 bis #104: AK-13.4 als Gegeben–Wenn–Dann formuliert, Use-Case- und Aktivitätsdiagramm neu gezeichnet). Keine Anforderung, kein Test und kein Codeverweis hat sich geändert. Regressionstests zu Fehlern stehen in der Zeile der betroffenen Anforderung.
 
 ## 1 Ziele und Epics
 
