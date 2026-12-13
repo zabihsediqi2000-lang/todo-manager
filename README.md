@@ -19,7 +19,8 @@ Ein kleiner To-do-Manager zum Organisieren von Aufgaben mit Prioritäten, Friste
 | `docs/change-request.md` | Änderungen an den Anforderungen mit Impact-Analyse |
 | `docs/traceability.md` | Traceability-Matrix: Anforderung → Entwurf → Code → Test |
 | `docs/reflexion.md` | Reflexion zum Projekt |
-| `docs/ki-nutzung.md` | Offenlegung der KI-Nutzung |
+| `docs/ki-nutzung.md` | Offenlegung der KI-Nutzung: Harness, jede Nutzung, was selbst geprüft wurde |
+| `CLAUDE.md` | Arbeitsregeln für die KI (Claude Code), Teil der KI-Offenlegung |
 | `docs/coding-standard.md` | Coding-Standard (geprüft mit ruff) |
 | `pyproject.toml` | Projekt- und Werkzeugkonfiguration |
 | `src/todo_manager/` | Quellcode (Python). Einstieg zum Lesen: `__init__.py` erklärt, welche Datei wofür zuständig ist |
@@ -84,9 +85,9 @@ Der Browser öffnet sich mit `http://127.0.0.1:8000/`. Dort lassen sich Aufgaben
 | Option | Wirkung |
 |---|---|
 | `--port 8001` | anderer Port, falls 8000 belegt ist |
+| `--kein-browser` | Browser nicht automatisch öffnen |
 
 **„Port 8000 ist belegt“** heißt meist: `todo-web` läuft schon in einem anderen Terminal. Dann keinen zweiten Server starten, sondern einfach `http://127.0.0.1:8000/` im Browser öffnen.
-| `--kein-browser` | Browser nicht automatisch öffnen |
 
 Die Seite ist nur auf dem eigenen Rechner erreichbar (`127.0.0.1`). Browser und Kommandozeile verwenden dieselbe Datendatei.
 

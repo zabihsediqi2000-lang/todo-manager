@@ -1,10 +1,62 @@
 # KI-Nutzung
 
-Gemäß Projektaufgabe wird hier offengelegt, wofür generative KI genutzt wurde, mit welchen Prompts (sinngemäß) und was selbst geprüft oder verändert wurde.
+Gemäß Projektaufgabe wird hier offengelegt, wofür generative KI genutzt wurde, mit welchen Prompts (sinngemäß) und was selbst geprüft oder verändert wurde. Abschnitt 1 beschreibt den **Harness**: das Werkzeug, mit dem die KI gearbeitet hat, was sie damit tun konnte und welche Regeln galten. Abschnitt 2 listet jede Nutzung einzeln.
+
+## 1 Harness
+
+| Merkmal | Angabe |
+|---|---|
+| **Werkzeug** | Claude Code im Code-Tab der Claude-Desktop-App unter Windows 11 |
+| **Modell** | Claude Opus 5.5 von Anthropic (so steht es auch im Vermerk der Commits) |
+| **Zeitraum** | 04.12.2026 bis 14.12.2026 |
+| **Regeln im Repository** | [`CLAUDE.md`](../CLAUDE.md): Claude Code liest diese Datei, wenn es in diesem Repository arbeitet |
+
+### 1.1 Was Claude ausführen konnte
+
+- Dateien im Projektordner lesen, anlegen und ändern: Dokumente, Code und Tests.
+- Befehle in PowerShell und Git Bash ausführen: Werkzeuge installieren (`winget`), `git`, `python`, `pytest`, `ruff`.
+- GitHub über die GitHub CLI (`gh`) bedienen: Issues, Branches, Pull Requests, Merges, Tags und Releases.
+- Webseiten bedienen: im Chrome des Projektverantwortlichen (Erweiterung „Claude in Chrome“) für Moodle und für manuelle Browsertests, im Browser der Claude-App für Darstellungsprüfungen.
+- Den Projektstand über mehrere Tage behalten: Claude Code führt dafür eine Gedächtnisdatei im Benutzerprofil, nicht im Repository.
+
+### 1.2 Grenzen durch das Werkzeug
+
+- **Merges** hat die Rechteprüfung von Claude Code nur nach einer ausdrücklichen Freigabe im Chat zugelassen („Ja, mergen“). Auch Tags und Releases hat Claude erst nach Freigabe gesetzt („Ja, v0.9“, „Ja, v1.0“).
+- **Passwörter, App-Passwörter und Bestätigungscodes** hat Claude nicht eingegeben, auch nicht auf ausdrückliche Bitte (11.12.2026, M-09). Bei Moodle und GitHub hat sich der Projektverantwortliche selbst angemeldet.
+- **Nachrichten** verschickt Claude nicht ohne Zustimmung. Die E-Mail an den Lehrenden zur Themenwahl hat Claude nur entworfen.
+
+### 1.3 Vorgaben des Projektverantwortlichen
+
+| Datum | Vorgabe (sinngemäß) | Folge für die Arbeit |
+|---|---|---|
+| 07.12.2026 | „Das Projekt ist mir sehr wichtig, ich möchte eine sehr gute Note. Konzentrier dich bitte.“ | Aufgabenstellung und Notationen des Kursbuchs genau einhalten; erklären statt nur liefern, damit er jedes Artefakt erklären kann |
+| 07.12.2026 | „Mir ist wichtig, dass du sauber arbeitest, auch wenn es etwas länger dauert.“ | jedes Artefakt vor dem Abschluss gegenlesen, Lücken offen benennen |
+| 07.12., 08.12., 10.12., 12.12. und zweimal am 13.12.2026 | „Geh alles noch einmal durch und verbessere, was zu verbessern ist.“ | Durchsichten #10, #20, #74, #84, #97 und #102 bis #105 |
+| 13.12.2026 | „Kommentiere alle meine Codes, damit mein Prof verfolgen kann, was ich gemacht habe.“ | Kopf- und Ablaufkommentare in jeder Datei (#93, #95) |
+
+### 1.4 Ablauf jeder Änderung
+
+1. Issue mit Ziel und Umfang anlegen.
+2. Feature-Branch von `main` anlegen.
+3. Commits mit Issue-Nummer und dem Vermerk `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+4. Vor dem Pull Request: `ruff check`, `ruff format --check` und `pytest --cov` lokal.
+5. Pull Request mit „Closes #n“; die CI prüft unter Windows und Ubuntu.
+6. Merge erst nach „Ja, mergen“ im Chat.
+7. Eintrag in Abschnitt 2. In der Spalte „Selbst geprüft“ steht nur, was der Projektverantwortliche selbst geprüft hat; dazu hat Claude einzelne Stellen erklärt und Kontrollfragen gestellt.
+
+### 1.5 Kennzeichnung im Repository
+
+- Commits von Claude tragen ab dem 08.12.2026 den Vermerk `Co-Authored-By: Claude Opus 5.5`, Pull Requests von Claude enden mit „Generated with Claude Code“.
+- Die zehn Commits vom 07.12.2026 und die an diesem Tag erstellten Pull Requests #2, #4, #6, #8, #9 und #14 haben diese Kennzeichnung noch nicht, obwohl auch sie mit Claude entstanden sind (Zeilen vom 07.12.2026 in Abschnitt 2).
+- Die Merge-Commits („Merge pull request #…“) legt GitHub beim Zusammenführen eines Pull Requests an; sie tragen keinen eigenen Vermerk.
+
+## 2 Nutzung im Einzelnen
 
 | Datum | Werkzeug | Wofür | Prompt (sinngemäß) | Selbst geprüft / verändert |
 |---|---|---|---|---|
-| 07.12.2026 | Claude (Claude Code) | Kursunterlagen aus Moodle herunterladen und sortieren; Aufgabenstellung zusammenfassen | „Lade alle Unterlagen herunter“, „Worum geht es in der Aufgabe?“ | Zusammenfassung mit der Original-Aufgabenstellung abgeglichen |
+| 04.12.2026 | Claude (Claude Code) | Kursunterlagen aus Moodle herunterladen und sortieren; Aufgabenstellung zusammenfassen und die Themenvorschläge auflisten | „Lade alle Unterlagen herunter“, „Worum geht es in der Aufgabe?“ | Zusammenfassung mit der Original-Aufgabenstellung abgeglichen |
+| 04.12.2026 | Claude (Claude Code) | Entwurf einer E-Mail an den Lehrenden zur Themenwahl (To-do-Manager); am 06.12.2026 auf Wunsch als Datei gespeichert | „Schreib Herrn Petersen eine Mail, dass ich den To-do-Manager machen möchte.“ | Thema vorher selbst mit dem Lehrenden besprochen; Claude hat nichts verschickt |
+| 07.12.2026 | Claude (Claude Code) | Moodle-Kurs nach der für den 13.11.2026 angekündigten Änderungsanforderung durchsucht: keine gefunden | „Ja, bitte sieh nach, du hast meine Erlaubnis.“ | Selbst bei Moodle angemeldet; die Nachricht des Lehrenden, dass es keine Änderungsanforderung gibt, selbst weitergegeben |
 | 07.12.2026 | Claude (Claude Code) | Git, Python und GitHub CLI installieren; Repository-Grundstruktur anlegen | „Installiere die Werkzeuge“, „Lege das Repository an“ | Struktur mit Abschnitt 3.1 der Aufgabenstellung verglichen |
 | 07.12.2026 | Claude (Claude Code) | Entwurf des Anforderungsdokuments (`docs/requirements/`) auf Basis von Kursbuch Kap. 2, Folien und Musterlösung Übungsblatt 2 | „Erstelle die Anforderungen für den To-do-Manager nach den Notationen des Kursbuchs“ | Vision und Ziele gelesen, Zielkonflikt Z-1 ✖ Z-5 (nur der Titel ist Pflicht) nachvollzogen, keine Einwände; NFR-01 bis NFR-08 gelesen und den Tests zugeordnet (09.12.2026) |
 | 07.12.2026 | Claude (Claude Code) | Entwurf der Architekturdokumentation (`docs/architecture/`): ADD-Herleitung, Stilvergleich, Komponenten- und Verteilungsdiagramm (SVG), ADR-001 bis ADR-005, NFR-Zuordnung; Grundlage Kursbuch Kap. 3, Folien und Musterlösung Übungsblatt 3 | „Mach mit der Architektur weiter, sauber nach Kursbuch“ | Architekturstil gelesen; Wahl der Schichtenarchitektur und ihren Preis (mehr Code durch Schnittstellen) nachvollzogen (09.12.2026) |
