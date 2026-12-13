@@ -144,4 +144,4 @@ Die Akzeptanzkriterien AK-01 bis AK-12 gelten in der Weboberfläche genauso; „
 - **AK-13.1** Gegeben das Programm wurde mit `todo-web` gestartet, wenn ich `http://127.0.0.1:8000` im Browser öffne, dann sehe ich die Aufgabenliste und ein Formular zum Anlegen.
 - **AK-13.2** Gegeben ich habe im Browser eine Aufgabe angelegt, wenn ich danach in der Kommandozeile `todo liste` aufrufe, dann erscheint sie dort ebenfalls.
 - **AK-13.3** Gegeben ich will im Browser eine Aufgabe löschen, wenn ich auf „Löschen“ klicke, dann erscheint zuerst eine Rückfrage mit dem Titel, und erst „Ja, löschen“ löscht die Aufgabe.
-- **AK-13.4** Gegeben eine fremde Webseite schickt ein Formular an den To-do-Manager, dann wird die Anfrage abgelehnt und nichts gespeichert.
+- **AK-13.4** Gegeben der To-do-Manager läuft mit `todo-web`, wenn eine fremde Webseite ein Formular an ihn schickt, dann wird die Anfrage abgelehnt und nichts gespeichert.
