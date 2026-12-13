@@ -5,9 +5,9 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
-## [1.0.0] – 2026-12-13
+## [1.0.0] – 2026-12-14
 
-Meilenstein: **Traceability, Reflexion und Abgabe**. Das Programm verhält sich wie in 0.9.0; hinzugekommen sind Kommentare und der Abschluss der Dokumente.
+Meilenstein: **Traceability, Reflexion und Abgabe**. Das Programm verhält sich wie in 0.9.0; hinzugekommen sind Kommentare und der Abschluss der Dokumente. Der Tag `v1.0` stand zuerst auf `e0ad337` (13.12.2026) und wurde nach der Abschlussdurchsicht am 14.12.2026 auf diesen Stand gesetzt (#105).
 
 ### Geändert
 
@@ -16,6 +16,11 @@ Meilenstein: **Traceability, Reflexion und Abgabe**. Das Programm verhält sich 
 - Durchsicht der Kommentare (#97): 9 ungenaue oder falsche Verweise und Aussagen korrigiert (z. B. REQ-20 statt REQ-18, AK-13.1 statt M-01); KI-Nutzung um den 13.12. ergänzt.
 - KI-Nutzung um die eigene Durchsicht der Kommentare ergänzt (#99).
 - Testbericht, Traceability und Akzeptanztests auf den Stand von v1.0 gebracht; Installation nach README in einer frischen Kopie geprüft (#13).
+- Abschlussdurchsicht gegen die Aufgabenstellung (#102 bis #105):
+  - Akzeptanztests: Jeder Testfall übernimmt aus seinem AK wörtlich Ausgangslage, Eingabe und erwartetes Ergebnis; die Tests dazu stehen je Epic in einer eigenen Tabelle „Nachweis“. AK-13.4 ist jetzt als Gegeben–Wenn–Dann formuliert. Behoben: Eine Leerzeile in der Tabelle EP-02 ließ TC-17 bis TC-19 auf GitHub als Text erscheinen (#103).
+  - KI-Offenlegung: neuer Abschnitt „Harness“ (Werkzeug, Rechte, Grenzen, Vorgaben, Ablauf, Kennzeichnung) und `CLAUDE.md` mit den Arbeitsregeln; erste Zeile auf den 04.12.2026 korrigiert, zwei fehlende Zeilen (04.12. und 07.12.2026) ergänzt. Die README nennt `CLAUDE.md` und wieder die Option `--kein-browser` (#102).
+  - Use-Case-Diagramm und Aktivitätsdiagramm UC-01 als SVG in der UML-Notation des Kursbuchs statt als Mermaid-Flussdiagramm; Inhalt unverändert (#104).
+  - Testbericht, Traceability und KI-Nutzung auf den Stand vom 14.12.2026 gebracht (#105).
 
 ## [0.9.0] – 2026-12-13
 

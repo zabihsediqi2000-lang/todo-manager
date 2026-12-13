@@ -6,8 +6,8 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Merkmal | Wert |
 |---|---|
-| Datum | 13.12.2026 |
-| Stand | Release-Pull-Request v1.0 auf Basis von `main` `743a0b8`; enthält CR-03, CR-04, die Gesamtdurchsicht #74, #84 und die Code-Kommentare (#93, #95, #97). Das Verhalten des Programms ist seit #84 unverändert, seither kamen nur Kommentare und Dokumente hinzu |
+| Datum | 14.12.2026 |
+| Stand | Release-Pull-Request v1.0 (#105) auf Basis von `main` `ac3c94b`; enthält CR-03, CR-04, die Gesamtdurchsicht #74, #84, die Code-Kommentare (#93, #95, #97) und die Abschlussdurchsicht (#102 bis #104, nur Dokumente). Das Verhalten des Programms ist seit #84 unverändert, seither kamen nur Kommentare und Dokumente hinzu |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 (lokal und CI Windows), 3.12.16 (CI Ubuntu) |
 | Werkzeuge | pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.6 |
@@ -17,7 +17,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Umgebung | Ergebnis |
 |---|---|
-| Windows 11, lokal | 426 passed in 7.51s |
+| Windows 11, lokal | 426 passed in 8.54s |
 | GitHub Actions, Ubuntu 24.04 | 426 passed (CI-Lauf des Release-Pull-Requests v1.0); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 | GitHub Actions, Windows | 426 passed (CI-Lauf des Release-Pull-Requests v1.0); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
