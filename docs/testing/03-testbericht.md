@@ -6,8 +6,8 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Merkmal | Wert |
 |---|---|
-| Datum | 12.12.2026 |
-| Stand | Pull Request zu [#84](https://github.com/zabihsediqi2000-lang/todo-manager/issues/84) auf Basis von `main` `a0b6db6`; enthält CR-03, CR-04, die Gesamtdurchsicht #74 und #84 |
+| Datum | 13.12.2026 |
+| Stand | Release-Pull-Request v1.0 auf Basis von `main` `743a0b8`; enthält CR-03, CR-04, die Gesamtdurchsicht #74, #84 und die Code-Kommentare (#93, #95, #97). Das Verhalten des Programms ist seit #84 unverändert, seither kamen nur Kommentare und Dokumente hinzu |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 (lokal und CI Windows), 3.12.16 (CI Ubuntu) |
 | Werkzeuge | pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.6 |
@@ -17,9 +17,9 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Umgebung | Ergebnis |
 |---|---|
-| Windows 11, lokal | 426 passed in 12.91s |
-| GitHub Actions, Ubuntu 24.04 | 426 passed (CI-Lauf des Pull Requests zu #84); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
-| GitHub Actions, Windows | 426 passed (CI-Lauf des Pull Requests zu #84); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| Windows 11, lokal | 426 passed in 7.51s |
+| GitHub Actions, Ubuntu 24.04 | 426 passed (CI-Lauf des Release-Pull-Requests v1.0); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| GitHub Actions, Windows | 426 passed (CI-Lauf des Release-Pull-Requests v1.0); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
 | Datei | Stufe | Tests (mit Parametrisierung) | Ergebnis |
 |---|---|---|---|
@@ -53,6 +53,8 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 **Gesamter Code zur Information** (alle Tests, ohne Ausschlüsse): 1005 Anweisungen, 3 nicht ausgeführt, **99 %**. Nicht ausgeführt werden nur die zwei Zeilen `sys.exit(main())` (in `__main__.py` und `web_main.py`) unter `if __name__ == "__main__":` (werden beim Start als Programm ausgeführt, im Test wird `main()` direkt aufgerufen) und in `web.py` der Abbruch beim Wegwerfen eines Formulars, wenn der Browser weniger schickt als angekündigt.
 
 **Coding-Standard (NFR-07):** `ruff check .` → `All checks passed!`; `ruff format --check src tests` → keine Abweichung.
+
+**Installation nach README (Checkliste der Projektaufgabe 6.1):** Am 13.12.2026 wurde das Repository frisch von GitHub geklont und genau nach den Schritten im README installiert (`py -3.12 -m venv .venv`, Aktivieren, `pip install -e ".[dev]"`). Danach liefen `todo neu`, `todo liste`, `todo zeigen`, `todo-web --help`, `pytest` (426 bestanden) und `ruff check .` (ohne Befund) fehlerfrei.
 
 ## 3.4 Gefundene Fehler
 
@@ -88,7 +90,7 @@ Offene Issues mit Label `bug`: **keine**.
 | NFR-05 keine Daten an andere Rechner, Ausnahme E-Mail-Erinnerung (CR-04) | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Mail nur bei `todo erinnern --mail` (`test_remind_shows_due_tasks_without_mail_ak_16_5`), ohne Beschreibung (`test_reminder_mail_contains_no_description_nfr_05`), nur verschlüsselt (`test_send_uses_starttls_before_login_req_28`, `test_server_without_encryption_is_not_used_req_28`); Code-Review der `import`-Zeilen | Verbindungen nach außen nur in `mail.py` (`smtplib`); Weboberfläche nur `http.server` (lokal) und `urllib.parse` (Zerlegen von Text) | erfüllt (Versand an echten Mailserver nicht geprüft, siehe 3.6) |
 | NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % | erfüllt |
 | NFR-07 Linter ohne Fehler | `ruff check .` | 0 Fehler | erfüllt |
-| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 426 bestanden (CI-Lauf des Pull Requests zu #84) | erfüllt |
+| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 426 bestanden (CI-Lauf des Release-Pull-Requests v1.0) | erfüllt |
 
 ## 3.6 Bekannte Einschränkungen
 
@@ -98,7 +100,7 @@ Offene Issues mit Label `bug`: **keine**.
 | Die Darstellung im echten Browser (Layout, Dunkelmodus, Farben) ist nicht automatisiert geprüft. | Prüfung durch die manuellen Tests M-01 bis M-08 (bestanden am 09. und 10.12.2026) |
 | Die Windows-Benachrichtigung (CR-03) kommt nur, solange `todo-web` läuft und die Seite in einem Browser-Tab geöffnet ist. | bewusst so entworfen ([ADR-007](../architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md)); für Erinnerungen ohne geöffnetes Programm gibt es die E-Mail (CR-04) |
 | Der Versand an einen **echten** Mailserver ist nicht getestet (M-09 nicht durchgeführt): Dafür wären die Bestätigung in zwei Schritten und ein Gmail-App-Passwort des Projektverantwortlichen nötig gewesen. | Verbindungsaufbau, Verschlüsselung, Anmeldung und Fehlermeldungen sind mit einer Attrappe von `smtplib` geprüft (TC-50 bis TC-54, `test_mail.py`); ob ein bestimmter Anbieter die Mail annimmt, ist damit nicht nachgewiesen |
-| Einige Syntaxfehler-Meldungen von `argparse` bleiben englisch. | bekannt aus [ADR-003](../architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md); Befehle, Hilfe und alle fachlichen Meldungen sind deutsch |
+| Einige Syntaxfehler-Meldungen von `argparse` bleiben englisch; die kurze Hilfe von `todo-web --help` hat englische Überschriften („usage“, „options“). | bekannt aus [ADR-003](../architecture/adr/ADR-003-argparse-fuer-die-kommandozeile.md); Befehle, die Hilfe von `todo` und alle fachlichen Meldungen sind deutsch |
 
 ## 3.7 Fazit
 
