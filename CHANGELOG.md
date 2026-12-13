@@ -5,6 +5,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+## [0.9.0] – 2026-12-13
+
+Meilenstein: **Tests, Akzeptanztests und Testbericht**; außerdem CR-03 und CR-04.
+
 ### Hinzugefügt
 - CR-04 Erinnerung per E-Mail (#72): Befehl `todo erinnern` und `todo erinnern --mail`; Versand mit `smtplib` nur verschlüsselt, Zugangsdaten aus Umgebungsvariablen `TODO_MAIL_*` (ADR-008); Anleitung für Einrichtung und Windows-Aufgabenplanung in der README; US-16, REQ-27, REQ-28, NFR-05 geändert, Akzeptanztests TC-50 bis TC-54 und M-09
 - CR-03 Dringende Aufgaben hervorheben und erinnern (#68): Weboberfläche mit roten (fällig) und gelben (bald fällig) Zeilen, grünem Haken bei erledigten Aufgaben, Frist als Text („morgen“, „seit 5 Tagen“), Datum, Kennzahlen mit Fortschrittsbalken und Erinnerungshinweis; Systembenachrichtigung über den Browser (`static/erinnerung.js`, Abfrage `/erinnerungen`, ADR-007); Erinnerungszeile bei `todo liste`. Anforderungen US-14, US-15, UC-10, REQ-23 bis REQ-26, Glossar, Impact-Analyse, Klassendiagramm, Akzeptanztests TC-39 bis TC-49 und M-07/M-08, Traceability

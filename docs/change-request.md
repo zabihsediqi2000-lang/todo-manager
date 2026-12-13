@@ -71,7 +71,7 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Datenmodell ([03](design/03-datenmodell.md)) | nein | gleiche Datei, gleiches Format | – |
 | Code (`src/`) | ja | neu: `web.py`, `web_views.py`, `web_main.py`, `static/style.css`; Einstiegspunkt `todo-web` in `pyproject.toml` | erledigt |
 | Tests (`tests/`) | ja | neu: `tests/unit/test_web.py` (entlang AK-01 bis AK-12), `tests/integration/test_web_server.py` (echter Server, Sicherheit) | erledigt |
-| Akzeptanztests, Testbericht (`docs/testing/`) | ja | Akzeptanztests zu AK-13.x; Usability-Test NFR-03 in der Weboberfläche | Akzeptanztests TC-35 bis TC-38 (#31) und Browsertests M-01 bis M-06 (#48) erledigt; Benutzbarkeitstest NFR-03 offen (v0.9) |
+| Akzeptanztests, Testbericht (`docs/testing/`) | ja | Akzeptanztests zu AK-13.x; Usability-Test NFR-03 in der Weboberfläche | Akzeptanztests TC-35 bis TC-38 (#31) und Browsertests M-01 bis M-06 (#48) erledigt; Benutzbarkeitstest NFR-03: Durchgang 1 nicht erfüllt (#62), Durchgang 2 am 13.12.2026 erfüllt (#86) |
 | Traceability ([traceability.md](traceability.md)) | ja | Zeilen für REQ-22 und US-13 | erledigt (#38) |
 | README | ja | Start im Browser | erledigt |
 
@@ -107,7 +107,7 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Code (`src/`) | ja | `model.py`, `service.py`, `cli.py`, `web.py`, `web_views.py`, `static/style.css`; neu: `static/erinnerung.js` | erledigt |
 | Tests (`tests/`) | ja | neue Tests in `test_model.py`, `test_service.py`, `test_web.py`, `test_cli.py`; angepasst: drei Tests, deren erwartete Ausgabe sich bewusst geändert hat (Erinnerungszeile, relative Frist, Haken) | erledigt |
 | Akzeptanztests (`docs/testing/`) | ja | TC-39 bis TC-49; manuelle Tests M-07 (Systembenachrichtigung) und M-08 (Darstellung) | erledigt (M-07 am 10.12.2026 bestanden) |
-| Testbericht ([03](testing/03-testbericht.md)) | ja | Zahlen und CI-Ergebnis | offen: wird nach dem Merge mit dem CI-Lauf fortgeschrieben (v0.9) |
+| Testbericht ([03](testing/03-testbericht.md)) | ja | Zahlen und CI-Ergebnis | erledigt (Testbericht Stand 12.12.2026, #82, #84) |
 | Traceability ([traceability.md](traceability.md)) | ja | Zeilen für REQ-23 bis REQ-26, US-14, US-15 | erledigt |
 | README, CHANGELOG | ja | Abschnitt zu Farben und Erinnerung | erledigt |
 
