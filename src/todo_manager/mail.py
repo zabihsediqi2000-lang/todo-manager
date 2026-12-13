@@ -15,8 +15,11 @@ Entstanden am 10.12.2026 (#72, CR-04). Verständlichere Meldungen bei falscher A
 und beendeter Verbindung nach dem ersten echten Versuch (#84).
 """
 
+# Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
 from __future__ import annotations
 
+# Standardbibliothek: smtplib = Mailserver ansprechen, ssl = Verschlüsselung,
+# EmailMessage/formatdate = E-Mail zusammenbauen, dataclass = Klasse für die Einstellungen
 import smtplib
 import ssl
 from collections.abc import Callable, Mapping
@@ -25,6 +28,7 @@ from email.message import EmailMessage
 from email.utils import formatdate
 from typing import Any
 
+# Die einzige Fehlerklasse, die nach außen geht
 from todo_manager.model import MailError
 
 # Namen der Umgebungsvariablen; deutsch, passend zu den Befehlen (README, „Erinnerung per E-Mail“)
@@ -43,6 +47,7 @@ _HINT = "Einrichtung: README, Abschnitt „Erinnerung per E-Mail“."
 
 def _looks_like_address(text: str) -> bool:
     """Grobe Prüfung: genau ein „@“ mit Text davor und danach, kein Leerzeichen."""
+    # Am ersten „@“ teilen: Teil davor, das „@“ selbst, Teil danach
     local, at, domain = text.partition("@")
     return (
         bool(at and local and domain) and "@" not in domain and not any(c.isspace() for c in text)
@@ -61,6 +66,7 @@ class MailSettings:
         recipient: Empfänger der Erinnerung.
     """
 
+    # Die fünf Einstellungen; repr=False versteckt das Passwort bei jeder Ausgabe des Objekts
     server: str
     port: int
     user: str
@@ -79,16 +85,19 @@ class MailSettings:
                 1 bis 65535 ist, eine Adresse kein „@“ hat oder ein Wert einen Zeilenumbruch
                 enthält.
         """
+        # Schritt 1: alle fünf Werte lesen, Leerzeichen am Rand entfernen
         names = (ENV_SERVER, ENV_PORT, ENV_USER, ENV_PASSWORD, ENV_RECIPIENT)
         values = {name: env.get(name, "").strip() for name in names}
-        # Alle fehlenden Angaben auf einmal nennen, nicht nacheinander (NFR-04)
+        # Schritt 2: Pflichtangaben da? Alle fehlenden auf einmal nennen (NFR-04)
         missing = [name for name in (ENV_SERVER, ENV_USER, ENV_PASSWORD) if not values[name]]
         if missing:
             raise MailError(f"Mail-Einstellungen fehlen: {', '.join(missing)}. {_HINT}")
-        # Ein Zeilenumbruch in Adresse oder Server würde die Kopfzeilen der E-Mail verändern
+        # Schritt 3: Ein Zeilenumbruch in Adresse oder Server würde die Kopfzeilen
+        # der E-Mail verändern
         broken = [name for name, value in values.items() if "\n" in value or "\r" in value]
         if broken:
             raise MailError(f"Zeilenumbruch in {', '.join(broken)} ist nicht erlaubt. {_HINT}")
+        # Schritt 4: Absender und Empfänger müssen wie eine Mail-Adresse aussehen
         for name in (ENV_USER, ENV_RECIPIENT):
             # Ohne „@“ bricht der Server die Verbindung ohne verständlichen Grund ab (#84)
             if values[name] and not _looks_like_address(values[name]):
@@ -96,6 +105,7 @@ class MailSettings:
                     f"Ungültige Adresse „{values[name]}“ in {name}. Erwartet wird eine "
                     f"vollständige Mail-Adresse, z. B. name@gmail.com."
                 )
+        # Schritt 5: Port prüfen; ohne Angabe 587
         port_text = values[ENV_PORT] or str(DEFAULT_PORT)
         # isdecimal statt isdigit: „²“ ist eine Ziffer, aber keine Zahl für int()
         if not (port_text.isascii() and port_text.isdecimal() and 1 <= int(port_text) <= MAX_PORT):
@@ -103,6 +113,7 @@ class MailSettings:
                 f"Ungültiger Wert „{port_text}“ in {ENV_PORT}. Erwartet wird eine Zahl von 1 "
                 f"bis {MAX_PORT}, z. B. {DEFAULT_PORT} oder {SSL_PORT}."
             )
+        # Schritt 6: alles gültig, Einstellungen zurückgeben
         return cls(
             server=values[ENV_SERVER],
             port=int(port_text),
@@ -147,6 +158,7 @@ class SmtpMailer:
         settings = self._settings
         # 1. Nachricht zusammenbauen (nur Text, keine Beschreibung der Aufgaben, NFR-05)
         message = EmailMessage()
+        # Absender, Empfänger, Betreff und Datum als Kopfzeilen; danach der Text
         message["From"] = settings.user
         message["To"] = settings.recipient
         message["Subject"] = subject
@@ -166,6 +178,7 @@ class SmtpMailer:
                 if settings.port != SSL_PORT:
                     # Ohne Verschlüsselung wird nicht weitergemacht (REQ-28)
                     connection.starttls(context=context)
+                # Anmelden und die Nachricht übergeben
                 connection.login(settings.user, settings.password)
                 connection.send_message(message)
         # 4. Technische Fehler in deutsche Meldungen mit Hinweis übersetzen (NFR-04).

@@ -27,7 +27,7 @@ Dieser Standard gilt für allen Python-Code in `src/` und `tests/`. Er wird, wo 
 | Regel | Inhalt | Prüfung |
 |---|---|---|
 | CS-11 | Jedes Modul, jede Klasse und jede öffentliche Funktion/Methode hat einen **Docstring** (deutsch, Google-Stil mit `Args:`, `Returns:`, `Raises:`) | ruff `D` (in `tests/` ausgenommen) |
-| CS-12 | Kommentare erklären das **Warum**, nicht das Was. Verweise auf Anforderungen und Entscheidungen mit ID (z. B. `# REQ-03`, `# ADR-002`), damit die Traceability bis in den Code reicht | Code-Review |
+| CS-12 | Kommentare erklären das **Warum**, nicht das Was. Verweise auf Anforderungen und Entscheidungen mit ID (z. B. `# REQ-03`, `# ADR-002`), damit die Traceability bis in den Code reicht. **Bewusste Ergänzung (13.12.2026, #95):** Damit der Code auch ohne Python-Vorwissen nachvollziehbar ist, beginnt jede Datei mit Aufgabe, Aufbau und Entstehung, und kurze **Ablaufkommentare** beschreiben die Schritte einer Funktion („Schritt 1: …“). Sie nennen, wo möglich, zugleich das Warum. Nachteil: Kommentare müssen bei jeder Codeänderung mitgepflegt werden; das gehört deshalb zur Code-Review | Code-Review |
 | CS-13 | Alle öffentlichen Funktionen haben **Typannotationen** | Code-Review |
 
 ## 4 Entwurf und Tests

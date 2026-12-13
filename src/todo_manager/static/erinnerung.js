@@ -16,6 +16,7 @@
 // Alles in einer sofort ausgeführten Funktion, damit keine Namen global sichtbar werden
 
 (() => {
+  // Feste Werte: wie oft geprüft wird und unter welchem Namen der Browser sich etwas merkt
   const PRUEF_ABSTAND_MS = 15 * 60 * 1000; // alle 15 Minuten (REQ-26)
   const SPEICHER_PRAEFIX = "todo-manager-erinnert-";
 
@@ -23,15 +24,18 @@
     return; // Browser ohne Benachrichtigungen: der Hinweis auf der Seite genügt (AK-15.5)
   }
 
+  // Die zwei Elemente aus web_views.py: Knopf „aktivieren“ und Zustandstext
   const knopf = document.getElementById("erinnerung-aktivieren");
   const zustand = document.getElementById("erinnerung-zustand");
 
   // Zeigt entweder den Knopf „Erinnerungen aktivieren“ oder den aktuellen Zustand.
   // Der Browser fragt nur nach einem Klick um Erlaubnis, nie ungefragt beim Laden.
   function zeigeZustand() {
+    // Nur die Startseite hat diese Elemente; auf anderen Seiten nichts anzeigen
     if (!knopf || !zustand) {
       return;
     }
+    // permission ist „default“ (noch nicht gefragt), „granted“ (erlaubt) oder „denied“
     knopf.hidden = Notification.permission !== "default";
     zustand.hidden = Notification.permission === "default";
     zustand.textContent =
@@ -66,11 +70,13 @@
 
   // Holt die fälligen Aufgaben vom Server und meldet die noch nicht gemeldeten.
   async function pruefen() {
+    // Ohne Erlaubnis nichts tun
     if (Notification.permission !== "granted") {
       return;
     }
     let daten;
     try {
+      // Fällige Aufgaben vom eigenen Server holen (web.py, Route /erinnerungen)
       const antwort = await fetch("/erinnerungen", { cache: "no-store" });
       if (!antwort.ok) {
         return;
@@ -79,6 +85,7 @@
     } catch {
       return; // Server beendet: beim nächsten Mal erneut versuchen
     }
+    // Für jede fällige Aufgabe, die heute noch nicht gemeldet wurde, eine Meldung zeigen
     const gemeldet = gemeldeteIds(daten.datum);
     for (const aufgabe of daten.faellig) {
       if (gemeldet.has(aufgabe.id)) {
@@ -96,9 +103,11 @@
       };
       gemeldet.add(aufgabe.id);
     }
+    // Gemeldete Aufgaben für heute merken
     merke(daten.datum, gemeldet);
   }
 
+  // Klick auf „aktivieren“: Browser fragt um Erlaubnis, danach sofort prüfen
   if (knopf) {
     knopf.addEventListener("click", async () => {
       await Notification.requestPermission();
@@ -107,6 +116,7 @@
     });
   }
 
+  // Start: Zustand anzeigen, sofort einmal prüfen und danach alle 15 Minuten wieder
   zeigeZustand();
   pruefen();
   setInterval(pruefen, PRUEF_ABSTAND_MS);

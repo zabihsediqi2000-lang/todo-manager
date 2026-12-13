@@ -18,8 +18,12 @@ Aufbau dieser Datei:
 Entstanden am 08.12.2026 (#15, v0.3), erweitert durch CR-01, CR-03, CR-04 und #74.
 """
 
+# Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
 from __future__ import annotations
 
+# Nur Standardbibliothek: re = Muster für das Datum, dataclass = Klassen mit Feldern,
+# date/datetime = Datum, Enum = feste Auswahl von Werten, Path = Dateipfad (für StorageError).
+# Das Modell importiert kein anderes Projektmodul: Es ist die unterste Schicht.
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -68,6 +72,7 @@ class TaskNotFoundError(TodoError):
 
     def __init__(self, task_id: int) -> None:
         super().__init__(f"Aufgabe mit ID {task_id} nicht gefunden.")
+        # ID merken, damit Tests und Oberflächen sie auslesen können
         self.task_id = task_id
 
 
@@ -80,6 +85,7 @@ class StorageError(TodoError):
 
     def __init__(self, path: Path, message: str) -> None:
         super().__init__(message)
+        # Pfad merken, damit die Meldung sagt, welche Datei betroffen ist
         self.path = path
 
 
@@ -95,6 +101,7 @@ class MailError(TodoError):
 
 def format_date(value: date) -> str:
     """Datum als TT.MM.JJJJ, z. B. „05.12.2026“ (REQ-11)."""
+    # strftime wandelt das Datum mit dem Muster %d.%m.%Y in Text um
     return value.strftime(DATE_FORMAT)
 
 
@@ -138,6 +145,7 @@ def _lookup(enum_class: type[Enum], text: str) -> Enum | None:
     # casefold statt lower: vergleicht auch Sonderfälle wie „ß“ richtig (REQ-10, REQ-13)
     wanted = text.strip().casefold()
     for member in enum_class:
+        # Jeden erlaubten Wert vergleichen; der erste Treffer gewinnt
         if member.value.casefold() == wanted:
             return member
     return None
@@ -146,6 +154,7 @@ def _lookup(enum_class: type[Enum], text: str) -> Enum | None:
 class Priority(Enum):
     """Priorität einer Aufgabe (REQ-10). Der Wert ist die Schreibweise aus dem Glossar."""
 
+    # Reihenfolge = Rangfolge beim Sortieren; der Text ist die Schreibweise im Glossar
     HIGH = "hoch"
     MEDIUM = "mittel"
     LOW = "niedrig"
@@ -177,6 +186,7 @@ class Priority(Enum):
 class Status(Enum):
     """Bearbeitungsstand einer Aufgabe (REQ-13). Der Wert ist die Schreibweise aus dem Glossar."""
 
+    # Die drei Zustände aus dem Zustandsdiagramm (Entwurf 2.5); jeder Wechsel ist erlaubt
     OPEN = "offen"
     IN_PROGRESS = "in Bearbeitung"
     DONE = "erledigt"
@@ -203,6 +213,7 @@ class Status(Enum):
 class SortKey(Enum):
     """Sortierkriterium der Aufgabenliste (REQ-17); der Wert ist der Text in der CLI."""
 
+    # Der Text ist das, was hinter --sortieren eingegeben wird
     DUE = "frist"
     PRIORITY = "prioritaet"
 
@@ -213,6 +224,7 @@ class Urgency(Enum):
     Die Reihenfolge der Elemente ist die Rangfolge: am dringendsten zuerst.
     """
 
+    # Vom dringendsten zum harmlosesten
     OVERDUE = "überfällig"
     DUE_TODAY = "heute fällig"
     DUE_SOON = "bald fällig"
@@ -221,6 +233,7 @@ class Urgency(Enum):
     @property
     def is_due(self) -> bool:
         """``True`` für „fällig“ im Sinne des Glossars: überfällig oder heute fällig."""
+        # „Bald fällig“ zählt nicht als fällig, es wird nur gelb markiert
         return self in (Urgency.OVERDUE, Urgency.DUE_TODAY)
 
 
@@ -246,6 +259,7 @@ class Task:
         ValidationError: Wenn eine Invariante verletzt ist.
     """
 
+    # Die Felder einer Aufgabe; was hinter „=“ steht, ist der Standardwert
     id: int
     title: str
     description: str = ""
@@ -257,19 +271,23 @@ class Task:
         """Prüft die Invarianten (Detailentwurf 1.3, Notiz am Klassendiagramm)."""
         # Läuft bei jedem neuen und jedem geänderten Task. Deshalb muss keine andere
         # Klasse diese Regeln noch einmal prüfen (Information Hiding).
+        # Regel 1: IDs beginnen bei 1
         if self.id < 1:
             raise ValidationError(f"Ungültige ID {self.id}. Eine ID ist mindestens 1.")
+        # Regel 2: Titel nicht leer (auch nicht nur Leerzeichen)
         if not self.title.strip():
             raise ValidationError("Der Titel darf nicht leer sein.")
-        # Leerzeichen am Rand werden nicht still entfernt, sondern gemeldet; das Entfernen
+        # Regel 3: Leerzeichen am Rand werden nicht still entfernt, sondern gemeldet; das Entfernen
         # machen die Oberflächen vorher bewusst (REQ-02)
         if self.title != self.title.strip():
             raise ValidationError("Der Titel darf nicht mit Leerzeichen beginnen oder enden.")
+        # Regel 4: Titel höchstens 100 Zeichen; Meldung nennt die eingegebene Länge
         if len(self.title) > MAX_TITLE_LENGTH:
             raise ValidationError(
                 f"Der Titel darf höchstens {MAX_TITLE_LENGTH} Zeichen lang sein "
                 f"(eingegeben: {len(self.title)})."
             )
+        # Regel 5: Beschreibung höchstens 500 Zeichen
         if len(self.description) > MAX_DESCRIPTION_LENGTH:
             raise ValidationError(
                 f"Die Beschreibung darf höchstens {MAX_DESCRIPTION_LENGTH} Zeichen lang sein "
@@ -286,10 +304,12 @@ class Task:
             ``True``, wenn eine Frist gesetzt ist, sie vor ``today`` liegt und die Aufgabe
             nicht erledigt ist.
         """
+        # Nutzt urgency, damit die Regel „überfällig“ nur an einer Stelle steht (DRY)
         return self.urgency(today) is Urgency.OVERDUE
 
     def days_until_due(self, today: date) -> int | None:
         """Tage von ``today`` bis zur Frist: negativ = vorbei, 0 = heute, ``None`` = keine Frist."""
+        # Datum minus Datum ergibt einen Abstand; .days ist die Zahl der Tage
         return (self.due - today).days if self.due is not None else None
 
     def urgency(self, today: date) -> Urgency:
@@ -306,6 +326,7 @@ class Task:
         # Erledigte Aufgaben sind nie dringend, auch mit vergangener Frist (AK-10.2)
         if days is None or self.status is Status.DONE:
             return Urgency.NONE
+        # Danach nach Tagen bis zur Frist einstufen
         if days < 0:
             return Urgency.OVERDUE
         if days == 0:
@@ -331,6 +352,7 @@ class TaskInfo:
         days_until_due: Tage bis zur Frist, ``None`` ohne Frist (für „in 2 Tagen“, CR-03).
     """
 
+    # Die Aufgabe selbst und die für heute berechneten Angaben
     task: Task
     urgency: Urgency
     days_until_due: int | None
@@ -338,6 +360,7 @@ class TaskInfo:
     @classmethod
     def of(cls, task: Task, today: date) -> TaskInfo:
         """Berechnet die Angaben einer Aufgabe für den Tag ``today``."""
+        # Beide Angaben werden hier einmal berechnet, die Oberflächen lesen sie nur
         return cls(task, task.urgency(today), task.days_until_due(today))
 
     @property
@@ -360,6 +383,7 @@ class TaskOverview:
         due_tasks: Die fälligen Aufgaben, die überfälligen zuerst, dann nach Frist und ID.
     """
 
+    # Alle Zahlen für die Kacheln der Weboberfläche und die Erinnerungszeile
     today: date
     total: int
     done: int
@@ -371,11 +395,13 @@ class TaskOverview:
     @property
     def open(self) -> int:
         """Anzahl der nicht erledigten Aufgaben."""
+        # Offen = alle minus erledigte
         return self.total - self.done
 
     @property
     def due(self) -> int:
         """Anzahl der fälligen Aufgaben (überfällig oder heute fällig)."""
+        # Fällig = überfällig plus heute fällig
         return self.overdue + self.due_today
 
 
@@ -400,6 +426,7 @@ class TaskCollection:
     def __init__(self, tasks: Iterable[Task] = (), next_id: int = 1) -> None:
         # Wörterbuch ID → Aufgabe: Suchen nach ID geht direkt, ohne die Liste zu durchlaufen
         self._tasks: dict[int, Task] = {}
+        # Vorhandene Aufgaben übernehmen und dabei doppelte IDs erkennen
         for task in tasks:
             if task.id in self._tasks:
                 raise ValueError(f"ID {task.id} kommt mehrfach vor.")
@@ -408,6 +435,7 @@ class TaskCollection:
         # die es schon gibt (REQ-03)
         if next_id < 1 or any(task_id >= next_id for task_id in self._tasks):
             raise ValueError(f"next_id {next_id} muss größer als jede vorhandene ID sein.")
+        # Zähler für die nächste neue ID
         self._next_id = next_id
 
     def next_id(self) -> int:
@@ -420,6 +448,7 @@ class TaskCollection:
         Returns:
             Eine ID, die noch nie vergeben wurde.
         """
+        # Aktuellen Zählerstand ausgeben und danach um eins erhöhen
         task_id = self._next_id
         self._next_id += 1
         return task_id
@@ -435,6 +464,7 @@ class TaskCollection:
         """
         if task.id in self._tasks:
             raise ValueError(f"ID {task.id} ist bereits vergeben.")
+        # Schutz: nur IDs aus issue_id(), sonst könnte später eine ID doppelt vergeben werden
         if task.id >= self._next_id:
             raise ValueError(f"ID {task.id} wurde nicht über issue_id() vergeben.")
         self._tasks[task.id] = task
@@ -472,4 +502,5 @@ class TaskCollection:
 
     def all(self) -> list[Task]:
         """Liefert alle Aufgaben aufsteigend nach ID (REQ-14)."""
+        # IDs sortieren und die Aufgaben in dieser Reihenfolge zurückgeben
         return [self._tasks[task_id] for task_id in sorted(self._tasks)]

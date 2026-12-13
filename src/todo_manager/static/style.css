@@ -36,6 +36,7 @@
   color-scheme: light dark;
 }
 
+/* Dunkelmodus: dieselben Variablen mit dunklen Farben, wenn das System dunkel eingestellt ist */
 @media (prefers-color-scheme: dark) {
   :root {
     --hintergrund: #0f1117;
@@ -66,6 +67,7 @@
 /* „hidden“ muss auch gegen display-Regeln wie bei .knopf gewinnen (CR-03) */
 [hidden] { display: none !important; }
 
+/* Grundschrift und Hintergrund der ganzen Seite */
 body {
   margin: 0;
   background: var(--hintergrund);
@@ -77,6 +79,7 @@ a { color: var(--akzent); }
 
 /* --- Kopfzeile und Seitenrahmen --- */
 
+/* Leiste oben mit dem Namen des Programms; bleibt beim Scrollen stehen */
 .kopf {
   position: sticky;
   top: 0;
@@ -87,6 +90,7 @@ a { color: var(--akzent); }
   border-bottom: 1px solid var(--linie);
 }
 
+/* Programmname als Link zurück zur Startseite */
 .marke {
   display: inline-flex;
   align-items: center;
@@ -97,6 +101,7 @@ a { color: var(--akzent); }
   text-decoration: none;
 }
 
+/* Das Haken-Symbol vor dem Namen */
 .logo {
   display: grid;
   place-items: center;
@@ -108,6 +113,7 @@ a { color: var(--akzent); }
   font-size: 15px;
 }
 
+/* Inhalt mittig mit begrenzter Breite, damit Zeilen gut lesbar bleiben */
 .inhalt {
   max-width: 1040px;
   margin: 0 auto;
@@ -116,6 +122,7 @@ a { color: var(--akzent); }
   gap: 20px;
 }
 
+/* Fläche mit Rahmen und Schatten für jeden Bereich (Formular, Liste, Details) */
 .karte {
   background: var(--flaeche);
   border: 1px solid var(--linie);
@@ -126,6 +133,7 @@ a { color: var(--akzent); }
 
 .karte.schmal { width: 100%; max-width: 560px; justify-self: center; }
 
+/* Überschriften */
 h1, h2 {
   margin: 0 0 16px;
   font-size: 19px;
@@ -133,6 +141,7 @@ h1, h2 {
   letter-spacing: -0.01em;
 }
 
+/* Kleine Zahl neben „Aufgaben“ */
 .anzahl {
   display: inline-block;
   min-width: 26px;
@@ -148,6 +157,7 @@ h1, h2 {
 
 /* --- Formulare --- */
 
+/* Formular als Raster: Titel breit, daneben Priorität und Frist */
 .raster {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
@@ -156,6 +166,7 @@ h1, h2 {
 
 .ganz { grid-column: 1 / -1; }
 
+/* Beschriftung über dem Eingabefeld */
 .feld {
   display: grid;
   gap: 6px;
@@ -166,6 +177,7 @@ h1, h2 {
 
 .optional { font-weight: 400; }
 
+/* Einheitliches Aussehen aller Eingabefelder */
 input, select, textarea {
   width: 100%;
   padding: 9px 12px;
@@ -180,18 +192,21 @@ input, select, textarea {
 
 textarea { resize: vertical; }
 
+/* Deutlicher Rahmen um das aktive Feld (Tastaturbedienung) */
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--akzent);
   box-shadow: 0 0 0 3px var(--akzent-zart);
 }
 
+/* Kleiner grauer Hilfetext */
 .tipp {
   margin: -4px 0 0;
   color: var(--text-leise);
   font-size: 13px;
 }
 
+/* Filterzeile über der Tabelle */
 .filter {
   display: flex;
   flex-wrap: wrap;
@@ -205,6 +220,7 @@ input:focus, select:focus, textarea:focus {
 
 .filter .feld { min-width: 150px; flex: 1; }
 
+/* Knöpfe nebeneinander */
 .aktionen {
   display: flex;
   flex-wrap: wrap;
@@ -214,6 +230,7 @@ input:focus, select:focus, textarea:focus {
 
 /* --- Knöpfe --- */
 
+/* Grundform aller Knöpfe; Varianten primaer, leise, gefahr, klein darunter */
 .knopf {
   display: inline-flex;
   align-items: center;
@@ -247,6 +264,7 @@ input:focus, select:focus, textarea:focus {
 
 /* --- Hinweise --- */
 
+/* Meldungsbox: grün für Erfolg, rot für Fehler */
 .hinweis {
   padding: 12px 16px;
   border-radius: 12px;
@@ -259,6 +277,7 @@ input:focus, select:focus, textarea:focus {
 
 /* --- Kennzeichen (Priorität, Status, überfällig) --- */
 
+/* Abgerundete Kennzeichen; Farbe je Priorität und Status */
 .badge {
   display: inline-block;
   padding: 2px 10px;
@@ -278,6 +297,7 @@ input:focus, select:focus, textarea:focus {
 
 /* --- Tabelle --- */
 
+/* Aufgabenliste über die volle Breite */
 .tabelle {
   width: 100%;
   border-collapse: collapse;
@@ -343,6 +363,7 @@ tr.bald .kreis { border-color: var(--warnung); }
 .zeilen-aktionen { text-align: right; white-space: nowrap; }
 .zeilen-aktionen .knopf + .knopf { margin-left: 4px; }
 
+/* Text „Keine Aufgaben vorhanden.“ */
 .leer {
   margin: 8px 0 0;
   padding: 28px;
@@ -356,6 +377,7 @@ tr.bald .kreis { border-color: var(--warnung); }
 
 .ueberblick { display: grid; gap: 14px; }
 
+/* Heutiges Datum über den Kacheln */
 .datum {
   margin: 0;
   font-size: 26px;
@@ -366,12 +388,14 @@ tr.bald .kreis { border-color: var(--warnung); }
   color: transparent;
 }
 
+/* Vier Kacheln nebeneinander */
 .kacheln {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
 }
 
+/* Eine Kachel mit großer Zahl; rot, gelb oder grün je nach Bedeutung */
 .kachel {
   display: grid;
   gap: 2px;
@@ -390,6 +414,7 @@ tr.bald .kreis { border-color: var(--warnung); }
 .kachel.gelb .zahl { color: var(--warnung); }
 .kachel.gruen .zahl { color: var(--erfolg); }
 
+/* Fortschrittsbalken „erledigt“ */
 .fortschritt {
   width: 100%;
   height: 8px;
@@ -404,6 +429,7 @@ tr.bald .kreis { border-color: var(--warnung); }
 .fortschritt::-webkit-progress-value { background: var(--erfolg); border-radius: 999px; }
 .fortschritt::-moz-progress-bar { background: var(--erfolg); border-radius: 999px; }
 
+/* Roter Hinweis „Aufgaben brauchen dich heute“ */
 .erinnerung {
   padding: 14px 18px;
   border: 1px solid var(--gefahr);
@@ -419,6 +445,7 @@ tr.bald .kreis { border-color: var(--warnung); }
 
 .glocke { display: inline-block; margin-right: 6px; animation: laeuten 2.4s ease-in-out 2; }
 
+/* Kurzes Wackeln der Glocke, damit der Hinweis auffällt */
 @keyframes laeuten {
   0%, 60%, 100% { transform: rotate(0); }
   10%, 30%, 50% { transform: rotate(14deg); }
@@ -434,6 +461,7 @@ tr.bald .kreis { border-color: var(--warnung); }
 
 /* --- Detailansicht --- */
 
+/* Detailansicht: Feldnamen links, Werte rechts */
 .details {
   display: grid;
   grid-template-columns: 140px 1fr;

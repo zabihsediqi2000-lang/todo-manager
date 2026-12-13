@@ -4,6 +4,7 @@ Erfüllt die Schnittstelle ``IClock`` strukturell und importiert deshalb kein Pr
 (Detailentwurf 1.4, ADR-004).
 """
 
+# date = Datum ohne Uhrzeit aus der Standardbibliothek
 from datetime import date
 
 
