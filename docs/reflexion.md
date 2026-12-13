@@ -2,7 +2,7 @@
 
 In diesem Text schaue ich auf mein Projekt „To-do-Manager“ zurück. Ich beantworte die drei Fragen aus der Projektaufgabe und erzähle außerdem, wie ich die Arbeit mit KI erlebt habe.
 
-*Stand: 12.12.2026. Nach dem Benutzbarkeitstest mit drei Personen ergänze ich den Text noch.*
+*Stand: 13.12.2026.*
 
 ## Was lief gut?
 
@@ -43,6 +43,8 @@ Beim Testen am 09.12.2026 sind mir im Browser Dinge aufgefallen, die nicht richt
 Alle drei Fehler sind behoben. Für jeden gibt es jetzt einen eigenen Test, damit er nicht wiederkommt ([Testbericht 3.4](testing/03-testbericht.md#34-gefundene-fehler)).
 
 Aufgefallen ist mir auch, dass aus meinem Datum 08.12. plötzlich der 12.08. wurde. Erst dachte ich, das liegt nur an meinem Chrome, weil er auf Englisch eingestellt ist und das Datum als Monat/Tag/Jahr erwartet. Aber als es im Benutzbarkeitstest auch einer anderen Person passiert ist, habe ich gemerkt, dass es doch ein Problem im Programm war. Jetzt gibt man die Frist einfach als TT.MM.JJJJ ein ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)).
+
+Den Benutzbarkeitstest habe ich zweimal gemacht, jedes Mal mit drei Personen, die das Programm noch nie gesehen hatten ([Akzeptanztests 2.3](testing/02-akzeptanztests.md#23-benutzbarkeitstest-nfr-03)). Im ersten Durchgang hat eine Person die Frist falsch gespeichert. Überrascht hat mich, dass so ein kleines Detail wie das Datumsformat so viel ausmacht. Nach der Verbesserung habe ich den Test am 13.12.2026 mit drei neuen Personen wiederholt ([#86](https://github.com/zabihsediqi2000-lang/todo-manager/issues/86)). Diesmal haben es alle drei richtig geschafft, in 10, 26 und 12 Sekunden. Ich war erleichtert, weil es beim ersten Mal nicht geklappt hatte, und auch stolz, weil meine Verbesserung funktioniert hat. Gelernt habe ich daraus, dass automatische Tests nicht reichen. Man muss ein Programm auch mit echten Menschen ausprobieren.
 
 ## Mein Fazit
 
