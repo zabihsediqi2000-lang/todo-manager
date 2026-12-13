@@ -5,11 +5,17 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+## [1.0.0] – 2026-12-13
+
+Meilenstein: **Traceability, Reflexion und Abgabe**. Das Programm verhält sich wie in 0.9.0; hinzugekommen sind Kommentare und der Abschluss der Dokumente.
+
 ### Geändert
 
 - Code ausführlicher kommentiert, damit er sich ohne Vorwissen nachvollziehen lässt (#93): Jede Datei (Python, JavaScript, CSS, Tests) beginnt mit Aufgabe, Begründung, Aufbau und Entstehung (Datum und Issue); nicht offensichtliche Stellen erklären das Warum mit Verweis auf REQ, AK, NFR, ADR oder Issue (CS-12). Keine Verhaltensänderung.
 - Ablaufkommentare in allen Programmdateien (#95): Imports, Konstanten und jeder Schritt einer Funktion sind in einfachem Deutsch erklärt; CS-12 im Coding-Standard entsprechend ergänzt. Keine Verhaltensänderung.
 - Durchsicht der Kommentare (#97): 9 ungenaue oder falsche Verweise und Aussagen korrigiert (z. B. REQ-20 statt REQ-18, AK-13.1 statt M-01); KI-Nutzung um den 13.12. ergänzt.
+- KI-Nutzung um die eigene Durchsicht der Kommentare ergänzt (#99).
+- Testbericht, Traceability und Akzeptanztests auf den Stand von v1.0 gebracht; Installation nach README in einer frischen Kopie geprüft (#13).
 
 ## [0.9.0] – 2026-12-13
 
