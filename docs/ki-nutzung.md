@@ -48,9 +48,9 @@ Gemäß Projektaufgabe wird hier offengelegt, wofür generative KI genutzt wurde
 
 - Commits von Claude tragen ab dem 08.12.2026 den Vermerk `Co-Authored-By: Claude Opus 5.5`, Pull Requests von Claude enden mit „Generated with Claude Code“.
 - Die zehn Commits vom 07.12.2026 und die an diesem Tag erstellten Pull Requests #2, #4, #6, #8, #9 und #14 haben diese Kennzeichnung noch nicht, obwohl auch sie mit Claude entstanden sind (Zeilen vom 07.12.2026 in Abschnitt 2).
+- Die Merge-Commits („Merge pull request #…“) legt GitHub beim Zusammenführen eines Pull Requests an; sie tragen keinen eigenen Vermerk.
 
 ## 2 Nutzung im Einzelnen
-
 
 | Datum | Werkzeug | Wofür | Prompt (sinngemäß) | Selbst geprüft / verändert |
 |---|---|---|---|---|
