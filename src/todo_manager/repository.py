@@ -15,8 +15,11 @@ Aufbau: ``default_data_path`` (wo liegt die Datei?) → ``JsonTaskRepository.loa
 Entstanden am 08.12.2026 (#18, v0.3); Fehler #36 („true“ als Zahl) behoben.
 """
 
+# Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
 from __future__ import annotations
 
+# Standardbibliothek: json = Dateiformat, os/tempfile = sicheres Schreiben, re = Datumsmuster,
+# date/Enum/Path/Any = Datentypen und Typangaben
 import json
 import os
 import re
@@ -26,6 +29,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+# Aus dem Modell: die Klassen, die aus der Datei entstehen, und die Fehlerklassen
 from todo_manager.model import (
     Priority,
     Status,
@@ -40,7 +44,9 @@ FORMAT_VERSION = 1
 # Eigener Speicherort, z. B. für Tests und Vorführungen, ohne die echte Liste zu berühren
 ENV_DATA_FILE = "TODO_MANAGER_FILE"
 
+# Genau diese sechs Felder hat jede Aufgabe in der Datei (Datenmodell 3.2)
 _TASK_FIELDS = {"id", "title", "description", "priority", "due", "status"}
+# Datum in der Datei: JJJJ-MM-TT, nur ASCII-Ziffern
 _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
@@ -51,12 +57,14 @@ def default_data_path() -> Path:
         Den Wert der Umgebungsvariable ``TODO_MANAGER_FILE``, falls gesetzt, sonst
         ``~/.todo-manager/tasks.json``. ``pathlib`` macht den Pfad plattformneutral (NFR-08).
     """
+    # Eigene Angabe hat Vorrang (z. B. für Tests), sonst der Standardort im Benutzerordner
     configured = os.environ.get(ENV_DATA_FILE, "").strip()
     if configured:
         return Path(configured).expanduser()
     return Path.home() / ".todo-manager" / "tasks.json"
 
 
+# Nur innerhalb dieser Datei; nach außen wird daraus ein StorageError mit Pfad
 class _FormatError(Exception):
     """Interner Fehler: Der Dateiinhalt entspricht nicht dem Datenmodell."""
 
@@ -69,6 +77,7 @@ class JsonTaskRepository:
     """
 
     def __init__(self, path: Path) -> None:
+        # Nur den Pfad merken; gelesen wird erst bei load()
         self._path = path
 
     def load(self) -> TaskCollection:
@@ -86,6 +95,7 @@ class JsonTaskRepository:
         if not self._path.exists():
             return TaskCollection()
         try:
+            # Datei als Text lesen; Lese- und Kodierungsfehler werden zu verständlichen Meldungen
             text = self._path.read_text(encoding="utf-8")
         except OSError as error:
             raise StorageError(
@@ -96,6 +106,7 @@ class JsonTaskRepository:
         except UnicodeDecodeError as error:  # z. B. eine Binärdatei unter dem Namen
             raise self._broken("kein gültiger UTF-8-Text") from error
         try:
+            # Text prüfen und in Objekte umwandeln; jeder Formatfehler wird „beschädigt“
             return self._collection_from_json(text)
         except _FormatError as error:
             raise self._broken(str(error)) from error
@@ -125,8 +136,10 @@ class JsonTaskRepository:
             "next_id": collection.next_id(),
             "tasks": [self._task_to_dict(task) for task in collection.all()],
         }
+        # Name der Zwischendatei; None, solange es noch keine gibt
         temp_name: str | None = None
         try:
+            # Ordner anlegen, falls er fehlt (erster Start)
             self._path.parent.mkdir(parents=True, exist_ok=True)
             # Temporäre Datei im selben Ordner: os.replace ist nur innerhalb eines
             # Dateisystems atomar (ADR-002).
@@ -159,6 +172,7 @@ class JsonTaskRepository:
     def _collection_from_json(self, text: str) -> TaskCollection:
         """Prüft den Dateiinhalt gegen das Schema (Datenmodell 3.2) und baut die Sammlung."""
         try:
+            # Text als JSON lesen; bei Fehlern mit Zeile und Spalte melden
             data = json.loads(text)
         except json.JSONDecodeError as error:
             raise _FormatError(
@@ -168,6 +182,7 @@ class JsonTaskRepository:
         # beschädigten Datei eine verständliche Meldung statt eines Absturzes (NFR-04).
         if not isinstance(data, dict):
             raise _FormatError("oberste Ebene ist kein Objekt")
+        # Versionsnummer prüfen, dann next_id und die Liste der Aufgaben lesen
         version = _require(data, "version", int)
         if version != FORMAT_VERSION:
             raise _FormatError(f"Datenformat Version {version} wird nicht unterstützt")
@@ -180,6 +195,7 @@ class JsonTaskRepository:
     def _task_to_dict(task: Task) -> dict[str, Any]:
         """Wandelt eine Aufgabe in ein JSON-Objekt nach Datenmodell 3.2 um."""
         return {
+            # Ein Eintrag je Feld; Priorität und Status als Text, Datum als JJJJ-MM-TT
             "id": task.id,
             "title": task.title,
             "description": task.description,
@@ -201,8 +217,10 @@ class JsonTaskRepository:
             raise _FormatError(
                 f"Aufgabe hat die Felder {sorted(data)}, erwartet {sorted(_TASK_FIELDS)}"
             )
+        # ID zuerst lesen, damit Fehlermeldungen die Aufgabe nennen können
         task_id = _require(data, "id", int)
         try:
+            # Aufgabe bauen; der Konstruktor prüft dabei Titel und Beschreibung
             return Task(
                 id=task_id,
                 title=_require(data, "title", str),
@@ -219,6 +237,7 @@ class JsonTaskRepository:
 
 def _require(data: dict[str, Any], key: str, expected: type) -> Any:
     """Liefert ``data[key]`` und prüft den JSON-Typ; ``bool`` gilt nicht als Zahl."""
+    # Fehlt das Feld ganz?
     if key not in data:
         raise _FormatError(f"Feld „{key}“ fehlt")
     value = data[key]
@@ -239,18 +258,21 @@ def _enum_value(enum_class: type[Enum], data: dict[str, Any], key: str) -> Any:
     for member in enum_class:
         if member.value == value:
             return member
+    # Kein Treffer: Meldung mit allen erlaubten Werten
     allowed = ", ".join(member.value for member in enum_class)
     raise _FormatError(f"Wert „{value}“ im Feld „{key}“ ist nicht erlaubt (erlaubt: {allowed})")
 
 
 def _due_date(value: Any) -> date | None:
     """Liest eine Frist im Format JJJJ-MM-TT oder ``null`` (Datenmodell 3.2)."""
+    # null in der Datei bedeutet „keine Frist“
     if value is None:
         return None
     # In der Datei steht das Datum international (JJJJ-MM-TT), angezeigt wird TT.MM.JJJJ
     if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
         raise _FormatError(f"Frist „{value}“ hat nicht das Format JJJJ-MM-TT")
     try:
+        # Format stimmt; prüfen, ob es den Tag wirklich gibt (z. B. kein 31.02.)
         return date.fromisoformat(value)
     except ValueError:
         raise _FormatError(f"Frist „{value}“ ist kein gültiges Datum") from None

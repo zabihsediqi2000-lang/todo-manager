@@ -24,8 +24,11 @@ Entstanden am 08.12.2026 (#26, v0.3). Später ergänzt: Threads gegen hängende 
 Kennzahlen und Erinnerungen (CR-03, #68), Prüfungen aus der Gesamtdurchsicht (#74).
 """
 
+# Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
 from __future__ import annotations
 
+# Standardbibliothek: http.server = Webserver, urllib = Adressen zerlegen, json = Daten für
+# erinnerung.js, threading/socket = gleichzeitige Verbindungen und Port, resources = eigene Dateien
 import json
 import re
 import socket
@@ -40,6 +43,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from importlib import resources
 from urllib.parse import parse_qs, urlsplit
 
+# Eigene Bausteine: die HTML-Seiten, das Modell und der Service
 from todo_manager import web_views as views
 from todo_manager.model import (
     Priority,
@@ -55,13 +59,17 @@ from todo_manager.service import TaskService
 
 # Nur der eigene Rechner kann die Seite öffnen, niemand im Netzwerk (NFR-05, ADR-006)
 HOST = "127.0.0.1"
+# Standard-Adresse ist http://127.0.0.1:8000/
 DEFAULT_PORT = 8000
 MAX_BODY_BYTES = 64 * 1024  # Obergrenze für ein Formular; schützt vor riesigen Eingaben
+# Verbindungen, über die nichts kommt, nach 30 Sekunden schließen (#49)
 IDLE_TIMEOUT_SECONDS = 30
 
 _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
+# Namen der Filter in der Adresse, z. B. /?status=offen&sortieren=frist
 _FILTER_KEYS = ("status", "prioritaet", "sortieren")
+# Dateiendung → Inhaltstyp, damit der Browser CSS und JavaScript richtig erkennt
 _STATIC_TYPES = {"css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8"}
 
 # Sicherheits-Header: nur eigene Dateien laden, nicht in fremde Seiten einbetten.
@@ -89,6 +97,7 @@ class Response:
         headers: Weitere Header, z. B. ``Location`` bei einer Weiterleitung.
     """
 
+    # Statuscode, Inhalt, Inhaltstyp (Standard: HTML) und weitere Kopfzeilen
     status: int
     body: str = ""
     content_type: str = "text/html; charset=utf-8"
@@ -111,9 +120,11 @@ def parse_due(text: str) -> date | None:
     Raises:
         ValidationError: Wenn der Text kein gültiges Kalenderdatum ist; mit Beispiel.
     """
+    # Leerzeichen am Rand entfernen; leeres Feld = keine Frist
     text = text.strip()
     if not text:
         return None
+    # Altes Format JJJJ-MM-TT versuchen; klappt es nicht, weiter mit TT.MM.JJJJ
     if _ISO_DATE.fullmatch(text):
         with suppress(ValueError):
             return date.fromisoformat(text)
@@ -156,9 +167,11 @@ class WebInterface:
         Returns:
             Die Antwort. Fachliche Fehler werden zu einer Fehlerseite, nie zu einem Absturz.
         """
+        # Schritt 1: Adresse zerlegen in Pfad (/aufgaben/3) und Abfrage (?status=offen)
         parts = urlsplit(target)
         query = {key: values[0] for key, values in parse_qs(parts.query).items()}
         allowed_methods = set()
+        # Schritt 2: passende Route in der Tabelle suchen
         for route_method, pattern, action in self._routes:
             match = pattern.fullmatch(parts.path)
             if match is None:
@@ -166,6 +179,7 @@ class WebInterface:
             allowed_methods.add(route_method)
             if route_method != method:
                 continue
+            # Schritt 3: Teile der Adresse (z. B. die ID 3) als Argumente übergeben und ausführen
             args = [int(group) if group.isdigit() else group for group in match.groups()]
             try:
                 return action(*args, query=query, form=form or {})
@@ -185,16 +199,19 @@ class WebInterface:
             return Response(
                 HTTPStatus.METHOD_NOT_ALLOWED, page, headers={"Allow": ", ".join(allowed_methods)}
             )
+        # Keine Route passt: Seite gibt es nicht (404)
         page = views.error_page("Seite nicht gefunden", f"Die Seite {parts.path} gibt es nicht.")
         return Response(HTTPStatus.NOT_FOUND, page)
 
     # --- Liste und Anlegen (UC-01, UC-05, UC-07, UC-08) -----------------------------------
 
     def _show_list(self, *, query: Mapping[str, str], form: Mapping[str, str]) -> Response:
+        # Startseite: Liste mit Filtern aus der Adresse und ggf. Erfolgsmeldung
         return self._list_response(query, {}, self._success_message(query), None)
 
     def _create(self, *, query: Mapping[str, str], form: Mapping[str, str]) -> Response:
         try:
+            # Formularfelder lesen, umwandeln und an den Service geben
             task = self._service.create_task(
                 form.get("titel", ""),
                 form.get("beschreibung", ""),
@@ -204,6 +221,7 @@ class WebInterface:
         except ValidationError as error:
             # Formular mit den Eingaben erneut zeigen, damit nichts neu getippt werden muss
             return self._list_response({}, form, None, error.message, HTTPStatus.BAD_REQUEST)
+        # Erfolg: zurück zur Liste mit der Meldung „Aufgabe n angelegt.“
         return _redirect(views.list_url({}, erfolg="angelegt", id=str(task.id)))
 
     def _list_response(
@@ -217,6 +235,7 @@ class WebInterface:
         # Filter stehen in der Adresse (?status=offen), damit man sie als Lesezeichen
         # speichern und mit „Zurück“ wiederfinden kann
         filters = {key: query.get(key, "") for key in _FILTER_KEYS}
+        # Gefilterte Aufgaben und die Kennzahlen holen, dann die Seite bauen
         items = self._service.list_tasks(
             Status.from_text(filters["status"]) if filters["status"] else None,
             Priority.from_text(filters["prioritaet"]) if filters["prioritaet"] else None,
@@ -231,6 +250,7 @@ class WebInterface:
         # Sicherheit: Ein fremder Link wie ?erfolg=<script> kann keinen eigenen Text
         # einschleusen, weil nur die festen Texte unten angezeigt werden
         kind, raw_id = query.get("erfolg"), query.get("id", "")
+        # Ohne gültige ID keine Meldung
         if not raw_id.isdigit():
             return None
         task_id = int(raw_id)
@@ -239,6 +259,7 @@ class WebInterface:
             "geaendert": f"Aufgabe {task_id} geändert.",
             "geloescht": f"Aufgabe {task_id} gelöscht.",
         }
+        # Beim Status steht der neue Wert in der Meldung, deshalb aktuell nachsehen
         if kind == "status":
             try:
                 status = self._service.get_task(task_id).status.value
@@ -252,6 +273,7 @@ class WebInterface:
     def _show_details(
         self, task_id: int, *, query: Mapping[str, str], form: Mapping[str, str]
     ) -> Response:
+        # Detailseite einer Aufgabe, ggf. mit „geändert“-Meldung
         success = self._success_message({**query, "id": str(task_id)})
         return Response(
             HTTPStatus.OK, views.detail_page(self._service.get_task_info(task_id), success)
@@ -260,12 +282,14 @@ class WebInterface:
     def _show_edit(
         self, task_id: int, *, query: Mapping[str, str], form: Mapping[str, str]
     ) -> Response:
+        # Formular mit den aktuellen Werten vorausfüllen
         values = views.task_form_values(self._service.get_task(task_id))
         return Response(HTTPStatus.OK, views.edit_page(task_id, values))
 
     def _edit(self, task_id: int, *, query: Mapping[str, str], form: Mapping[str, str]) -> Response:
         self._service.get_task(task_id)  # unbekannte ID → 404 statt Formularfehler (REQ-08)
         try:
+            # Alle Felder aus dem Formular übernehmen; das Formular schickt immer alle
             due = parse_due(form.get("frist", ""))
             self._service.update_task(
                 task_id,
@@ -278,6 +302,7 @@ class WebInterface:
         except ValidationError as error:
             page = views.edit_page(task_id, form, error.message)
             return Response(HTTPStatus.BAD_REQUEST, page)
+        # Erfolg: zur Detailseite mit Meldung
         return _redirect(f"/aufgaben/{task_id}?erfolg=geaendert")
 
     # --- Status und Löschen (UC-04, UC-03) --------------------------------------------------
@@ -285,6 +310,7 @@ class WebInterface:
     def _change_status(
         self, task_id: int, *, query: Mapping[str, str], form: Mapping[str, str]
     ) -> Response:
+        # Neuen Status aus dem Auswahlfeld setzen
         self._service.change_status(task_id, Status.from_text(form.get("status", "")))
         # Nach dem Statuswechsel zurück zur Liste mit denselben Filtern wie vorher
         back = {key: form.get(f"zurueck_{key}", "") for key in _FILTER_KEYS}
@@ -293,11 +319,13 @@ class WebInterface:
     def _confirm_delete(
         self, task_id: int, *, query: Mapping[str, str], form: Mapping[str, str]
     ) -> Response:
+        # Erst eine Rückfrage-Seite zeigen; gelöscht wird erst beim Absenden (POST)
         return Response(HTTPStatus.OK, views.delete_page(self._service.get_task(task_id)))
 
     def _delete(
         self, task_id: int, *, query: Mapping[str, str], form: Mapping[str, str]
     ) -> Response:
+        # Bestätigt: löschen und zur Liste mit Meldung
         self._service.delete_task(task_id)
         return _redirect(views.list_url({}, erfolg="geloescht", id=str(task_id)))
 
@@ -306,6 +334,7 @@ class WebInterface:
     def _reminders(self, *, query: Mapping[str, str], form: Mapping[str, str]) -> Response:
         """Fällige Aufgaben als JSON für ``erinnerung.js``; die Regel bleibt im Service."""
         overview = self._service.get_overview()
+        # Datum und je fällige Aufgabe ID, Titel, Art und Frist
         data = {
             "datum": overview.today.isoformat(),
             "faellig": [
@@ -318,6 +347,7 @@ class WebInterface:
                 for info in overview.due_tasks
             ],
         }
+        # Als JSON senden; no-store, damit der Browser immer den aktuellen Stand holt
         body = json.dumps(data, ensure_ascii=False)
         return Response(
             HTTPStatus.OK,
@@ -332,11 +362,13 @@ class WebInterface:
         self, name: str, *, query: Mapping[str, str], form: Mapping[str, str]
     ) -> Response:
         """Liefert eine der beiden Dateien aus ``static``; andere Namen lässt die Route nicht zu."""
+        # Datei aus dem installierten Paket lesen und mit passendem Typ senden
         content = resources.files("todo_manager").joinpath(f"static/{name}").read_text("utf-8")
         return Response(HTTPStatus.OK, content, _STATIC_TYPES[name.rsplit(".", 1)[1]])
 
 
 def _sort_values() -> set[str]:
+    # Alle erlaubten Sortierwerte, z. B. {"frist", "prioritaet"}
     return {key.value for key in SortKey}
 
 
@@ -356,8 +388,10 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
     Raises:
         OSError: Wenn der Port schon belegt ist.
     """
+    # Sperre: immer nur ein Thread gleichzeitig in WebInterface.handle
     handle_lock = threading.Lock()
 
+    # http.server erzeugt für jede Anfrage ein Objekt dieser Klasse
     class Handler(BaseHTTPRequestHandler):
         """Übersetzt zwischen HTTP und ``WebInterface``."""
 
@@ -372,18 +406,21 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
             self._dispatch("POST")
 
         def _dispatch(self, method: str) -> None:
+            # Prüfung 1: Ist die Längenangabe gültig?
             length = self._content_length()
             if length is None:
                 page = views.error_page("Fehlerhafte Anfrage", "Die Längenangabe ist ungültig.")
                 self.close_connection = True  # Inhalt nicht lesbar: Verbindung beenden
                 self._send(Response(HTTPStatus.BAD_REQUEST, page))
                 return
+            # Prüfung 2: Kommt die Anfrage von unserer eigenen Seite?
             if not self._is_own_origin(method):
                 self._discard_body(length)
                 page = views.error_page("Abgelehnt", "Anfrage von einer fremden Seite abgelehnt.")
                 self._send(Response(HTTPStatus.FORBIDDEN, page))
                 return
             form: dict[str, str] = {}
+            # Prüfung 3: Formular nicht zu groß? Dann Formular lesen
             if method == "POST":
                 if length > MAX_BODY_BYTES:
                     self._discard_body(length)
@@ -405,6 +442,7 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
             Ohne diese Prüfung führte „Content-Length: abc“ zu einem Absturz des Threads und
             ein negativer Wert dazu, dass bis zum Abbruch der Verbindung gelesen wurde.
             """
+            # Fehlt die Angabe, gilt 0; nur ASCII-Ziffern sind gültig
             text = (self.headers.get("Content-Length") or "0").strip()
             return int(text) if text.isascii() and text.isdigit() else None
 
@@ -413,6 +451,7 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
 
             Ohne das bricht Windows die Verbindung ab, bevor die Fehlerseite ankommt.
             """
+            # Höchstens 100-mal die Grenze lesen, damit niemand den Server endlos beschäftigt
             remaining = min(length, 100 * MAX_BODY_BYTES)
             while remaining > 0:
                 chunk = self.rfile.read(min(MAX_BODY_BYTES, remaining))
@@ -423,14 +462,17 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
 
         def _is_own_origin(self, method: str) -> bool:
             """Schutz vor fremden Webseiten (DNS-Rebinding, Cross-Site Request Forgery)."""
+            # Erlaubt sind nur unsere eigenen Adressen 127.0.0.1:Port und localhost:Port
             port = self.server.server_address[1]
             own = {f"{HOST}:{port}", f"localhost:{port}"}
             if self.headers.get("Host") not in own:
                 return False
+            # Bei POST muss auch der Absender (Origin) eine eigene Adresse sein
             origin = self.headers.get("Origin")
             return method == "GET" or origin is None or origin in {f"http://{h}" for h in own}
 
         def _send(self, response: Response) -> None:
+            # Statuszeile, Kopfzeilen (inklusive Sicherheits-Header) und Inhalt senden
             body = response.body.encode("utf-8")
             self.send_response(response.status)
             self.send_header("Content-Type", response.content_type)
@@ -443,6 +485,7 @@ def make_server(web: WebInterface, port: int = DEFAULT_PORT) -> HTTPServer:
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002
             """Keine Zeile pro Anfrage im Terminal."""
 
+    # Server auf 127.0.0.1 und dem gewünschten Port erzeugen
     return _ExclusiveHTTPServer((HOST, port), Handler)
 
 

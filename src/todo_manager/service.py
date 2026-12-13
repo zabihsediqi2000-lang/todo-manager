@@ -17,13 +17,18 @@ mit einer Methode je Anwendungsfall (Use Case aus ``docs/requirements/04-use-cas
 Entstanden am 08.12.2026 (#22, v0.3), erweitert durch CR-03 (Übersicht) und CR-04 (Mail).
 """
 
+# Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
 from __future__ import annotations
 
+# Standardbibliothek: dataclasses = geänderte Kopie einer Aufgabe, Protocol = Schnittstelle,
+# Callable/Any = Typangaben, date = Datum
 import dataclasses
 from collections.abc import Callable
 from datetime import date
 from typing import Any, Protocol
 
+# Aus dem Modell: alle fachlichen Begriffe. Der Service kennt nur das Modell und die
+# Schnittstellen unten, nicht die Datei, die Uhr oder den Mailserver selbst.
 from todo_manager.model import (
     Priority,
     SortKey,
@@ -77,6 +82,7 @@ class IMailer(Protocol):
 
 def describe_due_task(info: TaskInfo) -> str:
     """Eine fällige Aufgabe als Zeile, z. B. „Steuer abgeben – überfällig (Frist 05.12.2026)“."""
+    # Frist als TT.MM.JJJJ; „–“, falls keine gesetzt ist (kommt bei fälligen Aufgaben nicht vor)
     due = format_date(info.task.due) if info.task.due is not None else "–"
     return f"{info.task.title} – {info.urgency.value} (Frist {due})"
 
@@ -86,14 +92,17 @@ def reminder_mail(overview: TaskOverview) -> tuple[str, str]:
 
     Enthält nur Titel, Art und Frist der fälligen Aufgaben, keine Beschreibung (NFR-05).
     """
+    # Betreff: Anzahl in Einzahl oder Mehrzahl und das heutige Datum
     count = f"{overview.due} Aufgabe" if overview.due == 1 else f"{overview.due} Aufgaben"
     today = format_date(overview.today)
     subject = f"To-do-Manager: {count} fällig ({today})"
+    # Text: je fällige Aufgabe eine Zeile mit Spiegelstrich
     lines = "\n".join(f"- {describe_due_task(info)}" for info in overview.due_tasks)
     body = (
         f"Hallo,\n\nam {today} brauchen dich diese Aufgaben:\n\n{lines}\n\n"
         "Diese E-Mail hat der To-do-Manager mit „todo erinnern --mail“ gesendet.\n"
     )
+    # Beide Teile zurückgeben; gesendet wird woanders (IMailer)
     return subject, body
 
 
@@ -102,6 +111,7 @@ def reminder_mail(overview: TaskOverview) -> tuple[str, str]:
 
 def _by_id(task: Task) -> tuple[Any, ...]:
     """Nach ID aufsteigend (REQ-14)."""
+    # Ein Tupel, damit alle Sortierregeln dieselbe Form haben
     return (task.id,)
 
 
@@ -113,6 +123,7 @@ def _by_due(task: Task) -> tuple[Any, ...]:
 
 def _by_priority(task: Task) -> tuple[Any, ...]:
     """Hoch, mittel, niedrig, bei Gleichstand nach ID."""
+    # Zuerst nach Rang (hoch = 0), bei gleicher Priorität nach ID
     return (task.priority.rank(), task.id)
 
 
@@ -190,6 +201,7 @@ class TaskService:
         Raises:
             TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
         """
+        # Aktuellen Stand laden und die Aufgabe heraussuchen (wirft TaskNotFoundError)
         return self._repository.load().get(task_id)
 
     def get_task_info(self, task_id: int) -> TaskInfo:
@@ -198,6 +210,7 @@ class TaskService:
         Raises:
             TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
         """
+        # Aufgabe holen und mit dem heutigen Datum „überfällig“ usw. berechnen
         return TaskInfo.of(self.get_task(task_id), self._clock.today())
 
     def update_task(
@@ -231,6 +244,7 @@ class TaskService:
                 gespeichert.
             StorageError: Wenn Laden oder Speichern scheitert.
         """
+        # Widersprüchliche Angaben („neue Frist“ und „keine Frist“) sind ein Programmierfehler
         if due is not None and clear_due:
             raise ValueError("due und clear_due schließen sich aus.")
         # Nur die angegebenen Felder kommen in „changes“; alles andere bleibt, wie es war
@@ -246,6 +260,7 @@ class TaskService:
             changes["due"] = due
         if clear_due:
             changes["due"] = None
+        # Laden, ändern, prüfen und speichern macht die gemeinsame Hilfsmethode unten
         return self._change(task_id, changes)
 
     def change_status(self, task_id: int, status: Status) -> Task:
@@ -255,6 +270,7 @@ class TaskService:
             TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
             StorageError: Wenn Laden oder Speichern scheitert.
         """
+        # Nur das Feld „status“ ändern; der Rest bleibt
         return self._change(task_id, {"status": status})
 
     def delete_task(self, task_id: int) -> None:
@@ -267,6 +283,7 @@ class TaskService:
             StorageError: Wenn Laden oder Speichern scheitert.
         """
         collection = self._repository.load()
+        # Laden, entfernen (wirft TaskNotFoundError bei falscher ID), sofort speichern
         collection.remove(task_id)
         self._repository.save(collection)
 
@@ -297,6 +314,7 @@ class TaskService:
             if (status is None or task.status is status)
             and (priority is None or task.priority is priority)
         ]
+        # Passende Sortierregel aus der Tabelle oben nehmen
         tasks.sort(key=_SORT_KEYS[sort_by])
         # Das Datum einmal holen, damit alle Zeilen für denselben Tag berechnet werden
         today = self._clock.today()
@@ -313,15 +331,18 @@ class TaskService:
             StorageError: Wenn das Laden scheitert.
         """
         today = self._clock.today()
+        # Alle Aufgaben laden und für heute einstufen
         infos = [TaskInfo.of(task, today) for task in self._repository.load().all()]
         # Ein Durchlauf zählt alle Stufen (überfällig, heute, bald) für die Kacheln (REQ-24)
         counts = {urgency: 0 for urgency in Urgency}
         for info in infos:
             counts[info.urgency] += 1
+        # Nur die fälligen, die älteste Frist zuerst (überfällige stehen damit oben)
         due_tasks = sorted(
             (info for info in infos if info.urgency.is_due),
             key=lambda info: (info.task.due, info.task.id),
         )
+        # Alles in einem Objekt zurückgeben, das die Oberflächen nur noch anzeigen
         return TaskOverview(
             today=today,
             total=len(infos),
@@ -359,6 +380,7 @@ class TaskService:
         # replace erzeugt eine neue, geänderte Aufgabe und prüft dabei alle Regeln erneut.
         # Ist etwas ungültig, fliegt hier eine Ausnahme und es wird nichts gespeichert.
         task = dataclasses.replace(collection.get(task_id), **changes)
+        # Geänderte Aufgabe einsetzen und den ganzen Stand speichern
         collection.replace(task)
         self._repository.save(collection)
         return task

@@ -16,13 +16,17 @@ Entstanden am 08.12.2026 (#26, v0.3). Später ergänzt: Frist als Textfeld TT.MM
 Datumsfeld des Browsers (#62), Farben, Haken, Kennzahlen und Erinnerung (CR-03, #68).
 """
 
+# Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
 from __future__ import annotations
 
+# Standardbibliothek: escape = HTML-Sonderzeichen unschädlich machen (Schutz vor
+# eingeschleustem Code), urlencode = Adressen bauen, date/Iterable/Mapping = Typangaben
 from collections.abc import Iterable, Mapping
 from datetime import date
 from html import escape
 from urllib.parse import urlencode
 
+# Aus dem Modell: Grenzwerte für die Formularfelder, Aufzählungen und Klassen zum Anzeigen
 from todo_manager.model import (
     DATE_EXAMPLE,
     MAX_DESCRIPTION_LENGTH,
@@ -52,6 +56,7 @@ _URGENCY_CLASS = {
     Urgency.DUE_SOON: "bald",
     Urgency.NONE: "",
 }
+# Deutsche Namen für das ausgeschriebene Datum oben auf der Seite
 _WEEKDAYS = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
 _MONTHS = (
     "Januar", "Februar", "März", "April", "Mai", "Juni",
@@ -74,6 +79,7 @@ def long_date(value: date) -> str:
 
 def relative_due(days: int) -> str:
     """Frist relativ zu heute als Text (REQ-23), z. B. „morgen“ oder „seit 5 Tagen“."""
+    # Negativ = Frist vorbei, 0 = heute, positiv = Frist kommt noch
     if days < -1:
         return f"seit {-days} Tagen"
     if days == -1:
@@ -120,6 +126,7 @@ def _notice(text: str | None, kind: str) -> str:
     """Hinweisbox für Erfolg oder Fehler; ``role`` lässt Screenreader sie vorlesen."""
     if not text:
         return ""
+    # Fehler werden sofort vorgelesen (alert), Erfolge höflich nach dem Rest (status)
     role = "alert" if kind == "fehler" else "status"
     return f'<div class="hinweis {kind}" role="{role}">{escape(text)}</div>'
 
@@ -133,10 +140,12 @@ def _options(values: Iterable[tuple[str, str]], selected: str) -> str:
     )
 
 
+# Farbiges Kennzeichen für die Priorität; die Farbe kommt aus style.css
 def _priority_badge(priority: Priority) -> str:
     return f'<span class="badge prio-{_PRIORITY_CLASS[priority]}">{priority.value}</span>'
 
 
+# Farbiges Kennzeichen für den Status
 def _status_badge(status: Status) -> str:
     return f'<span class="badge status-{_STATUS_CLASS[status]}">{status.value}</span>'
 
@@ -146,6 +155,7 @@ def _due_html(info: TaskInfo) -> str:
 
     Bei erledigten Aufgaben fehlt die relative Angabe: „seit 5 Tagen“ wäre dort irreführend.
     """
+    # Datum, dahinter klein „in 2 Tagen“ o. Ä., bei Überfälligkeit ein rotes Kennzeichen
     text = escape(format_date(info.task.due))
     if info.days_until_due is not None and info.task.status is not Status.DONE:
         text += f' <span class="relativ">{relative_due(info.days_until_due)}</span>'
@@ -161,6 +171,7 @@ def _check_mark(status: Status) -> str:
     return '<span class="kreis" aria-hidden="true"></span>'
 
 
+# Zahl mit passender Einzahl oder Mehrzahl, z. B. „1 Aufgabe“ / „2 Aufgaben“
 def _plural(count: int, singular: str, plural: str) -> str:
     return f"{count} {singular if count == 1 else plural}"
 
@@ -229,6 +240,7 @@ def list_page(
     sort = filters.get("sortieren", "")
     has_filter = bool(status_filter or priority_filter)
 
+    # Teil „Neue Aufgabe“: Formular, Priorität „mittel“ vorausgewählt
     new_form = f"""
 <section class="karte">
   <h1>Neue Aufgabe</h1>
@@ -239,6 +251,7 @@ def list_page(
   </form>
 </section>"""
 
+    # Teil „Filter“: drei Auswahlfelder, jeweils mit „alle“ als erster Möglichkeit
     status_options = _options([("", "alle"), *((s.value, s.value) for s in Status)], status_filter)
     priority_options = _options(
         [("", "alle"), *((p.value, p.value) for p in Priority)], priority_filter
@@ -269,6 +282,7 @@ def list_page(
         empty = "Keine Aufgaben passend zum Filter." if has_filter else "Keine Aufgaben vorhanden."
         listing = f'<p class="leer">{empty}</p>'
 
+    # Anzahl der angezeigten Aufgaben neben der Überschrift
     count = f'<span class="anzahl">{len(items)}</span>' if items else ""
     tasks = f"""
 <section class="karte">
@@ -276,12 +290,14 @@ def list_page(
   {filter_form}
   {listing}
 </section>"""
+    # Alle Teile in dieser Reihenfolge zu einer Seite zusammensetzen
     content = _notice(success, "erfolg") + _overview_html(overview) + new_form + tasks
     return page("Aufgaben", content)
 
 
 def _overview_html(overview: TaskOverview) -> str:
     """Datum, Erinnerung und Kennzahlen über der Liste (REQ-24, REQ-25, REQ-26)."""
+    # Vier Kacheln: Offen, Fällig (rot), Bald fällig (gelb), Erledigt (grün)
     tiles = "".join(
         f'<div class="kachel {kind}"><span class="zahl">{value}</span>'
         f'<span class="bezeichnung">{label}</span></div>'
@@ -292,6 +308,7 @@ def _overview_html(overview: TaskOverview) -> str:
             ("gruen", f"{overview.done} / {overview.total}", "Erledigt"),
         )
     )
+    # Fortschrittsbalken „erledigt von allen“; ohne Aufgaben keiner
     progress = (
         f'<progress class="fortschritt" value="{overview.done}" max="{overview.total}" '
         f'aria-label="Erledigt: {overview.done} von {overview.total}"></progress>'
@@ -316,6 +333,7 @@ def _reminder_html(overview: TaskOverview) -> str:
     """Erinnerungshinweis mit den fälligen Aufgaben, nur wenn es welche gibt (AK-15.2)."""
     if not overview.due:
         return ""
+    # Je fällige Aufgabe ein Link zur Detailseite
     links = "".join(
         f'<li><a class="faellig-link" href="/aufgaben/{info.task.id}">'
         f"{escape(info.task.title)}</a> "
@@ -333,6 +351,7 @@ def _reminder_html(overview: TaskOverview) -> str:
 def _list_row(info: TaskInfo, back: Mapping[str, str]) -> str:
     """Eine Tabellenzeile mit Statuswechsel direkt in der Liste (UC-04)."""
     task = info.task
+    # Auswahlfeld mit dem aktuellen Status vorausgewählt
     statuses = _options(((s.value, s.value) for s in Status), task.status.value)
     hidden = "".join(
         f'<input type="hidden" name="zurueck_{escape(k)}" value="{escape(v)}">'
@@ -341,6 +360,7 @@ def _list_row(info: TaskInfo, back: Mapping[str, str]) -> str:
     # Zeilenfarbe: erledigt = grau mit Haken, sonst rot/gelb nach Dringlichkeit (CR-03)
     css_class = "erledigt" if task.status is Status.DONE else _URGENCY_CLASS[info.urgency]
     row_class = f' class="{css_class}"' if css_class else ""
+    # Haken oder Kreis, dann der Titel als Link zur Detailseite
     title_link = f'{_check_mark(task.status)}<a href="/aufgaben/{task.id}">{escape(task.title)}</a>'
     return f"""
     <tr{row_class}>
@@ -365,6 +385,7 @@ def _list_row(info: TaskInfo, back: Mapping[str, str]) -> str:
 def detail_page(info: TaskInfo, success: str | None = None) -> str:
     """Alle Felder einer Aufgabe, fehlende Werte als „–“ (UC-09, REQ-21)."""
     task = info.task
+    # Feldname und Wert; Texte des Nutzers immer mit escape (Schutz vor eingeschleustem HTML)
     fields = [
         ("ID", str(task.id)),
         ("Titel", escape(task.title)),
@@ -373,6 +394,7 @@ def detail_page(info: TaskInfo, success: str | None = None) -> str:
         ("Frist", _due_html(info)),
         ("Status", _status_badge(task.status)),
     ]
+    # Als Definitionsliste: Feldname links, Wert rechts
     rows = "".join(f"<dt>{label}</dt><dd>{value}</dd>" for label, value in fields)
     content = f"""
 {_notice(success, "erfolg")}
@@ -412,6 +434,7 @@ def task_form_values(task: Task) -> dict[str, str]:
         "titel": task.title,
         "beschreibung": task.description,
         "prioritaet": task.priority.value,
+        # Keine Frist = leeres Feld
         "frist": _format_date(task.due) if task.due is not None else "",
     }
 

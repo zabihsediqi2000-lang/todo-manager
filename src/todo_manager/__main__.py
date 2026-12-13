@@ -4,12 +4,15 @@
 Klassen erzeugt und zusammengesteckt.
 """
 
+# Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
 from __future__ import annotations
 
+# Standardbibliothek: os = Umgebungsvariablen (Mail), sys = Ein-/Ausgabe und Exit-Code
 import os
 import sys
 from collections.abc import Sequence
 
+# Die eigenen Bausteine aller Schichten; nur diese Datei kennt sie alle (Composition Root)
 from todo_manager.cli import CommandLineInterface
 from todo_manager.clock import SystemClock
 from todo_manager.mail import MailSettings, SmtpMailer
@@ -39,6 +42,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         # stören fehlende Mail-Einstellungen bei allen anderen Befehlen nicht.
         mailer_factory=lambda: SmtpMailer(MailSettings.from_env(os.environ)),
     )
+    # Befehl ausführen; sys.argv[1:] = alles nach „todo“, z. B. ["liste"]
     return cli.run(sys.argv[1:] if argv is None else argv)
 
 
