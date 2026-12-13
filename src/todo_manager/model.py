@@ -3,6 +3,19 @@
 Enthält die fachlichen Begriffe aus dem Glossar: Aufgabe, Priorität, Status und die
 Sammlung aller Aufgaben, dazu die fachlichen Ausnahmen. Das Modul importiert kein
 anderes Projektmodul (Detailentwurf 1.4).
+
+Warum hier? Alle Regeln über eine Aufgabe (z. B. „Titel 1 bis 100 Zeichen“, „überfällig“)
+stehen an genau einer Stelle. Kommandozeile und Weboberfläche benutzen dieselben Regeln
+und zeigen deshalb dieselben Meldungen (DRY, docs/design/04-entwurfsprinzipien-und-muster.md).
+
+Aufbau dieser Datei:
+    1. Ausnahmen          fachliche Fehler mit deutscher Meldung (NFR-04)
+    2. Datum              Ein- und Ausgabe als TT.MM.JJJJ (REQ-11, #62)
+    3. Aufzählungen       Priorität, Status, Sortierung, Dringlichkeit
+    4. Aufgabe            ``Task`` mit Prüfregeln, ``TaskInfo``, ``TaskOverview``
+    5. Sammlung           ``TaskCollection`` mit ID-Vergabe (REQ-03)
+
+Entstanden am 08.12.2026 (#15, v0.3), erweitert durch CR-01, CR-03, CR-04 und #74.
 """
 
 from __future__ import annotations
@@ -22,6 +35,7 @@ DUE_SOON_DAYS = 3
 # Glossar „Frist“: Ein- und Ausgabe als TT.MM.JJJJ in beiden Oberflächen (REQ-11, REQ-12)
 DATE_FORMAT = "%d.%m.%Y"
 DATE_EXAMPLE = "31.07.2027"
+# Nur ASCII-Ziffern: \d würde auch arabische oder hochgestellte Ziffern annehmen (#74)
 _GERMAN_DATE = re.compile(r"[0-9]{2}\.[0-9]{2}\.[0-9]{4}")
 
 
@@ -37,6 +51,7 @@ class TodoError(Exception):
 
     def __init__(self, message: str) -> None:
         super().__init__(message)
+        # Eigenes Attribut, damit CLI und Web die Meldung ohne str(error) ausgeben können
         self.message = message
 
 
@@ -96,11 +111,14 @@ def parse_date(text: str) -> date:
         ValidationError: Wenn der Text nicht das Format hat oder kein gültiges
             Kalenderdatum ist (z. B. 31.02.2026); die Meldung zeigt ein Beispiel.
     """
+    # Zwei Schritte: Das Muster erzwingt genau TT.MM.JJJJ (strptime allein nähme auch
+    # „1.2.2026“). strptime prüft danach, ob es den Tag wirklich gibt (31.02. → Fehler).
     if _GERMAN_DATE.fullmatch(text.strip()):
         try:
             return datetime.strptime(text.strip(), DATE_FORMAT).date()
         except ValueError:
-            pass
+            pass  # gleiche Meldung wie bei falschem Format, siehe unten
+    # Die Meldung nennt Eingabe, erwartetes Format und ein Beispiel (NFR-04)
     raise ValidationError(
         f"Ungültige Frist „{text}“. Erwartet wird ein gültiges Datum im Format "
         f"TT.MM.JJJJ, z. B. {DATE_EXAMPLE}."
@@ -117,6 +135,7 @@ def _allowed_values(enum_class: type[Enum]) -> str:
 
 def _lookup(enum_class: type[Enum], text: str) -> Enum | None:
     """Sucht ein Element anhand seines Textes ohne Beachtung der Groß-/Kleinschreibung."""
+    # casefold statt lower: vergleicht auch Sonderfälle wie „ß“ richtig (REQ-10, REQ-13)
     wanted = text.strip().casefold()
     for member in enum_class:
         if member.value.casefold() == wanted:
@@ -133,6 +152,7 @@ class Priority(Enum):
 
     def rank(self) -> int:
         """Liefert die Rangfolge für die Sortierung: hoch = 0, mittel = 1, niedrig = 2 (REQ-17)."""
+        # Die Reihenfolge der Definition oben ist die Rangfolge; so gibt es keine zweite Liste
         return list(Priority).index(self)
 
     @classmethod
@@ -235,10 +255,14 @@ class Task:
 
     def __post_init__(self) -> None:
         """Prüft die Invarianten (Detailentwurf 1.3, Notiz am Klassendiagramm)."""
+        # Läuft bei jedem neuen und jedem geänderten Task. Deshalb muss keine andere
+        # Klasse diese Regeln noch einmal prüfen (Information Hiding).
         if self.id < 1:
             raise ValidationError(f"Ungültige ID {self.id}. Eine ID ist mindestens 1.")
         if not self.title.strip():
             raise ValidationError("Der Titel darf nicht leer sein.")
+        # Leerzeichen am Rand werden nicht still entfernt, sondern gemeldet; das Entfernen
+        # machen die Oberflächen vorher bewusst (REQ-02)
         if self.title != self.title.strip():
             raise ValidationError("Der Titel darf nicht mit Leerzeichen beginnen oder enden.")
         if len(self.title) > MAX_TITLE_LENGTH:
@@ -279,6 +303,7 @@ class Task:
             nach der Zahl der Tage bis zur Frist (bald fällig: 1 bis ``DUE_SOON_DAYS``).
         """
         days = self.days_until_due(today)
+        # Erledigte Aufgaben sind nie dringend, auch mit vergangener Frist (AK-10.2)
         if days is None or self.status is Status.DONE:
             return Urgency.NONE
         if days < 0:
@@ -373,11 +398,14 @@ class TaskCollection:
     """
 
     def __init__(self, tasks: Iterable[Task] = (), next_id: int = 1) -> None:
+        # Wörterbuch ID → Aufgabe: Suchen nach ID geht direkt, ohne die Liste zu durchlaufen
         self._tasks: dict[int, Task] = {}
         for task in tasks:
             if task.id in self._tasks:
                 raise ValueError(f"ID {task.id} kommt mehrfach vor.")
             self._tasks[task.id] = task
+        # Schutz gegen eine beschädigte Datei: sonst bekäme eine neue Aufgabe eine ID,
+        # die es schon gibt (REQ-03)
         if next_id < 1 or any(task_id >= next_id for task_id in self._tasks):
             raise ValueError(f"next_id {next_id} muss größer als jede vorhandene ID sein.")
         self._next_id = next_id
@@ -420,6 +448,8 @@ class TaskCollection:
         try:
             return self._tasks[task_id]
         except KeyError:
+            # „from None“ versteckt den technischen KeyError; der Nutzer sieht nur die
+            # deutsche Meldung „Aufgabe mit ID … nicht gefunden.“ (REQ-08)
             raise TaskNotFoundError(task_id) from None
 
     def replace(self, task: Task) -> None:
@@ -428,7 +458,7 @@ class TaskCollection:
         Raises:
             TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
         """
-        self.get(task.id)
+        self.get(task.id)  # wirft TaskNotFoundError, falls es die Aufgabe nicht gibt
         self._tasks[task.id] = task
 
     def remove(self, task_id: int) -> None:
@@ -437,8 +467,8 @@ class TaskCollection:
         Raises:
             TaskNotFoundError: Wenn es keine Aufgabe mit dieser ID gibt (REQ-08).
         """
-        self.get(task_id)
-        del self._tasks[task_id]
+        self.get(task_id)  # wirft TaskNotFoundError, falls es die Aufgabe nicht gibt
+        del self._tasks[task_id]  # _next_id bleibt: die ID wird nie neu vergeben (REQ-03)
 
     def all(self) -> list[Task]:
         """Liefert alle Aufgaben aufsteigend nach ID (REQ-14)."""

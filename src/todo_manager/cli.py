@@ -3,6 +3,19 @@
 Liest Befehle mit ``argparse`` ein (ADR-003), wandelt Texte in Datentypen um, fragt die
 Löschbestätigung ab und gibt Tabellen und Meldungen aus. Geschäftsregeln und Dateizugriff
 liegen nicht hier, sondern im ``TaskService`` (Architektur 3.1).
+
+Warum Kommandozeile? Die Projektaufgabe verlangt eine Kommandozeilenanwendung; ``argparse``
+gehört zu Python und braucht keine Zusatzbibliothek (ADR-003).
+
+Ablauf eines Befehls, z. B. ``todo neu "Einkaufen" -p hoch``:
+    1. ``run`` lässt ``argparse`` den Befehl zerlegen (``_build_parser``).
+    2. ``argparse`` ruft die passende ``_cmd_…``-Methode auf (``set_defaults(handler=…)``).
+    3. Die Methode wandelt Texte in Datentypen um und ruft den ``TaskService`` auf.
+    4. Das Ergebnis wird ausgegeben; fachliche Fehler fängt ``run`` an einer Stelle ab.
+
+Entstanden am 08.12.2026 (#24, v0.3). Später ergänzt: Erinnerung vor der Tabelle
+(CR-03, #68), Befehl ``erinnern`` mit ``--mail`` (CR-04, #72), Prüfungen aus der
+Gesamtdurchsicht (#74).
 """
 
 from __future__ import annotations
@@ -30,9 +43,12 @@ from todo_manager.model import (
 )
 from todo_manager.service import IMailer, TaskService, describe_due_task
 
+# Großgeschrieben, damit überfällige Aufgaben auch ohne Farbe auffallen (REQ-18)
 OVERDUE_MARK = "ÜBERFÄLLIG"
+# Platzhalter für leere Felder, z. B. keine Frist (REQ-21)
 MISSING = "–"
 
+# Erscheint unter „todo -h“, damit man ohne README sofort loslegen kann (NFR-03)
 _EXAMPLES = f"""\
 Beispiele:
   todo neu "Steuer abgeben" -p hoch -f {DATE_EXAMPLE}
@@ -56,6 +72,7 @@ def _parse_id(text: str) -> int:
     try:
         return int(text)
     except ValueError:
+        # argparse würde sonst „invalid int value“ auf Englisch melden (NFR-04)
         raise argparse.ArgumentTypeError(
             f"ungültige ID „{text}“. Erwartet wird eine ganze Zahl, z. B. 3."
         ) from None
@@ -77,6 +94,7 @@ class _Parser(argparse.ArgumentParser):
 
     def __init__(self, *args, **kwargs) -> None:
         kwargs.setdefault("formatter_class", _GermanHelpFormatter)
+        # Eigene Hilfeoption weiter unten, damit der Hilfetext deutsch ist
         kwargs["add_help"] = False
         super().__init__(*args, **kwargs)
         # argparse bietet für die Überschriften keine öffentliche Einstellung
@@ -87,6 +105,7 @@ class _Parser(argparse.ArgumentParser):
     def error(self, message: str):
         """Gibt Aufrufzeile und Fehler auf stderr aus und beendet mit Exit-Code 2."""
         self.print_usage(sys.stderr)
+        # Exit-Code 2 = falsche Befehlssyntax, wie bei argparse üblich (Detailentwurf 1.3)
         self.exit(2, f"{self.prog}: Fehler: {message}\n")
 
 
@@ -131,10 +150,14 @@ class CommandLineInterface:
             with redirect_stdout(self._out), redirect_stderr(self._err):
                 args = parser.parse_args(list(argv))
         except SystemExit as exit_:
+            # argparse beendet bei -h oder Syntaxfehler das Programm. Hier wird das
+            # abgefangen und als Exit-Code zurückgegeben, damit Tests weiterlaufen können.
             return exit_.code if isinstance(exit_.code, int) else 0
         try:
-            args.handler(args)
+            args.handler(args)  # die passende _cmd_…-Methode, siehe _build_parser
         except TodoError as error:
+            # Die einzige Stelle, an der fachliche Fehler ausgegeben werden: Jede Meldung
+            # erscheint gleich, auf Deutsch und ohne technischen Traceback (NFR-04)
             self._print_error(error.message)
             return 1
         return 0
@@ -149,6 +172,9 @@ class CommandLineInterface:
             epilog=_EXAMPLES,
         )
         commands = parser.add_subparsers(title="Befehle", metavar="BEFEHL", required=True)
+
+        # Je Befehl: Name, Hilfetext, Argumente und die Methode, die ihn ausführt.
+        # Die Befehle sind deutsch ohne Umlaute (loeschen), damit sie sich überall tippen lassen.
 
         new = commands.add_parser(
             "neu",
@@ -191,6 +217,7 @@ class CommandLineInterface:
             epilog="Beispiele: todo status 3 erledigt, todo status 3 in Bearbeitung",
         )
         status.add_argument("task_id", metavar="ID", type=_parse_id, help="ID der Aufgabe")
+        # nargs="+": „in Bearbeitung“ darf auch ohne Anführungszeichen eingegeben werden
         status.add_argument(
             "status", metavar="STATUS", nargs="+", help=f"neuer Status: {_values(Status)}"
         )
@@ -262,6 +289,8 @@ class CommandLineInterface:
             metavar="PRIORITÄT",
             help=f"{_values(Priority)}" + ("" if allow_clear_due else " (Standard: mittel)"),
         )
+        # Beim Bearbeiten schließen sich „neue Frist“ und „keine Frist“ gegenseitig aus;
+        # argparse meldet dann selbst einen Fehler
         due = parser.add_mutually_exclusive_group() if allow_clear_due else parser
         due.add_argument(
             "-f", "--frist", dest="due", metavar="TT.MM.JJJJ", help=f"Frist, z. B. {DATE_EXAMPLE}"
@@ -275,6 +304,8 @@ class CommandLineInterface:
 
     def _cmd_new(self, args: argparse.Namespace) -> None:
         """UC-01: Aufgabe anlegen und ihre ID ausgeben (REQ-04)."""
+        # Texte aus der Eingabe in Datentypen umwandeln; ungültige Werte werfen
+        # ValidationError, bevor irgendetwas gespeichert wird
         task = self._service.create_task(
             args.title,
             args.description if args.description is not None else "",
@@ -285,6 +316,7 @@ class CommandLineInterface:
 
     def _cmd_edit(self, args: argparse.Namespace) -> None:
         """UC-02: nur die angegebenen Felder ändern (REQ-07)."""
+        # „todo bearbeiten 3“ ohne Option würde nichts tun; lieber ein Hinweis mit Beispiel
         if (
             all(value is None for value in (args.title, args.description, args.priority, args.due))
             and not args.clear_due
@@ -305,6 +337,8 @@ class CommandLineInterface:
 
     def _cmd_delete(self, args: argparse.Namespace) -> None:
         """UC-03: Titel zeigen, Bestätigung abfragen, nur bei „j“ löschen (REQ-09)."""
+        # Erst die Aufgabe holen: So kommt „nicht gefunden“ vor der Frage, und die Frage
+        # nennt den Titel, damit man nicht versehentlich die falsche Aufgabe löscht
         task = self._service.get_task(args.task_id)
         try:
             answer = self._input(f"Aufgabe {task.id} „{task.title}“ wirklich löschen? (j/n) ")
@@ -314,6 +348,7 @@ class CommandLineInterface:
             self._print("")
             answer = ""
         # Windows PowerShell setzt beim Weiterleiten („"j" | todo loeschen 3“) ein BOM davor
+        # Nur genau „j“ löscht; alles andere (auch Enter) bricht ab – sicherer Standard
         if answer.strip().lstrip("﻿") != "j":
             self._print("Löschen abgebrochen.")
             return
@@ -337,6 +372,8 @@ class CommandLineInterface:
             self._print(self._reminder_line(overview))
         if items:
             self._print(self._format_table(items))
+        # Zwei verschiedene Meldungen, damit klar ist, ob die Liste leer ist oder nur
+        # der Filter nichts findet (REQ-15, AK-07.2)
         elif status is None and priority is None:
             self._print("Keine Aufgaben vorhanden.")
         else:
@@ -405,10 +442,11 @@ class CommandLineInterface:
             ]
             for info in items
         ]
+        # Jede Spalte so breit wie ihr längster Eintrag, damit die Tabelle gerade steht
         widths = [max(len(row[i]) for row in [header, *rows]) for i in range(len(header))]
 
         def line(cells: list[str]) -> str:
-            first = cells[0].rjust(widths[0])
+            first = cells[0].rjust(widths[0])  # Zahlen (ID) rechtsbündig, Text linksbündig
             rest = [cell.ljust(width) for cell, width in zip(cells[1:], widths[1:], strict=True)]
             return " | ".join([first, *rest]).rstrip()
 

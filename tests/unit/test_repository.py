@@ -2,6 +2,11 @@
 
 Die Tests mit ``tmp_path`` arbeiten mit echten Dateien in einem temporären Ordner;
 die echte Datendatei des Nutzers wird nie berührt.
+
+Teststufe: Unit-Test (Testkonzept 1.2). Schwerpunkt NFR-02: Eine beschädigte oder
+halb geschriebene Datei darf nie Daten kosten.
+
+Entstanden am 08.12.2026 (#18 und Review #20, v0.3).
 """
 
 import json

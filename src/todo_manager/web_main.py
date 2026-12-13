@@ -21,6 +21,7 @@ MAX_PORT = 65535
 
 def _port(text: str) -> int:
     """Prüft die Portangabe; 0 wählt einen freien Port."""
+    # isascii verhindert, dass Zeichen wie „²“ als Ziffer durchgehen (Review #74)
     if text.isascii() and text.isdigit() and int(text) <= MAX_PORT:
         return int(text)
     raise argparse.ArgumentTypeError(
@@ -48,10 +49,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    # Dieselben Bausteine wie in __main__.py, nur mit der Weboberfläche statt der
+    # Kommandozeile davor (CR-02). Beide Oberflächen benutzen dieselbe Datendatei.
     service = TaskService(JsonTaskRepository(default_data_path()), SystemClock())
     try:
         server = make_server(WebInterface(service), args.port)
     except OSError:
+        # Port schon belegt: meist läuft todo-web bereits (#45, #84)
         other = 8002 if args.port == 8001 else 8001
         print(
             f"Port {args.port} ist belegt. Läuft todo-web schon? Dann einfach "
@@ -64,15 +68,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"To-do-Manager läuft unter {url}")
     print("Beenden mit Strg+C.")
     if not args.kein_browser:
-        webbrowser.open(url)
+        webbrowser.open(url)  # AK-13.1: Browser öffnet sich von selbst
     try:
-        server.serve_forever()
+        server.serve_forever()  # wartet auf Anfragen, bis Strg+C gedrückt wird
     except KeyboardInterrupt:
-        print("Beendet.")
+        print("Beendet.")  # M-06: sauberes Ende statt englischer Fehlermeldung
     finally:
-        server.server_close()
+        server.server_close()  # Port sofort wieder freigeben
     return 0
 
 
 if __name__ == "__main__":
+    # Nur beim Start als Programm; der Exit-Code geht an die Shell
     sys.exit(main())

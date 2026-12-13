@@ -1,7 +1,15 @@
 /* Design der Weboberfläche (CR-02): ruhige Flächen, klare Typografie, Farben nur mit Bedeutung.
    Hell- und Dunkelmodus folgen der Einstellung des Betriebssystems.
    Farbsprache seit CR-03: Rot = fällig, Gelb = bald fällig, Grün = erledigt.
-   Prioritäten nutzen deshalb Lila, Blau und Grau, damit „hoch“ nicht wie „fällig“ aussieht. */
+   Prioritäten nutzen deshalb Lila, Blau und Grau, damit „hoch“ nicht wie „fällig“ aussieht.
+
+   Aufbau: Farben als Variablen (:root, Dunkelmodus) → Seitengerüst → Karten und Formulare
+   → Knöpfe und Hinweise → Tabelle → Überblick und Erinnerung → schmale Bildschirme.
+   Die Klassennamen sind deutsch, wie in web_views.py, damit man sie dort leicht wiederfindet.
+
+   Entstanden am 08.12.2026 (#26, v0.3); Farben, Haken und Kacheln seit CR-03 (#68). */
+
+/* Alle Farben an einer Stelle: Der Dunkelmodus muss nur diese Variablen neu setzen. */
 
 :root {
   --hintergrund: #f4f5f9;
@@ -417,6 +425,7 @@ tr.bald .kreis { border-color: var(--warnung); }
   20%, 40% { transform: rotate(-14deg); }
 }
 
+/* Wer im Betriebssystem „weniger Bewegung“ eingestellt hat, bekommt keine wackelnde Glocke */
 @media (prefers-reduced-motion: reduce) {
   .glocke { animation: none; }
 }
@@ -435,6 +444,7 @@ tr.bald .kreis { border-color: var(--warnung); }
 .details dt { color: var(--text-leise); font-weight: 600; }
 .details dd { margin: 0; white-space: pre-wrap; }
 
+/* Nur für Screenreader sichtbar, z. B. die Spaltenüberschrift „Aktionen“ (Barrierefreiheit) */
 .unsichtbar {
   position: absolute;
   width: 1px;

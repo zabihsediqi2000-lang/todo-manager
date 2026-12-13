@@ -2,6 +2,10 @@
 
 Die Umgebungsvariable ``TODO_MANAGER_FILE`` lenkt die Datendatei in einen temporären
 Ordner; die echte Datei des Nutzers wird nie berührt.
+
+Teststufe: Systemtest über alle Schichten (Testkonzept 1.2).
+
+Entstanden am 08.12.2026 (#24, v0.3).
 """
 
 import json

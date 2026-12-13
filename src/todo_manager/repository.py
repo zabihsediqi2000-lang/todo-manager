@@ -3,6 +3,16 @@
 Format: ``docs/design/03-datenmodell.md``. Geschrieben wird atomar (ADR-002,
 Sequenzdiagramm 2.4): erst eine temporäre Datei im selben Ordner, dann ``os.replace``.
 Das Modul erfüllt ``ITaskRepository`` strukturell und importiert ``service.py`` nicht.
+
+Warum eine JSON-Datei? Keine Datenbank nötig, die Datei ist lesbar und läuft unter Windows
+und Linux gleich (ADR-002, NFR-08). Wichtigstes Ziel ist NFR-02: Auch wenn beim Speichern
+der Strom ausfällt, gehen keine Aufgaben verloren, und eine beschädigte Datei wird nie
+überschrieben.
+
+Aufbau: ``default_data_path`` (wo liegt die Datei?) → ``JsonTaskRepository.load``
+(lesen und streng prüfen) → ``save`` (atomar schreiben) → Hilfsfunktionen zum Umwandeln.
+
+Entstanden am 08.12.2026 (#18, v0.3); Fehler #36 („true“ als Zahl) behoben.
 """
 
 from __future__ import annotations
@@ -25,7 +35,9 @@ from todo_manager.model import (
     ValidationError,
 )
 
+# Steht in jeder Datei; ändert sich das Format später, erkennt das Programm alte Dateien
 FORMAT_VERSION = 1
+# Eigener Speicherort, z. B. für Tests und Vorführungen, ohne die echte Liste zu berühren
 ENV_DATA_FILE = "TODO_MANAGER_FILE"
 
 _TASK_FIELDS = {"id", "title", "description", "priority", "due", "status"}
@@ -70,6 +82,7 @@ class JsonTaskRepository:
             StorageError: Wenn die Datei nicht lesbar ist oder nicht dem Datenmodell
                 entspricht. Die Datei bleibt dann unverändert (NFR-02, NFR-04).
         """
+        # Beim allerersten Start gibt es noch keine Datei: leere Liste statt Fehler
         if not self._path.exists():
             return TaskCollection()
         try:
@@ -80,7 +93,7 @@ class JsonTaskRepository:
                 f"Datendatei {self._path} kann nicht gelesen werden "
                 f"(Systemmeldung: {error.strerror or error}).",
             ) from error
-        except UnicodeDecodeError as error:
+        except UnicodeDecodeError as error:  # z. B. eine Binärdatei unter dem Namen
             raise self._broken("kein gültiger UTF-8-Text") from error
         try:
             return self._collection_from_json(text)
@@ -106,6 +119,7 @@ class JsonTaskRepository:
             StorageError: Wenn nicht geschrieben werden kann; die bisherige Datei bleibt
                 dann unverändert (NFR-02).
         """
+        # Aufbau wie im Datenmodell 3.2 festgelegt
         content = {
             "version": FORMAT_VERSION,
             "next_id": collection.next_id(),
@@ -119,13 +133,19 @@ class JsonTaskRepository:
             handle, temp_name = tempfile.mkstemp(
                 dir=self._path.parent, prefix=f".{self._path.name}.", suffix=".tmp"
             )
+            # newline="\n": gleiche Datei unter Windows und Linux (NFR-08);
+            # ensure_ascii=False: Umlaute bleiben lesbar statt \u00fc
             with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as file:
                 json.dump(content, file, ensure_ascii=False, indent=2)
                 file.write("\n")
                 file.flush()
-                os.fsync(file.fileno())
+                os.fsync(file.fileno())  # wirklich auf die Platte schreiben, nicht nur puffern
+            # Erst jetzt die alte Datei in einem Schritt ersetzen. Bricht das Programm
+            # vorher ab, bleibt die alte Datei vollständig erhalten (NFR-02; Test
+            # test_abort_while_saving_keeps_old_file_nfr_02).
             os.replace(temp_name, self._path)
         except OSError as error:
+            # Aufräumen: keine halbe Zwischendatei liegen lassen
             if temp_name is not None:
                 Path(temp_name).unlink(missing_ok=True)
             raise StorageError(
@@ -144,6 +164,8 @@ class JsonTaskRepository:
             raise _FormatError(
                 f"kein gültiges JSON in Zeile {error.lineno}, Spalte {error.colno}"
             ) from error
+        # Jede Ebene wird geprüft, bevor sie benutzt wird. So entsteht bei einer
+        # beschädigten Datei eine verständliche Meldung statt eines Absturzes (NFR-04).
         if not isinstance(data, dict):
             raise _FormatError("oberste Ebene ist kein Objekt")
         version = _require(data, "version", int)
@@ -174,6 +196,7 @@ class JsonTaskRepository:
         """
         if not isinstance(data, dict):
             raise _FormatError("Eintrag in „tasks“ ist kein Objekt")
+        # Genau diese Felder, nicht mehr und nicht weniger: Tippfehler in der Datei fallen auf
         if set(data) != _TASK_FIELDS:
             raise _FormatError(
                 f"Aufgabe hat die Felder {sorted(data)}, erwartet {sorted(_TASK_FIELDS)}"
@@ -189,6 +212,7 @@ class JsonTaskRepository:
                 status=_enum_value(Status, data, "status"),
             )
         except (_FormatError, ValidationError) as error:
+            # Die Meldung nennt die betroffene Aufgabe, damit man sie in der Datei findet (NFR-04)
             detail = error.message if isinstance(error, ValidationError) else str(error)
             raise _FormatError(f"Aufgabe {task_id}: {detail.rstrip('.')}") from error
 
@@ -198,6 +222,8 @@ def _require(data: dict[str, Any], key: str, expected: type) -> Any:
     if key not in data:
         raise _FormatError(f"Feld „{key}“ fehlt")
     value = data[key]
+    # In Python ist True gleich 1. Ohne diese Prüfung würde "version": true als Version 1
+    # durchgehen (Fehler #36, gefunden im Code-Review #20).
     if not isinstance(value, expected) or (expected is int and isinstance(value, bool)):
         raise _FormatError(f"Feld „{key}“ hat den falschen Typ")
     return value
@@ -221,6 +247,7 @@ def _due_date(value: Any) -> date | None:
     """Liest eine Frist im Format JJJJ-MM-TT oder ``null`` (Datenmodell 3.2)."""
     if value is None:
         return None
+    # In der Datei steht das Datum international (JJJJ-MM-TT), angezeigt wird TT.MM.JJJJ
     if not isinstance(value, str) or not _ISO_DATE.fullmatch(value):
         raise _FormatError(f"Frist „{value}“ hat nicht das Format JJJJ-MM-TT")
     try:

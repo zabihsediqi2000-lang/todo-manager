@@ -4,6 +4,16 @@ Jede Funktion erzeugt eine vollständige HTML-Seite als Text. Alle Werte, die vo
 Nutzer stammen (Titel, Beschreibung, Eingaben), werden mit ``html.escape`` maskiert,
 damit eingegebener HTML-Code nie ausgeführt wird. Die Seiten brauchen kein JavaScript;
 die Datei ``erinnerung.js`` ergänzt nur die Systembenachrichtigung (ADR-007).
+
+Warum getrennt von ``web.py``? ``web.py`` entscheidet, *welche* Seite kommt; dieses Modul
+entscheidet nur, *wie* sie aussieht. So lässt sich das Aussehen ändern, ohne die Abläufe
+anzufassen (Trennung der Zuständigkeiten).
+
+Warum HTML als Text statt einer Vorlagen-Bibliothek (z. B. Jinja2)? Keine Zusatzbibliothek
+nötig (ADR-006). Die Sicherheit kommt von ``escape`` an jeder Stelle mit Nutzereingaben.
+
+Entstanden am 08.12.2026 (#26, v0.3). Später ergänzt: Frist als Textfeld TT.MM.JJJJ statt
+Datumsfeld des Browsers (#62), Farben, Haken, Kennzahlen und Erinnerung (CR-03, #68).
 """
 
 from __future__ import annotations
@@ -27,6 +37,7 @@ from todo_manager.model import (
 )
 from todo_manager.model import format_date as _format_date
 
+# Dieselben Zeichen wie in der Kommandozeile, damit beide Oberflächen gleich wirken
 MISSING = "–"
 OVERDUE_MARK = "ÜBERFÄLLIG"
 
@@ -83,6 +94,7 @@ def page(title: str, content: str) -> str:
     Das Skript ist auf jeder Seite eingebunden, damit die Benachrichtigung auch kommt,
     während man eine Aufgabe bearbeitet. ``defer`` lädt es, ohne die Seite aufzuhalten.
     """
+    # lang="de" sorgt dafür, dass Screenreader deutsch vorlesen; viewport für Handys
     return f"""<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -166,6 +178,9 @@ def reminder_text(overview: TaskOverview) -> str:
 
 def _task_fields(values: Mapping[str, str]) -> str:
     """Eingabefelder für Titel, Beschreibung, Priorität und Frist."""
+    # Dieselben Grenzen wie im Modell (maxlength), damit der Browser schon beim Tippen
+    # bremst. Geprüft wird trotzdem im Modell, denn Browser-Prüfungen lassen sich umgehen.
+    # Die Frist ist ein Textfeld, kein Datumsfeld: siehe parse_due in web.py (#62).
     priorities = _options(((p.value, p.value) for p in Priority), values.get("prioritaet", ""))
     description = escape(values.get("beschreibung", ""))
     return f"""
@@ -207,6 +222,8 @@ def list_page(
         success: Erfolgsmeldung, z. B. „Aufgabe 3 angelegt.“
         error: Fehlermeldung, z. B. zu einem ungültigen Titel.
     """
+    # Die Seite besteht aus vier Teilen: Meldung, Überblick (Kennzahlen), Formular
+    # „Neue Aufgabe“ und die Liste mit Filtern. Jeder Teil wird einzeln gebaut.
     status_filter = filters.get("status", "")
     priority_filter = filters.get("prioritaet", "")
     sort = filters.get("sortieren", "")
@@ -239,6 +256,7 @@ def list_page(
   </form>"""
 
     if items:
+        # Aktive Filter merken, damit man nach „Setzen“ wieder dieselbe Ansicht sieht
         back = {k: v for k, v in filters.items() if v}
         rows = "".join(_list_row(info, back) for info in items)
         listing = f"""
@@ -320,6 +338,7 @@ def _list_row(info: TaskInfo, back: Mapping[str, str]) -> str:
         f'<input type="hidden" name="zurueck_{escape(k)}" value="{escape(v)}">'
         for k, v in back.items()
     )
+    # Zeilenfarbe: erledigt = grau mit Haken, sonst rot/gelb nach Dringlichkeit (CR-03)
     css_class = "erledigt" if task.status is Status.DONE else _URGENCY_CLASS[info.urgency]
     row_class = f' class="{css_class}"' if css_class else ""
     title_link = f'{_check_mark(task.status)}<a href="/aufgaben/{task.id}">{escape(task.title)}</a>'
@@ -399,6 +418,8 @@ def task_form_values(task: Task) -> dict[str, str]:
 
 def delete_page(task: Task) -> str:
     """Rückfrage vor dem Löschen mit Titel der Aufgabe (UC-03, REQ-09)."""
+    # Eigene Bestätigungsseite statt eines JavaScript-Dialogs: funktioniert ohne Skript
+    # und entspricht der Rückfrage „(j/n)“ der Kommandozeile
     content = f"""
 <section class="karte schmal">
   <h1>Aufgabe löschen?</h1>
@@ -425,5 +446,6 @@ def error_page(title: str, message: str) -> str:
 
 def list_url(filters: Mapping[str, str], **message: str) -> str:
     """Adresse der Liste mit den gegebenen Filtern und optionaler Meldung."""
+    # urlencode maskiert Sonderzeichen, damit „in Bearbeitung“ als Adresse gültig bleibt
     params = {k: v for k, v in filters.items() if v} | message
     return "/" + (f"?{urlencode(params)}" if params else "")

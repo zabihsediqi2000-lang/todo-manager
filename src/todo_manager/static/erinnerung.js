@@ -3,7 +3,17 @@
 // Die Datei ist eine reine Ergänzung: Ohne sie funktioniert die Weboberfläche vollständig.
 // Welche Aufgaben fällig sind, entscheidet der Server (/erinnerungen); hier wird nur
 // angezeigt und gemerkt, woran heute schon erinnert wurde.
+//
+// Ablauf: Beim Laden der Seite und danach alle 15 Minuten fragt pruefen() den Server nach
+// den fälligen Aufgaben. Für jede Aufgabe, an die heute noch nicht erinnert wurde, zeigt
+// der Browser eine Windows-Benachrichtigung. Grenze: Das klappt nur, solange ein Tab mit
+// der Seite offen ist (Einschränkung im Testbericht).
+//
+// Warum JavaScript? Nur der Browser darf Systembenachrichtigungen zeigen; der Python-Server
+// kann das nicht (ADR-007). Entstanden am 10.12.2026 (#68, CR-03).
 "use strict";
+
+// Alles in einer sofort ausgeführten Funktion, damit keine Namen global sichtbar werden
 
 (() => {
   const PRUEF_ABSTAND_MS = 15 * 60 * 1000; // alle 15 Minuten (REQ-26)
@@ -16,6 +26,8 @@
   const knopf = document.getElementById("erinnerung-aktivieren");
   const zustand = document.getElementById("erinnerung-zustand");
 
+  // Zeigt entweder den Knopf „Erinnerungen aktivieren“ oder den aktuellen Zustand.
+  // Der Browser fragt nur nach einem Klick um Erlaubnis, nie ungefragt beim Laden.
   function zeigeZustand() {
     if (!knopf || !zustand) {
       return;
@@ -29,7 +41,7 @@
           "Du kannst sie in den Website-Einstellungen des Browsers erlauben.";
   }
 
-  // Merkt pro Tag, für welche Aufgaben schon eine Benachrichtigung kam (höchstens einmal).
+  // Merkt pro Tag, für welche Aufgaben schon eine Benachrichtigung kam (höchstens einmal, AK-15.4).
   function gemeldeteIds(datum) {
     try {
       return new Set(JSON.parse(localStorage.getItem(SPEICHER_PRAEFIX + datum) || "[]"));
@@ -52,6 +64,7 @@
     }
   }
 
+  // Holt die fälligen Aufgaben vom Server und meldet die noch nicht gemeldeten.
   async function pruefen() {
     if (Notification.permission !== "granted") {
       return;
@@ -74,8 +87,9 @@
       // Titel nur als Text: eine Benachrichtigung führt kein HTML aus
       const meldung = new Notification(`To-do-Manager: ${aufgabe.art}`, {
         body: `${aufgabe.titel} (Frist ${aufgabe.frist})`,
-        tag: `todo-${aufgabe.id}`,
+        tag: `todo-${aufgabe.id}`, // gleiche Aufgabe ersetzt ihre alte Meldung statt sie zu doppeln
       });
+      // Klick auf die Meldung öffnet direkt die Aufgabe
       meldung.onclick = () => {
         window.focus();
         window.location.href = `/aufgaben/${aufgabe.id}`;

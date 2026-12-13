@@ -5,6 +5,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+### Geändert
+
+- Code ausführlicher kommentiert, damit er sich ohne Vorwissen nachvollziehen lässt (#93): Jede Datei (Python, JavaScript, CSS, Tests) beginnt mit Aufgabe, Begründung, Aufbau und Entstehung (Datum und Issue); nicht offensichtliche Stellen erklären das Warum mit Verweis auf REQ, AK, NFR, ADR oder Issue (CS-12). Keine Verhaltensänderung.
+
 ## [0.9.0] – 2026-12-13
 
 Meilenstein: **Tests, Akzeptanztests und Testbericht**; außerdem CR-03 und CR-04.

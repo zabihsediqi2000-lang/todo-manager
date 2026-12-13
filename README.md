@@ -22,9 +22,11 @@ Ein kleiner To-do-Manager zum Organisieren von Aufgaben mit Prioritäten, Friste
 | `docs/ki-nutzung.md` | Offenlegung der KI-Nutzung |
 | `docs/coding-standard.md` | Coding-Standard (geprüft mit ruff) |
 | `pyproject.toml` | Projekt- und Werkzeugkonfiguration |
-| `src/todo_manager/` | Quellcode (Python) |
+| `src/todo_manager/` | Quellcode (Python). Einstieg zum Lesen: `__init__.py` erklärt, welche Datei wofür zuständig ist |
 | `tests/` | Automatisierte Tests |
 | `CHANGELOG.md` | Änderungen je Release |
+
+**Den Code nachvollziehen:** Jede Datei beginnt mit einem Kopfkommentar: Aufgabe in der Architektur, Begründung der wichtigsten Entscheidungen, Aufbau der Datei und wann sie in welchem Issue entstanden ist. Kommentare im Code nennen die Anforderung, das Akzeptanzkriterium, die Entscheidung (ADR) oder das Issue, aus dem eine Stelle stammt (Coding-Standard CS-12). Die ganze Entstehung Schritt für Schritt zeigen die [Issues](https://github.com/zabihsediqi2000-lang/todo-manager/issues?q=is%3Aissue), [Pull Requests](https://github.com/zabihsediqi2000-lang/todo-manager/pulls?q=is%3Apr) und das CHANGELOG.
 
 ## Installation
 

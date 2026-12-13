@@ -2,6 +2,10 @@
 
 Statt einer echten Verbindung bekommt ``SmtpMailer`` eine nachgebaute SMTP-Klasse, die
 nur aufschreibt, was aufgerufen wurde. Kein Test sendet eine echte E-Mail.
+
+Teststufe: Unit-Test (Testkonzept 1.2).
+
+Entstanden am 10.12.2026 (#72, CR-04); Tests für die verständlicheren Meldungen aus #84.
 """
 
 import smtplib

@@ -1,6 +1,11 @@
 """Test-Doubles (Attrappen) für ITaskRepository, IClock und IMailer (ADR-004, CR-04).
 
 Sie liegen nur in ``tests/`` und gehören nicht zum ausgelieferten Programm.
+
+Warum? So prüfen die Tests die Geschäftslogik schnell und ohne Nebenwirkungen: keine
+echte Datei, ein festes Datum, kein echter Mailversand.
+
+Entstanden am 08.12.2026 (#18, v0.3); ``FakeMailer`` seit CR-04 (#72).
 """
 
 from datetime import date

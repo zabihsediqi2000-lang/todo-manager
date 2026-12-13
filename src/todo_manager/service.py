@@ -5,6 +5,16 @@ Domänenmodell und speichert sie sofort wieder (REQ-19). Repository, Uhr und Mai
 kennt er nur über die Schnittstellen ``ITaskRepository``, ``IClock`` und ``IMailer``
 (ADR-004). Deshalb importiert dieses Modul weder ``repository.py`` noch ``clock.py`` noch
 ``mail.py`` (Detailentwurf 1.4).
+
+Warum so? Der Service ist das Herz des Programms. Er weiß, *was* bei „Aufgabe anlegen“
+passiert, aber nicht, *wo* gespeichert wird oder *wie* etwas angezeigt wird. Deshalb
+benutzen Kommandozeile und Weboberfläche denselben Service, und die Tests können ihn mit
+Attrappen (``tests/doubles.py``) prüfen, ohne echte Datei, Uhr oder Mailserver.
+
+Aufbau: Schnittstellen (Protocols) → Text der Erinnerung → Sortierregeln → ``TaskService``
+mit einer Methode je Anwendungsfall (Use Case aus ``docs/requirements/04-use-cases.md``).
+
+Entstanden am 08.12.2026 (#22, v0.3), erweitert durch CR-03 (Übersicht) und CR-04 (Mail).
 """
 
 from __future__ import annotations
@@ -29,6 +39,8 @@ from todo_manager.model import (
 # --- Schnittstellen (ADR-004) ---------------------------------------------------------
 
 
+# Protocol = „Vertrag“: Jede Klasse mit diesen Methoden passt, ohne davon zu erben. So
+# muss repository.py nichts von service.py wissen (Abhängigkeit zeigt nur nach unten).
 class ITaskRepository(Protocol):
     """Lädt und speichert alle Aufgaben (Muster „Repository“, Entwurf 4.1)."""
 
@@ -95,6 +107,7 @@ def _by_id(task: Task) -> tuple[Any, ...]:
 
 def _by_due(task: Task) -> tuple[Any, ...]:
     """Frist aufsteigend, Aufgaben ohne Frist am Ende, bei Gleichstand nach ID."""
+    # False sortiert vor True: Aufgaben mit Frist (due is None == False) kommen zuerst
     return (task.due is None, task.due, task.id)
 
 
@@ -103,6 +116,8 @@ def _by_priority(task: Task) -> tuple[Any, ...]:
     return (task.priority.rank(), task.id)
 
 
+# Tabelle statt if/elif: Ein neues Sortierkriterium braucht nur eine neue Zeile hier
+# (Strategy in funktionaler Form, Entwurf 4.3)
 _SORT_KEYS: dict[SortKey | None, Callable[[Task], tuple[Any, ...]]] = {
     None: _by_id,
     SortKey.DUE: _by_due,
@@ -126,6 +141,8 @@ class TaskService:
     """
 
     def __init__(self, repository: ITaskRepository, clock: IClock) -> None:
+        # Bekommt seine Helfer von außen (Dependency Injection, ADR-004), statt sie selbst
+        # zu erzeugen. Welche echten Klassen dahinterstecken, entscheidet __main__.py.
         self._repository = repository
         self._clock = clock
 
@@ -152,8 +169,9 @@ class TaskService:
                 gespeichert.
             StorageError: Wenn Laden oder Speichern scheitert.
         """
+        # Ablauf wie im Sequenzdiagramm 2.1: laden → neue Aufgabe bauen → speichern
         collection = self._repository.load()
-        task = Task(
+        task = Task(  # der Konstruktor prüft Titel und Beschreibung (Invarianten)
             id=collection.issue_id(),
             title=title.strip(),
             description=description,
@@ -162,6 +180,7 @@ class TaskService:
             status=Status.OPEN,
         )
         collection.add(task)
+        # Sofort speichern (REQ-19): Es gibt keinen „Speichern“-Knopf, der vergessen werden kann
         self._repository.save(collection)
         return task
 
@@ -214,6 +233,8 @@ class TaskService:
         """
         if due is not None and clear_due:
             raise ValueError("due und clear_due schließen sich aus.")
+        # Nur die angegebenen Felder kommen in „changes“; alles andere bleibt, wie es war
+        # (REQ-07, AK-02.1)
         changes: dict[str, Any] = {}
         if title is not None:
             changes["title"] = title.strip()
@@ -269,6 +290,7 @@ class TaskService:
         Raises:
             StorageError: Wenn das Laden scheitert.
         """
+        # Erst filtern, dann sortieren (REQ-17); beide Filter müssen zugleich passen (UND)
         tasks = [
             task
             for task in self._repository.load().all()
@@ -276,6 +298,7 @@ class TaskService:
             and (priority is None or task.priority is priority)
         ]
         tasks.sort(key=_SORT_KEYS[sort_by])
+        # Das Datum einmal holen, damit alle Zeilen für denselben Tag berechnet werden
         today = self._clock.today()
         return [TaskInfo.of(task, today) for task in tasks]
 
@@ -291,6 +314,7 @@ class TaskService:
         """
         today = self._clock.today()
         infos = [TaskInfo.of(task, today) for task in self._repository.load().all()]
+        # Ein Durchlauf zählt alle Stufen (überfällig, heute, bald) für die Kacheln (REQ-24)
         counts = {urgency: 0 for urgency in Urgency}
         for info in infos:
             counts[info.urgency] += 1
@@ -322,6 +346,7 @@ class TaskService:
             MailError: Wenn das Senden scheitert (REQ-28).
         """
         overview = self.get_overview()
+        # Nichts fällig → keine E-Mail, damit niemand leere Erinnerungen bekommt (AK-16.2)
         if overview.due:
             mailer.send(*reminder_mail(overview))
         return overview
@@ -331,6 +356,8 @@ class TaskService:
     def _change(self, task_id: int, changes: dict[str, Any]) -> Task:
         """Lädt eine Aufgabe, ändert Felder, prüft dabei die Invarianten und speichert."""
         collection = self._repository.load()
+        # replace erzeugt eine neue, geänderte Aufgabe und prüft dabei alle Regeln erneut.
+        # Ist etwas ungültig, fliegt hier eine Ausnahme und es wird nichts gespeichert.
         task = dataclasses.replace(collection.get(task_id), **changes)
         collection.replace(task)
         self._repository.save(collection)
