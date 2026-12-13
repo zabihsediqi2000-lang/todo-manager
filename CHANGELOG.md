@@ -11,6 +11,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Reflexion `docs/reflexion.md` (Stand 09.12.2026): was gut lief, was ich anders machen würde, Erfahrung mit KI, hilfreichste Artefakte; Ergänzung um den Benutzbarkeitstest folgt (#60)
 
 ### Geändert
+- Benutzbarkeitstest Durchgang 2 (13.12.2026) mit drei neuen Personen: alle drei richtig in 0:10, 0:26 und 0:12; NFR-03 für die Weboberfläche erfüllt (#86)
 - Manueller Test M-07 (Systembenachrichtigung) bestanden und eingetragen (#76)
 - Manueller Test M-09 (echte E-Mail) als nicht durchgeführt dokumentiert (#80)
 - Reflexion auf Stand 11.12.2026: Zahl der Tests, Absatz zum vertauschten Datum (#78)

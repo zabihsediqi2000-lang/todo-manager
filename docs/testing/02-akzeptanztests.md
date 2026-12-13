@@ -156,4 +156,16 @@ Durchgeführt am 09.12.2026 vom Projektverantwortlichen mit drei Personen aus se
 
 **Ergebnis Durchgang 1 (09.12.2026): NFR-03 nicht erfüllt.** Alle drei Personen waren deutlich unter 2:00, aber P3 hat die Aufgabe nicht richtig erledigt. Ursache war das Datumsfeld des Browsers (`type=date`): Sein Format hängt von der Spracheinstellung des Browsers ab, und ein gewohnt eingetipptes Datum wurde ohne Warnung zu einem anderen, gültigen Datum. Schon P1 hatte an derselben Stelle gezögert. Außerdem ist P2 nur eingeschränkt aussagekräftig, weil P2 bei P1 zugeschaut hatte.
 
-**Folge:** Fehler [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) angelegt und behoben. Die Frist ist jetzt ein Textfeld mit der Beschriftung „Frist (TT.MM.JJJJ)“ und dem Beispiel „z. B. 31.07.2027“, wie in der Kommandozeile. Ein ungültiges Datum wird mit Fehlermeldung abgelehnt (AK-05.2). Ein **zweiter Durchgang** mit drei neuen Personen, die das Programm nicht kennen und nicht zuschauen, steht noch aus.
+**Folge:** Fehler [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) angelegt und behoben. Die Frist ist jetzt ein Textfeld mit der Beschriftung „Frist (TT.MM.JJJJ)“ und dem Beispiel „z. B. 31.07.2027“, wie in der Kommandozeile. Ein ungültiges Datum wird mit Fehlermeldung abgelehnt (AK-05.2). Ein **zweiter Durchgang** mit drei neuen Personen, die das Programm nicht kennen und nicht zuschauen, folgte am 13.12.2026.
+
+**Durchgang 2 (13.12.2026, [#86](https://github.com/zabihsediqi2000-lang/todo-manager/issues/86))**
+
+| Person (anonym) | Vorkenntnis | Oberfläche | Zeit | Erfolgreich? | Beobachtungen |
+|---|---|---|---|---|---|
+| P1 | nutzt den Computer oft; Programm vorher nicht gesehen | Browser | 0:10 | ja | keine Auffälligkeiten notiert |
+| P2 | nutzt den Computer, aber nicht viel; Programm vorher nicht gesehen | Browser | 0:26 | ja | hat sich vor dem Ausfüllen alles genau angesehen |
+| P3 | nutzt den Computer (Umfang nicht genauer angegeben); Programm vorher nicht gesehen | Browser | 0:12 | ja | hat alles schnell erledigt |
+
+Durchgeführt vom Projektverantwortlichen mit drei **neuen** Personen, die nicht bei den anderen zugeschaut haben, im Chrome des Entwicklungsrechners (Sprache Englisch, wie in Durchgang 1). Jede Person hatte eine eigene, leere Testdatei (vorbereitet von der KI, je ein `todo-web` auf Port 8101 bis 8103). Zeiten mit der Stoppuhr gemessen; die KI hat danach in allen drei Datendateien geprüft, dass Titel „Zahnarzt anrufen“, Priorität `hoch` und Frist `2027-01-15` gespeichert sind.
+
+**Ergebnis Durchgang 2: NFR-03 für die Weboberfläche erfüllt.** Alle drei Personen haben die Aufgabe richtig und weit unter 2:00 angelegt; auch die Frist wurde diesmal von allen richtig eingegeben. Die Behebung von #62 hat damit gewirkt. Den Kommandozeilen-Teil von NFR-03 (nur mit `--help`) hat keine Testperson ausprobiert (Schritt 5 ist optional); er ist nur durch automatisierte Tests der Hilfe-Ausgabe belegt (`test_help_*_nfr_03`).
