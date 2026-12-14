@@ -7,7 +7,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | Merkmal | Wert |
 |---|---|
 | Datum | 14.12.2026 |
-| Stand | Pull Request zu CR-05 (#110) auf Basis von `main` `e186458` (Stand des Tags `v1.0`). CR-05 entfernt die Erinnerung per E-Mail aus CR-04 und den Befehl `todo erinnern`. Das übrige Verhalten des Programms ist seit #84 unverändert |
+| Stand | Pull Request #111 zu CR-05 (Issue #110) auf Basis von `main` `e186458` (Stand des Tags `v1.0`). CR-05 entfernt die Erinnerung per E-Mail aus CR-04 und den Befehl `todo erinnern`. Das übrige Verhalten des Programms ist seit #84 unverändert |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 (lokal und CI Windows), 3.12.16 (CI Ubuntu) |
 | Werkzeuge | pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.6 |
@@ -18,8 +18,8 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | Umgebung | Ergebnis |
 |---|---|
 | Windows 11, lokal | 380 passed in 8.57s (`pytest --cov`) |
-| GitHub Actions, Ubuntu 24.04 | Ergebnis folgt nach dem CI-Lauf des Pull Requests zu CR-05 (#110) |
-| GitHub Actions, Windows | Ergebnis folgt nach dem CI-Lauf des Pull Requests zu CR-05 (#110) |
+| GitHub Actions, Ubuntu 24.04 | 380 passed in 7.57s (CI-Lauf des Pull Requests #111, Commit `07aec5f`); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| GitHub Actions, Windows | 380 passed in 8.72s (CI-Lauf des Pull Requests #111, Commit `07aec5f`); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
 | Datei | Stufe | Tests (mit Parametrisierung) | Ergebnis |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Offene Issues mit Label `bug`: **keine**.
 | NFR-05 keine Daten an andere Rechner (Ausnahme aus CR-04 durch CR-05 entfallen) | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Code-Review der `import`-Zeilen | keine Bibliothek für Verbindungen zu anderen Rechnern (kein `smtplib`, `urllib.request`, `requests` o. Ä.); Weboberfläche nur `http.server` und `socket` (lokaler Server an `127.0.0.1`, Port exklusiv belegen) sowie `urllib.parse` (Zerlegen von Text) | erfüllt |
 | NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % | erfüllt |
 | NFR-07 Linter ohne Fehler | `ruff check .` | 0 Fehler | erfüllt |
-| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Ergebnis folgt nach dem CI-Lauf des Pull Requests zu CR-05 (#110); lokal unter Windows 380 bestanden | erfüllt (v1.0: je 426 bestanden unter Windows und Ubuntu) |
+| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 380 bestanden (CI-Lauf des Pull Requests #111) | erfüllt |
 
 ## 3.6 Bekannte Einschränkungen
 
