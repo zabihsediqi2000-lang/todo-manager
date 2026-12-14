@@ -7,15 +7,13 @@ Klassen erzeugt und zusammengesteckt.
 # Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
 from __future__ import annotations
 
-# Standardbibliothek: os = Umgebungsvariablen (Mail), sys = Ein-/Ausgabe und Exit-Code
-import os
+# Standardbibliothek: sys = Ein-/Ausgabe und Exit-Code
 import sys
 from collections.abc import Sequence
 
 # Die eigenen Bausteine aller Schichten; nur diese Datei kennt sie alle (Composition Root)
 from todo_manager.cli import CommandLineInterface
 from todo_manager.clock import SystemClock
-from todo_manager.mail import MailSettings, SmtpMailer
 from todo_manager.repository import JsonTaskRepository, default_data_path
 from todo_manager.service import TaskService
 
@@ -38,9 +36,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         input,  # Eingabe für die Löschbestätigung (REQ-09); im Test eine feste Antwort
         sys.stdout,
         sys.stderr,  # Fehlermeldungen getrennt von der normalen Ausgabe
-        # CR-04: Der Mailer wird erst erzeugt, wenn „erinnern --mail“ ihn braucht. So
-        # stören fehlende Mail-Einstellungen bei allen anderen Befehlen nicht.
-        mailer_factory=lambda: SmtpMailer(MailSettings.from_env(os.environ)),
     )
     # Befehl ausführen; sys.argv[1:] = alles nach „todo“, z. B. ["liste"]
     return cli.run(sys.argv[1:] if argv is None else argv)

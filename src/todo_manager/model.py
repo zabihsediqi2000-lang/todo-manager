@@ -15,7 +15,8 @@ Aufbau dieser Datei:
     4. Aufgabe            ``Task`` mit Prüfregeln, ``TaskInfo``, ``TaskOverview``
     5. Sammlung           ``TaskCollection`` mit ID-Vergabe (REQ-03)
 
-Entstanden am 08.12.2026 (#15, v0.3), erweitert durch CR-01, CR-03, CR-04 und #74.
+Entstanden am 08.12.2026 (#15, v0.3), erweitert durch CR-01, CR-03 und #74. Die
+Fehlerklasse für die E-Mail aus CR-04 ist durch CR-05 (#110) wieder entfernt.
 """
 
 # Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
@@ -87,13 +88,6 @@ class StorageError(TodoError):
         super().__init__(message)
         # Pfad merken, damit die Meldung sagt, welche Datei betroffen ist
         self.path = path
-
-
-class MailError(TodoError):
-    """Die Erinnerungs-E-Mail kann nicht gesendet werden (CR-04, REQ-28).
-
-    Die Meldung nennt die Ursache, z. B. fehlende Umgebungsvariablen, aber nie das Passwort.
-    """
 
 
 # --- Datum (Glossar „Frist“) ------------------------------------------------------
