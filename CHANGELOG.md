@@ -12,6 +12,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 ### Geändert
 
 - Dokumente auf den Stand nach CR-05 gebracht (#110): Anforderungen und Use-Case-Diagramm, Architektur mit Komponenten- und Verteilungsdiagramm (ohne Mailserver), Detailentwurf, Coding-Standard, Akzeptanztests (TC-50 bis TC-54 und M-09 entfallen), Testbericht, Traceability, README, `CLAUDE.md` und KI-Nutzung.
+- Browsertests M-02 bis M-06 und M-08 am 14.12.2026 auf dem Stand nach CR-05 wiederholt (#112): M-02, M-03 und M-05 hat der Projektverantwortliche selbst durchgeführt, M-04, M-06 und M-08 Claude; alle bestanden. Den Knopf „Erinnerungen aktivieren“ zeigte der Browser der Claude-App in M-08 nicht, weil er Benachrichtigungen blockiert. Akzeptanztests, Testbericht und KI-Nutzung ergänzt; die Zeile zu CR-05 in der KI-Nutzung um das selbst Geprüfte vervollständigt.
 
 ## [1.0.0] – 2026-12-14
 
