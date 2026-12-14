@@ -5,6 +5,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+### Entfernt
+
+- CR-05 Erinnerung per E-Mail entfernt (#110): Befehl `todo erinnern` (auch mit `--mail`), `mail.py` (`SmtpMailer`, `MailSettings`), `IMailer`, `send_reminder`, `MailError` und die Attrappe `FakeMailer`; dazu 46 Tests (426 → 380). US-16, REQ-27 und REQ-28 sind gestrichen, ADR-008 ist aufgehoben, NFR-05 gilt wieder ohne Ausnahme. Erhalten bleiben der Erinnerungshinweis in `todo liste` und im Browser (REQ-25) und die Systembenachrichtigung im Browser (REQ-26).
+
+### Geändert
+
+- Dokumente auf den Stand nach CR-05 gebracht (#110): Anforderungen und Use-Case-Diagramm, Architektur mit Komponenten- und Verteilungsdiagramm (ohne Mailserver), Detailentwurf, Coding-Standard, Akzeptanztests (TC-50 bis TC-54 und M-09 entfallen), Testbericht, Traceability, README, `CLAUDE.md` und KI-Nutzung.
+
 ## [1.0.0] – 2026-12-14
 
 Meilenstein: **Traceability, Reflexion und Abgabe**. Das Programm verhält sich wie in 0.9.0; hinzugekommen sind Kommentare und der Abschluss der Dokumente. Der Tag `v1.0` stand zuerst auf `e0ad337` (13.12.2026) und wurde nach der Abschlussdurchsicht am 14.12.2026 auf diesen Stand gesetzt (#105).

@@ -24,15 +24,15 @@ Dieser Ordner beschreibt die Softwarearchitektur des To-do-Managers (Meilenstein
 | [ADR-005](adr/ADR-005-entwicklungswerkzeuge.md) | pytest, pytest-cov und ruff | Technologie-Stack, Herkunft von Komponenten | Akzeptiert |
 | [ADR-006](adr/ADR-006-weboberflaeche-mit-http-server.md) | Weboberfläche mit `http.server` (CR-02) | Technologie-Stack, Verteilung, Herkunft von Komponenten | Akzeptiert; Punkt „kein JavaScript“ geändert durch ADR-007 |
 | [ADR-007](adr/ADR-007-javascript-fuer-systembenachrichtigungen.md) | Systembenachrichtigungen über den Browser mit eigener JavaScript-Datei (CR-03) | Technologie-Stack, Herkunft von Komponenten | Akzeptiert |
-| [ADR-008](adr/ADR-008-e-mail-mit-smtplib.md) | E-Mail-Erinnerung mit `smtplib`, Zugangsdaten aus Umgebungsvariablen (CR-04) | Technologie-Stack, Sicherheitsmaßnahmen | Akzeptiert |
+| [ADR-008](adr/ADR-008-e-mail-mit-smtplib.md) | E-Mail-Erinnerung mit `smtplib`, Zugangsdaten aus Umgebungsvariablen (CR-04) | Technologie-Stack, Sicherheitsmaßnahmen | Aufgehoben durch CR-05 (14.12.2026) |
 
 Jeder ADR enthält **Kontext, Entscheidung mit Begründung und Alternativen, Status und Konsequenzen** (positiv und negativ). Wird eine Entscheidung später geändert, bekommt der alte ADR den Status „Ersetzt durch ADR-xxx“ und wird nicht gelöscht.
 
-**Sicherheitsmaßnahmen** (sechste Entscheidungsebene laut Kursbuch) erhalten keinen eigenen ADR: Bei einem lokalen Einzelnutzer-Programm ohne Netzwerk bestand die Maßnahme aus lokaler Datenhaltung und den Dateirechten des Betriebssystems. Das ist in ADR-002 (inkl. der negativen Konsequenz „unverschlüsselt“) dokumentiert. Für den Webserver (CR-02) kamen Host- und Origin-Prüfung und Sicherheits-Header hinzu (ADR-006). Seit CR-04 gibt es mit dem Mailversand eine Verbindung nach außen; die Sicherheitsmaßnahmen dafür (nur verschlüsselt, Zugangsdaten nur in Umgebungsvariablen, nie in Ausgaben) stehen in ADR-008.
+**Sicherheitsmaßnahmen** (sechste Entscheidungsebene laut Kursbuch) erhalten keinen eigenen ADR: Bei einem lokalen Einzelnutzer-Programm ohne Netzwerk bestand die Maßnahme aus lokaler Datenhaltung und den Dateirechten des Betriebssystems. Das ist in ADR-002 (inkl. der negativen Konsequenz „unverschlüsselt“) dokumentiert. Für den Webserver (CR-02) kamen Host- und Origin-Prüfung und Sicherheits-Header hinzu (ADR-006). Die Verbindung nach außen für den Mailversand aus CR-04 (ADR-008) ist durch CR-05 wieder entfallen.
 
 ## Kurzfassung
 
 - **Stil:** Schichtenarchitektur (Präsentation → Geschäftslogik → Datenzugriff) in einem Prozess.
-- **Kern:** `TaskService` enthält alle Regeln und hängt nur von den Schnittstellen `ITaskRepository`, `IClock` und `IMailer` (CR-04) ab.
+- **Kern:** `TaskService` enthält alle Regeln und hängt nur von den Schnittstellen `ITaskRepository` und `IClock` ab.
 - **Speicher:** lokale JSON-Datei, atomar geschrieben.
 - **Warum:** Testbarkeit (NFR-06), Wiederherstellbarkeit (NFR-02), Vertraulichkeit (NFR-05).

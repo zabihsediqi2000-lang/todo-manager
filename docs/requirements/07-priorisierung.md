@@ -60,8 +60,8 @@ Durchschnitt bei 4 Epics: 100 / 4 = **25 $**.
 | REQ-24 | Kennzahlen und Fortschritt | **Should** | Überblick und Motivation (N); geringer Aufwand, weil die Zahlen aus denselben Regeln wie REQ-23 entstehen (K). |
 | REQ-25 | Erinnerungshinweis | **Should** | Senkt das Risiko, eine Frist zu übersehen (R); in beiden Oberflächen mit wenig Aufwand (K). |
 | REQ-26 | Systembenachrichtigung | **Could** | Erinnert auch, wenn ein anderes Fenster im Vordergrund ist (N). Braucht JavaScript und die Erlaubnis des Browsers (A, [ADR-007](../architecture/adr/ADR-007-javascript-fuer-systembenachrichtigungen.md)); ohne sie bleibt REQ-25 als Erinnerung. |
-| REQ-27 | Erinnerung per E-Mail | **Could** | Entscheidung des Entwicklers (CR-04): erinnert auch, wenn das Programm nicht geöffnet ist, z. B. auf dem Handy (N). Erste Übertragung von Daten an einen anderen Rechner, deshalb nur auf ausdrücklichen Aufruf und nur fällige Aufgaben (R, NFR-05). Mit `smtplib` aus der Standardbibliothek ohne neue Abhängigkeit (K). |
-| REQ-28 | Fehler und Sicherheit beim Mailversand | **Could** | Gehört zu REQ-27: Ohne verständliche Meldungen und ohne Schutz des Passworts wäre die E-Mail-Erinnerung nicht vertretbar (R, NFR-04). |
+| REQ-27 | Erinnerung per E-Mail | **Won't** | Durch CR-04 als Could umgesetzt, durch CR-05 wieder gestrichen; Begründung in 7.4. |
+| REQ-28 | Fehler und Sicherheit beim Mailversand | **Won't** | Gehört zu REQ-27 und ist mit ihm durch CR-05 gestrichen. |
 
 EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, weil es keine neue Funktion bringt, sondern eine zweite Bedienung derselben Funktionen. Es ist als bewusst getroffene Entscheidung (CR-02) **Must**.
 
@@ -73,7 +73,7 @@ EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, w
 | NFR-02 | Kein Datenverlust bei Abbruch | **Must** | Datenverlust widerspricht direkt Ziel Z-4 (R). |
 | NFR-03 | Erstnutzer in ≤ 2 min erfolgreich | **Should** | Wichtig für Akzeptanz; in der Weboberfläche müssen Formular und Beschriftungen selbsterklärend sein, in der Kommandozeile hängt viel an einer guten Hilfe-Ausgabe (N). |
 | NFR-04 | Verständliche Fehlermeldungen | **Must** | Ohne Hinweis auf die richtige Eingabe bleibt der Nutzer stecken (N); Voraussetzung für NFR-03 (A). |
-| NFR-05 | Keine Übertragung an andere Rechner | **Must** | Persönliche Aufgaben sind private Daten; Versprechen der Produktvision (R). Einzige Ausnahme seit CR-04: die ausdrücklich aufgerufene E-Mail-Erinnerung. |
+| NFR-05 | Keine Übertragung an andere Rechner | **Must** | Persönliche Aufgaben sind private Daten; Versprechen der Produktvision (R). Die Ausnahme für die E-Mail-Erinnerung aus CR-04 ist durch CR-05 wieder entfallen. |
 | NFR-06 | ≥ 80 % Testabdeckung der Kernlogik | **Must** | Projektaufgabe verlangt Unit-Tests; hohe Abdeckung senkt das Fehlerrisiko (R). |
 | NFR-07 | Linter ohne Fehler | **Must** | Projektaufgabe verlangt einen festgelegten Coding-Standard (RB-04). |
 | NFR-08 | Windows und Linux | **Could** | Entwicklung erfolgt unter Windows; Linux-Lauffähigkeit ist mit Python wahrscheinlich, wird aber nur bei Zeit geprüft (K). *Nachtrag 08.12.2026: Seit #28 prüft die CI beide Systeme bei jedem Push.* |
@@ -82,7 +82,8 @@ EP-05 (*neu durch CR-02*) wird nicht in die 100-Dollar-Gewichtung aufgenommen, w
 
 | Funktion | Begründung |
 |---|---|
-| Erinnerungen bei geschlossenem Programm | Erfordern einen dauerhaft laufenden Hintergrundprozess oder einen Eintrag in der Aufgabenplanung des Betriebssystems; zu aufwendig im Zeitrahmen (K). *(geändert durch CR-03: Erinnerungen bei geöffnetem Programm sind jetzt REQ-25 und REQ-26; bisher: „Erinnerungen / Benachrichtigungen“)* Die E-Mail-Erinnerung (REQ-27, CR-04) läuft nur, wenn der Nutzer `todo erinnern --mail` selbst in die Aufgabenplanung einträgt; einen eigenen Hintergrunddienst gibt es weiterhin nicht. Die Erinnerung per E-Mail stand am 10.12.2026 kurz als Won't in dieser Liste (#70) und wurde am selben Tag durch CR-04 umgesetzt. |
+| Erinnerungen bei geschlossenem Programm | Erfordern einen dauerhaft laufenden Hintergrundprozess oder einen Eintrag in der Aufgabenplanung des Betriebssystems; zu aufwendig im Zeitrahmen (K). *(geändert durch CR-03: Erinnerungen bei geöffnetem Programm sind jetzt REQ-25 und REQ-26; bisher: „Erinnerungen / Benachrichtigungen“)* |
+| Erinnerung per E-Mail (REQ-27, REQ-28) | Die Aufgabentitel gingen an einen Mail-Anbieter, das widerspricht NFR-05 (R). Das Programm bräuchte Zugangsdaten zu einem Mail-Konto, bei Gmail ein App-Passwort mit Bestätigung in zwei Schritten (R, A). Mit einem echten Mailserver wurde die Funktion nie geprüft, der manuelle Test M-09 ist nicht durchgeführt (R). *(Am 10.12.2026 zuerst als Won't eingestuft (#70), am selben Tag durch CR-04 doch umgesetzt, am 14.12.2026 durch CR-05 wieder entfernt.)* |
 | Mehrere Nutzer, Anmeldung | Widerspricht der Annahme A-01; kein Nutzen für die Zielgruppe (N). |
 | Synchronisation zwischen Geräten | Erfordert Netzwerk und Server; widerspricht NFR-05 (R). |
 | Wiederkehrende Aufgaben | Komplexe Datums-Logik; geringer Nutzen im Verhältnis zum Aufwand (K). |

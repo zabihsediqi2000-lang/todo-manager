@@ -9,13 +9,13 @@
 | Element | Bedeutung im Diagramm |
 |---|---|
 | Rechteck mit «component» und Komponentensymbol | eine austauschbare Einheit mit klarer Aufgabe |
-| Kreis am Stiel (**Lollipop**) | **bereitgestellte** Schnittstelle: Die Komponente *bietet* diese Operationen an. `TaskService` stellt `ITaskService` bereit, `JsonTaskRepository` stellt `ITaskRepository` bereit, `SystemClock` stellt `IClock` bereit, `SmtpMailer` stellt `IMailer` bereit (CR-04). |
-| Halbkreis (**Socket**) | **benötigte** Schnittstelle: Die Komponente *braucht* diese Operationen. `CLI` und `Web` benötigen `ITaskService`, der `TaskService` benötigt `ITaskRepository`, `IClock` und für die E-Mail-Erinnerung `IMailer`. |
+| Kreis am Stiel (**Lollipop**) | **bereitgestellte** Schnittstelle: Die Komponente *bietet* diese Operationen an. `TaskService` stellt `ITaskService` bereit, `JsonTaskRepository` stellt `ITaskRepository` bereit, `SystemClock` stellt `IClock` bereit. |
+| Halbkreis (**Socket**) | **benötigte** Schnittstelle: Die Komponente *braucht* diese Operationen. `CLI` und `Web` benötigen `ITaskService`, der `TaskService` benötigt `ITaskRepository` und `IClock`. |
 | Lollipop im Socket (**Ball-and-Socket**) | Verbindung (Assembly Connector): benötigte und bereitgestellte Schnittstelle passen zusammen. |
 | gestrichelter Pfeil «use» | **Abhängigkeit**, zeigt *vom Abhängigen zum Benutzten*. CLI, Web, TaskService und JsonTaskRepository verwenden die Datentypen der Komponente `Domain`. |
 | kleines Quadrat am Rand | **Port**: Übergabepunkt des Subsystems nach außen. Port „Kommandozeile“ und Port „Browser“ (HTTP, nur `127.0.0.1`) zum Nutzer, Port „Datei“ zum Artefakt `tasks.json`. |
 
-**Wichtig – Richtung der Abhängigkeiten:** Kein Pfeil zeigt von der Geschäftslogik auf die Datenzugriffsschicht. Der `TaskService` kennt nur die Schnittstellen `ITaskRepository`, `IClock` und `IMailer`, die **zu seiner eigenen Schicht gehören**. Die Datenzugriffsschicht setzt sie um (Abhängigkeitsumkehr, [ADR-004](adr/ADR-004-schnittstellen-und-dependency-injection.md)).
+**Wichtig – Richtung der Abhängigkeiten:** Kein Pfeil zeigt von der Geschäftslogik auf die Datenzugriffsschicht. Der `TaskService` kennt nur die Schnittstellen `ITaskRepository` und `IClock`, die **zu seiner eigenen Schicht gehören**. Die Datenzugriffsschicht setzt sie um (Abhängigkeitsumkehr, [ADR-004](adr/ADR-004-schnittstellen-und-dependency-injection.md)).
 
 ### Verantwortlichkeiten
 
@@ -27,7 +27,6 @@
 | **Domain** | Geschäftslogik | Datentypen `Task`, `Priority`, `Status` und die Ausnahmen `ValidationError`, `TaskNotFoundError`; die Regeln einer gültigen Aufgabe (Titel, Beschreibung) als Invarianten von `Task` | Ein-/Ausgabe, Speicherung | Glossar, REQ-02, REQ-06 |
 | **JsonTaskRepository** | Datenzugriff | Datei lesen, in Datentypen umwandeln, atomar schreiben, fehlende Datei als „leer“ behandeln | Geschäftsregeln | REQ-19, REQ-20, NFR-02 |
 | **SystemClock** | Datenzugriff / Infrastruktur | aktuelles Datum der Systemuhr liefern | – | REQ-18 (über IClock), A-03 |
-| **SmtpMailer** *(CR-04)* | Datenzugriff / Infrastruktur | Mail-Einstellungen aus Umgebungsvariablen lesen, E-Mail verschlüsselt über `smtplib` senden, Fehler in `MailError` übersetzen ([ADR-008](adr/ADR-008-e-mail-mit-smtplib.md)) | Inhalt der E-Mail, Auswahl der fälligen Aufgaben | REQ-27, REQ-28 (über IMailer), NFR-05 |
 
 ## 3.2 Schnittstellen
 
@@ -64,15 +63,6 @@ Die nächste freie ID wird mitgespeichert, damit IDs gelöschter Aufgaben nie er
 
 Im Test wird eine `FixedClock` übergeben, die ein festes Datum liefert, z. B. den 10.12.2026 für AK-10.1. So sind Überfällig-Tests unabhängig vom echten Datum (QS-1).
 
-### IMailer – bereitgestellt von SmtpMailer, benötigt von TaskService *(CR-04)*
-
-| Operation | Ergebnis |
-|---|---|
-| `recipient` | Adresse, an die die E-Mail geht (für die Meldung in der CLI) |
-| `send(subject, body)` | sendet die E-Mail verschlüsselt; wirft `MailError` mit Ursache, nie mit Passwort |
-
-Der `TaskService` bekommt den Mailer nur beim Aufruf von `send_reminder(mailer)`, nicht im Konstruktor: Alle anderen Abläufe brauchen ihn nicht, und fehlende Mail-Einstellungen sollen keinen anderen Befehl stören. Im Test wird `FakeMailer` übergeben; keine echte E-Mail ([ADR-008](adr/ADR-008-e-mail-mit-smtplib.md)).
-
 ### Fehlerbehandlung über Schichtgrenzen
 
 | Fehler | Entsteht in | Wird behandelt in | Ausgabe / Verhalten |
@@ -81,7 +71,6 @@ Der `TaskService` bekommt den Mailer nur beim Aufruf von `send_reminder(mailer)`
 | `ValidationError` (Geschäftsregel verletzt) | Domain (`Task`), ausgelöst über den TaskService | CLI bzw. Web | Meldungstext des Fehlers, nichts gespeichert |
 | `TaskNotFoundError` | Domain (`TaskCollection`), ausgelöst über den TaskService | CLI bzw. Web | „Aufgabe mit ID ‹ID› nicht gefunden.“ (REQ-08); Web: Fehlerseite mit Status 404 |
 | Datei unlesbar / beschädigt | JsonTaskRepository | CLI bzw. Web | verständliche Meldung mit Dateipfad; Datei wird **nicht** überschrieben; Web: Status 500 |
-| `MailError` *(CR-04)* | SmtpMailer (`MailSettings.from_env`, `send`) | CLI | Ursache, z. B. fehlende Variablen oder abgelehnte Anmeldung, ohne Passwort (REQ-28); Exit-Code 1 |
 
 Grundsatz: Fehler werden dort **erkannt**, wo das Wissen liegt, und **in der Präsentation** an je einer Stelle in Text für den Nutzer übersetzt (`CommandLineInterface.run` bzw. `WebInterface.handle`).
 
@@ -97,13 +86,12 @@ src/todo_manager/
 ├── web_main.py      # Einstiegspunkt todo-web; verdrahtet die Komponenten
 ├── static/style.css # Design der Weboberfläche
 ├── static/erinnerung.js # Systembenachrichtigung im Browser (CR-03)
-├── service.py       # TaskService, ITaskRepository, IClock, IMailer (Geschäftslogik)
+├── service.py       # TaskService, ITaskRepository, IClock (Geschäftslogik)
 ├── model.py         # Domain: Task, TaskCollection, Priority, Status, Ausnahmen
 ├── repository.py    # JsonTaskRepository  (Datenzugriff)
-├── clock.py         # SystemClock         (Datenzugriff / Infrastruktur)
-└── mail.py          # SmtpMailer, MailSettings (Datenzugriff / Infrastruktur, CR-04)
+└── clock.py         # SystemClock         (Datenzugriff / Infrastruktur)
 tests/
-├── doubles.py       # Attrappen: InMemoryTaskRepository, FixedClock, FakeMailer
+├── doubles.py       # Attrappen: InMemoryTaskRepository, FixedClock
 ├── unit/            # Tests je Modul
 └── integration/     # Tests über alle Schichten mit temporärer Datei
 ```
@@ -112,10 +100,7 @@ tests/
 
 ```python
 service = TaskService(JsonTaskRepository(default_data_path()), SystemClock())
-cli = CommandLineInterface(
-    service, input, sys.stdout, sys.stderr,
-    mailer_factory=lambda: SmtpMailer(MailSettings.from_env(os.environ)),  # CR-04
-)
+cli = CommandLineInterface(service, input, sys.stdout, sys.stderr)
 return cli.run(argv)
 ```
 
