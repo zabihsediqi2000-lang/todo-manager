@@ -5,7 +5,8 @@ Statt Datei und Systemuhr bekommt der ``TaskService`` die Attrappen
 
 Teststufe: Unit-Test (Testkonzept 1.2).
 
-Entstanden am 08.12.2026 (#22, v0.3); erweitert um Übersicht (CR-03) und Mail (CR-04).
+Entstanden am 08.12.2026 (#22, v0.3); erweitert um Übersicht (CR-03). Die Mail-Tests aus
+CR-04 sind durch CR-05 (#110) wieder entfernt.
 """
 
 import ast
@@ -14,12 +15,11 @@ from pathlib import Path
 
 import pytest
 
-from doubles import FakeMailer, FixedClock, InMemoryTaskRepository
+from doubles import FixedClock, InMemoryTaskRepository
 from todo_manager import service as service_module
 from todo_manager.model import (
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
-    MailError,
     Priority,
     SortKey,
     Status,
@@ -378,54 +378,6 @@ def test_overview_does_not_save():
     service, repository = make_service(OVERVIEW_TASKS)
     service.get_overview()
     assert repository.save_count == 0
-
-
-# --- Erinnerung per E-Mail (CR-04, REQ-27) ------------------------------------------------
-
-
-def test_send_reminder_mails_due_tasks_ak_16_1():
-    service, repository = make_service(OVERVIEW_TASKS)
-    mailer = FakeMailer()
-    overview = service.send_reminder(mailer)
-    assert overview.due == 2
-    assert mailer.sent == [
-        (
-            "To-do-Manager: 2 Aufgaben fällig (10.12.2026)",
-            "Hallo,\n\nam 10.12.2026 brauchen dich diese Aufgaben:\n\n"
-            "- Steuer abgeben – überfällig (Frist 05.12.2026)\n"
-            "- Mama anrufen – heute fällig (Frist 10.12.2026)\n\n"
-            "Diese E-Mail hat der To-do-Manager mit „todo erinnern --mail“ gesendet.\n",
-        )
-    ]
-    assert repository.save_count == 0
-
-
-def test_send_reminder_singular_subject():
-    service, _ = make_service([Task(1, "Mama anrufen", due=TODAY)])
-    mailer = FakeMailer()
-    service.send_reminder(mailer)
-    assert mailer.sent[0][0] == "To-do-Manager: 1 Aufgabe fällig (10.12.2026)"
-
-
-def test_send_reminder_without_due_tasks_sends_nothing_ak_16_2():
-    service, _ = make_service([Task(1, "Später", due=date(2026, 12, 12))])
-    mailer = FakeMailer()
-    assert service.send_reminder(mailer).due == 0
-    assert mailer.sent == []
-
-
-def test_reminder_mail_contains_no_description_nfr_05():
-    task = Task(1, "Arzt", "Diagnose: privat", due=TODAY)
-    service, _ = make_service([task])
-    mailer = FakeMailer()
-    service.send_reminder(mailer)
-    assert "Diagnose" not in mailer.sent[0][1]
-
-
-def test_send_reminder_passes_mail_error_on():
-    service, _ = make_service([Task(1, "A", due=TODAY)])
-    with pytest.raises(MailError):
-        service.send_reminder(FakeMailer(error=MailError("kaputt")))
 
 
 # --- Architekturregel (Detailentwurf 1.4) -------------------------------------------------

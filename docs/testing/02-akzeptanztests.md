@@ -6,7 +6,7 @@ Jedes Akzeptanzkriterium aus den [User Stories](../requirements/03-epics-und-use
 - **Web:** `tests/unit/test_web.py` (Weboberfläche ohne Netzwerk)
 - Andere Dateien sind ausgeschrieben.
 
-**Stand:** 14.12.2026 (nach CR-04, Review #74, #84, Benutzbarkeitstest Durchgang 2 und Abschlussdurchsicht #103), Commit dieses Dokuments, Ergebnis aller automatisierten Tests siehe [Testbericht](03-testbericht.md). „bestanden“ heißt: alle genannten Tests laufen grün.
+**Stand:** 14.12.2026 (nach Review #74, #84, Benutzbarkeitstest Durchgang 2, Abschlussdurchsicht #103 und CR-05 #110), Commit dieses Dokuments, Ergebnis aller automatisierten Tests siehe [Testbericht](03-testbericht.md). „bestanden“ heißt: alle genannten Tests laufen grün.
 
 ## 2.1 Automatisierte Akzeptanztests
 
@@ -119,11 +119,8 @@ Nachweis:
 | TC-47 | AK-15.3 | eine Aufgabe ist heute fällig | ich `todo liste` aufrufe | steht vor der Tabelle „Erinnerung: 1 Aufgabe ist fällig (0 überfällig, 1 heute fällig).“ | bestanden |
 | TC-48 | AK-15.4 | ich habe Systembenachrichtigungen erlaubt und eine Aufgabe „Mama anrufen“ ist heute fällig | die Weboberfläche geöffnet ist | meldet sich das Betriebssystem mit einer Benachrichtigung, die „Mama anrufen“ nennt, an diesem Tag aber nur einmal. | bestanden |
 | TC-49 | AK-15.5 | ich habe Benachrichtigungen nicht erlaubt oder JavaScript ist abgeschaltet | ich die Weboberfläche benutze | funktionieren alle Funktionen wie bisher und der Hinweis aus AK-15.1 erscheint trotzdem. | bestanden |
-| TC-50 | AK-16.1 | die Mail-Einstellungen sind vollständig, heute ist der 10.12.2026 und eine Aufgabe ist überfällig, eine heute fällig | ich `todo erinnern --mail` aufrufe | wird eine E-Mail mit dem Betreff „To-do-Manager: 2 Aufgaben fällig (10.12.2026)“ gesendet, die beide Titel mit Frist nennt, und das System meldet, an welche Adresse sie ging. | bestanden (mit Attrappe; echte E-Mail: M-09 nicht durchgeführt) |
-| TC-51 | AK-16.2 | keine Aufgabe ist fällig | ich `todo erinnern --mail` aufrufe | wird keine E-Mail gesendet und das System meldet „Keine fälligen Aufgaben. Es wurde keine E-Mail gesendet.“ | bestanden |
-| TC-52 | AK-16.3 | die Umgebungsvariable `TODO_MAIL_PASSWORT` fehlt | ich `todo erinnern --mail` aufrufe | nennt die Fehlermeldung `TODO_MAIL_PASSWORT`, es wird keine E-Mail gesendet und der Exit-Code ist 1. | bestanden |
-| TC-53 | AK-16.4 | der Mailserver lehnt die Anmeldung ab | ich `todo erinnern --mail` aufrufe | meldet das System „E-Mail konnte nicht gesendet werden“ mit der Ursache, der Exit-Code ist 1 und das Passwort erscheint in keiner Ausgabe. | bestanden |
-| TC-54 | AK-16.5 | eine Aufgabe ist fällig | ich `todo erinnern` ohne `--mail` aufrufe | zeigt das System die fälligen Aufgaben im Terminal und sendet keine E-Mail. | bestanden |
+
+TC-50 bis TC-54 (AK-16.1 bis AK-16.5, Erinnerung per E-Mail aus CR-04) sind durch [CR-05](../change-request.md#cr-05-erinnerung-per-e-mail-entfernen) entfallen. Die Nummern werden nicht neu vergeben.
 
 Nachweis:
 
@@ -140,11 +137,6 @@ Nachweis:
 | TC-47 | `test_list_reminds_of_due_task_ak_15_3` | – |
 | TC-48 | – | `test_reminder_json_for_notifications_req_26` (Server-Teil); Pop-up: M-07 |
 | TC-49 | – | `test_every_page_loads_reminder_script_but_works_without_it_ak_15_5`, `test_activate_button_is_hidden_until_script_runs` |
-| TC-50 | `test_remind_mail_sends_and_names_recipient_ak_16_1`, `test_service.py::test_send_reminder_mails_due_tasks_ak_16_1` | – |
-| TC-51 | `test_remind_mail_without_due_tasks_sends_nothing_ak_16_2` | – |
-| TC-52 | `test_remind_mail_with_missing_settings_ak_16_3`, `test_mail.py::test_missing_settings_are_named_ak_16_3`, `test_main.py::test_remind_mail_without_settings_names_variables_ak_16_3` | – |
-| TC-53 | `test_remind_mail_send_error_ak_16_4`, `test_mail.py::test_rejected_login_gives_hint_without_password_ak_16_4` | – |
-| TC-54 | `test_remind_shows_due_tasks_without_mail_ak_16_5` | – |
 
 ### EP-04 Daten sichern
 
@@ -178,7 +170,7 @@ Nachweis:
 | TC-37 | `test_delete_asks_with_title_before_deleting_req_09`, `test_delete_cancel_keeps_task_ak_03_2_ak_13_3`, `test_delete_after_confirmation_ak_03_1` | M-03 |
 | TC-38 | `test_web_server.py::test_post_from_foreign_page_is_rejected_ak_13_4`, `test_request_with_foreign_host_name_is_rejected` | – |
 
-**Abdeckung der Akzeptanzkriterien:** 54 von 54 Testfällen (TC-01 bis TC-54) haben automatisierte Tests, alle bestanden. Der manuelle Anteil M-07 (Pop-up im echten Browser, zu TC-48) ist bestanden. M-09 (echte E-Mail, zu TC-50) wurde nicht durchgeführt, weil dafür persönliche Zugangsdaten nötig gewesen wären; der Versand ist nur mit einer Attrappe geprüft. Für die Testfälle vor CR-03 (TC-01 bis TC-34) gibt es je einen Test für **beide** Oberflächen. Die Testfälle aus CR-03 und CR-04 betreffen meist nur eine Oberfläche (Farben und Benachrichtigung nur im Browser, E-Mail nur in der Kommandozeile); dort steht „–“.
+**Abdeckung der Akzeptanzkriterien:** 49 von 49 Testfällen (TC-01 bis TC-49) haben automatisierte Tests, alle bestanden. Der manuelle Anteil M-07 (Pop-up im echten Browser, zu TC-48) ist bestanden. TC-50 bis TC-54 und M-09 (Erinnerung per E-Mail aus CR-04) sind durch CR-05 entfallen; M-09 war bis dahin nicht durchgeführt. Für die Testfälle vor CR-03 (TC-01 bis TC-34) gibt es je einen Test für **beide** Oberflächen. Die Testfälle aus CR-03 betreffen meist nur eine Oberfläche (Farben und Benachrichtigung nur im Browser, Erinnerungszeile von `todo liste` nur in der Kommandozeile); dort steht „–“.
 
 ## 2.2 Manuelle Abnahmetests im Browser
 
@@ -199,7 +191,7 @@ todo-web
 | M-06 | – (Betrieb) | im Terminal Strg+C drücken | „Beendet.“; die Seite ist danach nicht mehr erreichbar | 09.12.2026, KI¹ (Terminal der Claude-App) | bestanden |
 | M-07 | AK-15.4 (CR-03) | In Chrome oder Edge mit einer Aufgabe, die heute fällig ist: „Erinnerungen am Computer aktivieren“ klicken und erlauben; Seite neu laden; danach ein anderes Fenster in den Vordergrund holen | Windows zeigt eine Benachrichtigung „To-do-Manager: heute fällig“ mit dem Titel; nach dem Neuladen kommt sie **nicht** erneut; Klick darauf öffnet die Aufgabe | 10.12.2026, selbst (Chrome, Windows 11) | bestanden: Benachrichtigung erschien, nach dem Neuladen nicht erneut, Klick öffnete die Aufgabe |
 | M-08 | AK-14.1–14.6, AK-15.1 (CR-03) | Mit 7 Beispielaufgaben (überfällig, heute, morgen, in 2 Tagen, in 8 Tagen, ohne Frist, erledigt) die Liste ansehen: breit und schmal, hell und dunkel | rote, gelbe und neutrale Zeilen wie erwartet; grüner Haken bei der erledigten Aufgabe; Kennzahlen „6 / 2 / 2 / 1 von 7“; Hinweis nennt beide fälligen Aufgaben; Knopf „Erinnerungen aktivieren“ nur mit JavaScript sichtbar | 10.12.2026, KI¹ (Browser der Claude-App, nachgestellt²) | bestanden nach zwei Korrekturen (siehe unten) |
-| M-09 | AK-16.1 (CR-04) | Mail-Einstellungen nach README eintragen, eine Aufgabe mit Frist heute anlegen, `todo erinnern --mail` aufrufen | Ausgabe „Erinnerung per E-Mail an … gesendet (1 fällig).“; E-Mail mit Betreff „To-do-Manager: 1 Aufgabe fällig (…)“ kommt im Postfach an | 11.12.2026, selbst | **nicht durchgeführt:** Dafür wären die Bestätigung in zwei Schritten und ein Gmail-App-Passwort nötig gewesen; darauf hat der Projektverantwortliche verzichtet. Der Versand ist durch automatische Tests mit einer Attrappe geprüft (TC-50 bis TC-54), nicht mit einem echten Mailserver. |
+| M-09 | AK-16.1 (CR-04) | – | – | – | **entfallen durch [CR-05](../change-request.md#cr-05-erinnerung-per-e-mail-entfernen):** Die Erinnerung per E-Mail ist entfernt. Bis dahin war der Test nicht durchgeführt (Bestätigung in zwei Schritten und ein Gmail-App-Passwort wären nötig gewesen). |
 
 ¹ Auf Wunsch des Projektverantwortlichen von Claude (Claude Code) durchgeführt: Bedienung mit Maus und Tastatur in einem eigenen Tab des echten Chrome, mit einer eigenen, leeren Testdatei; `todo liste` (M-02) und Strg+C (M-06) in einem Terminal. Der Projektverantwortliche hat M-01 selbst durchgeführt und die Ergebnisse nachvollzogen. Siehe [KI-Nutzung](../ki-nutzung.md).
 

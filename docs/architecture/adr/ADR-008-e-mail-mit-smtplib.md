@@ -1,8 +1,10 @@
 # ADR-008: E-Mail-Erinnerung mit `smtplib`, Zugangsdaten aus Umgebungsvariablen
 
+> **Aufgehoben am 14.12.2026 durch [CR-05](../../change-request.md#cr-05-erinnerung-per-e-mail-entfernen).** Die Erinnerung per E-Mail ist nicht mehr Teil des Systems; `mail.py` und der Befehl `todo erinnern` sind entfernt. Dieser ADR bleibt als Nachweis der damaligen Entscheidung erhalten (siehe [Architektur-Übersicht](../README.md): ADRs werden nicht gelöscht).
+
 | Feld | Inhalt |
 |---|---|
-| **Status** | Akzeptiert (10.12.2026), durch [CR-04](../../change-request.md#cr-04-erinnerung-per-e-mail) |
+| **Status** | Aufgehoben (14.12.2026) durch [CR-05](../../change-request.md#cr-05-erinnerung-per-e-mail-entfernen); vorher akzeptiert (10.12.2026) durch [CR-04](../../change-request.md#cr-04-erinnerung-per-e-mail) |
 | **Entscheidungsebene** | Technologie-Stack, Sicherheitsmaßnahmen |
 | **Betrifft** | REQ-27, REQ-28, NFR-05, NFR-06, NFR-08, RB-06 |
 

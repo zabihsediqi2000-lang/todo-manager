@@ -4,7 +4,7 @@
 
 Laut Projektaufgabe (Abschnitt 3, Punkt 6) war für den 13.11.2026 eine Änderungsanforderung des Lehrenden vorgesehen. Laut Nachricht von Prof. Dr. Petersen (Stud.IP) wird **keine** Änderungsanforderung gestellt; sie ist nicht Teil der Bewertung.
 
-Um trotzdem zu zeigen, wie eine Änderung nachvollziehbar durch alle Artefakte gezogen wird (Lernziel LZ6), dokumentiert diese Datei eine **im Projekt selbst entstandene Änderung** (CR-01). Später kam mit **CR-02** eine zweite, ebenfalls im Projekt entstandene Änderung hinzu: die Bedienung im Browser.
+Um trotzdem zu zeigen, wie eine Änderung nachvollziehbar durch alle Artefakte gezogen wird (Lernziel LZ6), dokumentiert diese Datei eine **im Projekt selbst entstandene Änderung** (CR-01). Später kam mit **CR-02** eine zweite, ebenfalls im Projekt entstandene Änderung hinzu: die Bedienung im Browser. Danach folgten CR-03 und CR-04. **CR-05** zeigt den umgekehrten Fall: Eine Funktion (die E-Mail-Erinnerung aus CR-04) wird wieder entfernt, ebenso nachvollziehbar durch alle Artefakte.
 
 ## CR-01: Detailanzeige einer Aufgabe
 
@@ -115,6 +115,8 @@ Welche Artefakte sind betroffen, und was ändert sich?
 
 ## CR-04: Erinnerung per E-Mail
 
+> **Aufgehoben am 14.12.2026 durch [CR-05](#cr-05-erinnerung-per-e-mail-entfernen).** Der folgende Abschnitt beschreibt den damaligen Stand und bleibt als Nachweis unverändert stehen.
+
 | Feld | Inhalt |
 |---|---|
 | **ID** | CR-04 |
@@ -145,3 +147,40 @@ Welche Artefakte sind betroffen, und was ändert sich?
 | Akzeptanztests, Traceability, README, CHANGELOG | ja | TC-50 bis TC-54; manueller Test M-09 (echte E-Mail); Einrichtung und Aufgabenplanung in der README | erledigt; M-09 nicht durchgeführt (Zugangsdaten nötig, siehe Akzeptanztests) |
 
 **Bewertung:** Fachlich klein, weil CR-03 die Regel „fällig“ schon bereitstellt. Architektonisch die erste Verbindung nach außen; sie liegt wie Datei und Uhr hinter einer Schnittstelle, deshalb bleibt die Geschäftslogik ohne Netzwerk testbar. Der eigentliche Preis ist die Änderung von NFR-05 und die Verantwortung für Zugangsdaten (ADR-008).
+
+## CR-05: Erinnerung per E-Mail entfernen
+
+| Feld | Inhalt |
+|---|---|
+| **ID** | CR-05 |
+| **Datum** | 14.12.2026 |
+| **Auslöser** | Entscheidung des Projektverantwortlichen am 14.12.2026 nach einer strengen Probe-Begutachtung des Projekts: Die Erinnerung per E-Mail aus [CR-04](#cr-04-erinnerung-per-e-mail) wird vollständig entfernt, zusammen mit dem Befehl `todo erinnern`, der nur für sie eingebaut wurde. |
+| **Gründe** | 1. Die Funktion wurde nie mit einem echten Mailserver geprüft: Der manuelle Test M-09 ist nicht durchgeführt. 2. Sie war nur Could (REQ-27, REQ-28), und laut Projektaufgabe ist das Ziel nicht ein möglichst großer Funktionsumfang. 3. Sie war die einzige Funktion, die Daten an einen anderen Rechner sendet (Ausnahme in NFR-05). 4. Die Einrichtung ist aufwendig (Umgebungsvariablen, bei Gmail Bestätigung in zwei Schritten und App-Passwort). |
+| **Art** | Streichung von Anforderungen (US-16, REQ-27, REQ-28), Rücknahme der Ausnahme in einer Qualitätsanforderung (NFR-05) und Aufhebung einer Architekturentscheidung (ADR-008) |
+| **Entscheidung** | Angenommen am 14.12.2026 (Entscheidung des Projektverantwortlichen) |
+| **Issue / PR** | [#110](https://github.com/zabihsediqi2000-lang/todo-manager/issues/110) |
+| **Priorität** | REQ-27 und REQ-28 jetzt Won't (siehe [Priorisierung](requirements/07-priorisierung.md)) |
+
+### Impact-Analyse
+
+**Kernaussage:** Der Versand lag wie Datei und Uhr hinter einer Schnittstelle ([ADR-004](architecture/adr/ADR-004-schnittstellen-und-dependency-injection.md)), und CR-04 hatte bestehenden Code nur ergänzt. Deshalb lässt er sich ebenso sauber wieder entfernen: Gelöscht werden `mail.py` und genau die Ergänzungen aus CR-04. Weboberfläche, Repository, Uhr und Datenformat bleiben unverändert. Erhalten bleiben aus CR-03 der Erinnerungshinweis in `todo liste` und im Browser (REQ-25) und die Systembenachrichtigung im Browser (REQ-26). Gestrichene Nummern (US-16, AK-16.1 bis AK-16.5, REQ-27, REQ-28, TC-50 bis TC-54, M-09) werden nicht neu vergeben.
+
+| Artefakt | Betroffen? | Änderung | Stand |
+|---|---|---|---|
+| Vision, Kontext ([01](requirements/01-vision-und-ziele.md), [02](requirements/02-stakeholder-und-kontext.md)) | ja | Ausnahme für die E-Mail und Mailserver als Nachbarsystem entfernt | erledigt |
+| Glossar ([README](requirements/README.md)) | ja | „Mail-Einstellungen“ entfernt | erledigt |
+| Epics und User Stories ([03](requirements/03-epics-und-user-stories.md)) | ja | **US-16** gestrichen, AK-16.1 bis AK-16.5 entfallen; EP-03 wieder ohne E-Mail | erledigt |
+| Use Cases ([04](requirements/04-use-cases.md)) | ja | UC-10 wieder ohne `--mail`, ohne Alternativen 3b/3b1 und ohne Akteur Mailserver; Use-Case-Diagramm neu erzeugt | erledigt |
+| Funktionale Anforderungen ([05](requirements/05-funktionale-anforderungen.md)) | ja | **REQ-27** und **REQ-28** gestrichen | erledigt |
+| Qualitätsanforderungen ([06](requirements/06-nichtfunktionale-anforderungen.md)) | ja | **NFR-05** wieder ohne Ausnahme: keine Verbindung zu anderen Rechnern | erledigt |
+| Priorisierung ([07](requirements/07-priorisierung.md)) | ja | REQ-27 und REQ-28 Won't; Won't-Eintrag „Erinnerung per E-Mail“ mit Verlauf (#70, CR-04, CR-05) | erledigt |
+| Architektur ([architecture/](architecture/)) | ja | **ADR-008** aufgehoben (bleibt als Nachweis erhalten); Komponente SmtpMailer und Schnittstelle IMailer entfernt; Komponenten- und Verteilungsdiagramm ohne Mailserver; QS-4 und NFR-Zuordnung wieder ohne Ausnahme; Vermerke in ADR-004 und ADR-007; Architekturstil 2.6 | erledigt |
+| Detailentwurf ([design/](design/)), Coding-Standard | ja | Klassendiagramm ohne `IMailer`, `SmtpMailer`, `MailSettings`, `MailError`, `FakeMailer`, `send_reminder` und Befehl `erinnern`; Sequenzdiagramm „Erinnerung per E-Mail“ entfallen; Beispiele in CS-09 und CS-14 | erledigt |
+| Datenmodell ([03](design/03-datenmodell.md)) | nein | Die E-Mail hat nie etwas in `tasks.json` gespeichert | – |
+| Code (`src/`) | ja | `mail.py` gelöscht; die Ergänzungen aus CR-04 in `service.py`, `model.py`, `cli.py` und `__main__.py` entfernt | erledigt |
+| Tests (`tests/`) | ja | `test_mail.py` (32 Tests) und Attrappe `FakeMailer` gelöscht; 14 Tests zu AK-16.x in `test_service.py`, `test_cli.py` und `test_main.py` entfernt; 426 → 380 Tests, Abdeckung der Kernlogik weiter 100 % | erledigt |
+| Testkonzept, Akzeptanztests, Testbericht ([testing/](testing/)) | ja | TC-50 bis TC-54 und M-09 entfallen; Zahlen im Testbericht | erledigt |
+| Traceability ([traceability.md](traceability.md)) | ja | REQ-27 und REQ-28 gestrichen, Zeile für `mail.py` entfernt, Zeile für CR-05 | erledigt |
+| README, CHANGELOG, CLAUDE.md, KI-Nutzung | ja | Abschnitt „Erinnerung per E-Mail“ und Befehl `erinnern` aus der README entfernt; Eintrag im CHANGELOG; Regel zu Zugangsdaten in CLAUDE.md angepasst; Eintrag in der KI-Nutzung | erledigt |
+
+**Bewertung:** Das Entfernen war so lokal wie das Hinzufügen: Im Code wurden 349 Zeilen gelöscht, davon 203 in `mail.py`, und keine andere Regel und keine andere Oberfläche musste angepasst werden ([Architekturstil 2.6](architecture/02-architekturstil.md#26-bewährung-bei-den-änderungen-cr-04-und-cr-05)). NFR-05 gilt wieder ohne Ausnahme; damit entfallen auch die Verantwortung für Zugangsdaten und der offene Test M-09. Der Preis: Eine Erinnerung erscheint nur, solange der Nutzer das Programm benutzt (`todo liste`) oder die Seite im Browser geöffnet hat (Won't „Erinnerungen bei geschlossenem Programm“ in der [Priorisierung](requirements/07-priorisierung.md)).

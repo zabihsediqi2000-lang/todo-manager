@@ -16,13 +16,12 @@ Geschäftslogik (kennt die Regeln, weiß nichts von Datei oder Bildschirm):
 Datenzugriff und Infrastruktur (spricht mit der Außenwelt):
     ``repository.py`` Speichern in einer JSON-Datei (ADR-002)
     ``clock.py``      heutiges Datum
-    ``mail.py``       E-Mail-Versand (CR-04, ADR-008)
 
 Start (Composition Root, hier werden die Teile zusammengesteckt):
     ``__main__.py``   für ``todo``
     ``web_main.py``   für ``todo-web``
 
 Die Pfeile zeigen nur nach unten: Präsentation → Geschäftslogik → Modell. Datenzugriff
-wird über Schnittstellen (``ITaskRepository``, ``IClock``, ``IMailer``) eingesteckt
-(ADR-004), damit die Geschäftslogik ohne Datei, Uhr und Mailserver testbar ist.
+wird über Schnittstellen (``ITaskRepository``, ``IClock``) eingesteckt (ADR-004), damit
+die Geschäftslogik ohne Datei und Uhr testbar ist.
 """

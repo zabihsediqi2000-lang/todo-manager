@@ -14,8 +14,8 @@ Ablauf eines Befehls, z. B. ``todo neu "Einkaufen" -p hoch``:
     4. Das Ergebnis wird ausgegeben; fachliche Fehler fängt ``run`` an einer Stelle ab.
 
 Entstanden am 08.12.2026 (#24, v0.3). Später ergänzt: Erinnerung vor der Tabelle
-(CR-03, #68), Befehl ``erinnern`` mit ``--mail`` (CR-04, #72), Prüfungen aus der
-Gesamtdurchsicht (#74).
+(CR-03, #68) und Prüfungen aus der Gesamtdurchsicht (#74). Der Befehl ``erinnern`` mit
+``--mail`` aus CR-04 (#72) ist durch CR-05 (#110) wieder entfernt.
 """
 
 # Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
@@ -36,7 +36,6 @@ from todo_manager.model import (
     DATE_EXAMPLE,
     MAX_DESCRIPTION_LENGTH,
     MAX_TITLE_LENGTH,
-    MailError,
     Priority,
     SortKey,
     Status,
@@ -49,7 +48,7 @@ from todo_manager.model import (
 )
 
 # Aus der Geschäftslogik: der Service, an den jeder Befehl weitergegeben wird
-from todo_manager.service import IMailer, TaskService, describe_due_task
+from todo_manager.service import TaskService
 
 # Großgeschrieben, damit überfällige Aufgaben auch ohne Farbe auffallen (REQ-18)
 OVERDUE_MARK = "ÜBERFÄLLIG"
@@ -65,7 +64,6 @@ Beispiele:
   todo bearbeiten 1 --keine-frist
   todo zeigen 1
   todo loeschen 1
-  todo erinnern --mail
 
 Hilfe zu einem Befehl: todo BEFEHL -h, z. B. todo neu -h"""
 
@@ -139,8 +137,6 @@ class CommandLineInterface:
         input_func: Liest eine Eingabezeile, z. B. ``input``; für die Löschbestätigung.
         out: Ziel für normale Ausgaben, z. B. ``sys.stdout``.
         err: Ziel für Fehlermeldungen, z. B. ``sys.stderr``.
-        mailer_factory: Erzeugt den Mailversand erst bei ``erinnern --mail`` (CR-04). So
-            stören fehlende Mail-Einstellungen keinen anderen Befehl.
     """
 
     def __init__(
@@ -149,11 +145,9 @@ class CommandLineInterface:
         input_func: Callable[[str], str],
         out: TextIO,
         err: TextIO,
-        mailer_factory: Callable[[], IMailer] | None = None,
     ) -> None:
         # Alles Übergebene merken; der Unterstrich bedeutet „nur für diese Klasse“
         self._service = service
-        self._mailer_factory = mailer_factory
         self._input = input_func
         self._out = out
         self._err = err
@@ -293,23 +287,7 @@ class CommandLineInterface:
         )
         show.add_argument("task_id", metavar="ID", type=_parse_id, help="ID der Aufgabe")
         show.set_defaults(handler=self._cmd_show)
-
-        # Befehl „erinnern“: fällige Aufgaben zeigen oder mailen (UC-10, CR-04)
-        remind = commands.add_parser(
-            "erinnern",
-            help="fällige Aufgaben anzeigen oder per E-Mail senden",
-            description=(
-                "Zeigt die überfälligen und heute fälligen Aufgaben. Mit --mail wird eine "
-                "E-Mail an die eingerichtete Adresse gesendet, aber nur, wenn etwas fällig ist. "
-                "Einrichtung: README, Abschnitt „Erinnerung per E-Mail“."
-            ),
-            epilog="Beispiel: todo erinnern --mail",
-        )
-        remind.add_argument(
-            "--mail", action="store_true", help="Erinnerung per E-Mail senden (CR-04)"
-        )
-        remind.set_defaults(handler=self._cmd_remind)
-        # Fertiger Parser mit allen sieben Befehlen
+        # Fertiger Parser mit allen sechs Befehlen
         return parser
 
     @staticmethod
@@ -429,37 +407,6 @@ class CommandLineInterface:
             self._print("Keine Aufgaben vorhanden.")
         else:
             self._print("Keine Aufgaben passend zum Filter.")
-
-    def _cmd_remind(self, args: argparse.Namespace) -> None:
-        """UC-10: fällige Aufgaben anzeigen oder per E-Mail senden (REQ-27, REQ-28)."""
-        # Mit --mail: E-Mail senden statt anzeigen
-        if args.mail:
-            self._send_reminder_mail()
-            return
-        overview = self._service.get_overview()
-        if not overview.due:
-            # Nichts fällig: kurze Meldung und fertig
-            self._print("Keine fälligen Aufgaben.")
-            return
-        self._print(self._reminder_line(overview))
-        # Sonst: Zusammenfassung und darunter jede fällige Aufgabe mit ID
-        for info in overview.due_tasks:
-            self._print(f"  {info.task.id}: {describe_due_task(info)}")
-
-    def _send_reminder_mail(self) -> None:
-        """``erinnern --mail``: senden und melden, ob gesendet wurde (AK-16.1, AK-16.2)."""
-        # Sicherheitsnetz: ohne Mail-Baustein kann nicht gesendet werden
-        if self._mailer_factory is None:
-            raise MailError("Der Mailversand ist in diesem Programm nicht eingerichtet.")
-        mailer = self._mailer_factory()  # wirft MailError bei fehlenden Einstellungen
-        # Der Service entscheidet, ob etwas fällig ist, und sendet nur dann
-        overview = self._service.send_reminder(mailer)
-        if overview.due:
-            self._print(
-                f"Erinnerung per E-Mail an {mailer.recipient} gesendet ({overview.due} fällig)."
-            )
-        else:
-            self._print("Keine fälligen Aufgaben. Es wurde keine E-Mail gesendet.")
 
     def _cmd_show(self, args: argparse.Namespace) -> None:
         """UC-09: eine Aufgabe mit allen Feldern anzeigen (REQ-21)."""

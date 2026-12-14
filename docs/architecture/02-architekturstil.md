@@ -19,17 +19,17 @@ Das System wird als **Schichtenarchitektur mit drei Schichten** umgesetzt und al
 ```mermaid
 flowchart TB
     P["<b>Präsentationsschicht</b><br/>CLI · Web (CR-02)"]
-    L["<b>Geschäftslogikschicht</b><br/>TaskService · Domain<br/>(definiert ITaskRepository, IClock, IMailer)"]
-    D["<b>Datenzugriffsschicht</b><br/>JsonTaskRepository · SystemClock · SmtpMailer (CR-04)"]
+    L["<b>Geschäftslogikschicht</b><br/>TaskService · Domain<br/>(definiert ITaskRepository, IClock)"]
+    D["<b>Datenzugriffsschicht</b><br/>JsonTaskRepository · SystemClock"]
     P -- "ruft auf über ITaskService" --> L
-    L -- "ruft auf über ITaskRepository, IClock, IMailer" --> D
+    L -- "ruft auf über ITaskRepository, IClock" --> D
 ```
 
 ## 2.3 Schichtregeln
 
 1. **Strikte Schichtung:** Eine Schicht ruft nur die direkt darunterliegende Schicht auf. CLI und Web greifen **nie** direkt auf die Datei zu.
-2. **Kommunikation nur über Schnittstellen:** CLI und Web → `ITaskService`; TaskService → `ITaskRepository`, `IClock` und `IMailer` (CR-04).
-3. **Abhängigkeitsumkehr:** Die Schnittstellen `ITaskRepository`, `IClock` und `IMailer` gehören zur **Geschäftslogikschicht**. Sie legt fest, *was* sie braucht; die Datenzugriffsschicht setzt es um. Dadurch hängt die Geschäftslogik von keiner konkreten Speichertechnik ab ([ADR-004](adr/ADR-004-schnittstellen-und-dependency-injection.md)).
+2. **Kommunikation nur über Schnittstellen:** CLI und Web → `ITaskService`; TaskService → `ITaskRepository` und `IClock`.
+3. **Abhängigkeitsumkehr:** Die Schnittstellen `ITaskRepository` und `IClock` gehören zur **Geschäftslogikschicht**. Sie legt fest, *was* sie braucht; die Datenzugriffsschicht setzt es um. Dadurch hängt die Geschäftslogik von keiner konkreten Speichertechnik ab ([ADR-004](adr/ADR-004-schnittstellen-und-dependency-injection.md)).
 4. **Gemeinsames Vokabular:** Die Datentypen der Domäne (`Task`, `Priority`, `Status`) dürfen alle Schichten verwenden. Sie enthalten keine Ein-/Ausgabe und keinen Dateizugriff.
 5. **Validierung an genau einer Stelle:** Fachliche Regeln (z. B. Titel 1–100 Zeichen) prüft nur die Geschäftslogik. CLI und Web wandeln nur Text in Datentypen um (z. B. „18.12.2026“ in ein Datum) und melden Formatfehler.
 
@@ -47,8 +47,8 @@ Mit [CR-02](../change-request.md#cr-02-bedienung-im-browser) kam die Bedienung i
 
 Ergebnis: Der Merge der Weboberfläche (PR #27) hat **keine einzige bestehende Quelldatei geändert**, nur vier neue hinzugefügt (prüfbar mit `git diff --stat 18d7e19 4fc291a -- src`). Alle Regeln (Titel, Frist, Status, Löschbestätigung im Ablauf) gelten in beiden Oberflächen gleich, weil sie nur in der Geschäftslogik stehen. Damit hat sich die Entscheidung für Schichten bei einer echten Änderung bewährt: genau der Fall, den ADR-001 als positive Konsequenz vorhergesagt hat.
 
-## 2.6 Bewährung bei der Änderung CR-04
+## 2.6 Bewährung bei den Änderungen CR-04 und CR-05
 
-Mit [CR-04](../change-request.md#cr-04-erinnerung-per-e-mail) kam die Erinnerung per E-Mail hinzu, also zum ersten Mal eine Verbindung nach außen. Sie wurde wie Datei und Uhr behandelt: Die Geschäftslogik definiert die Schnittstelle `IMailer`, die neue Komponente `SmtpMailer` (`mail.py`) in der Datenzugriffs-/Infrastrukturschicht setzt sie um ([ADR-008](adr/ADR-008-e-mail-mit-smtplib.md)).
+Mit [CR-04](../change-request.md#cr-04-erinnerung-per-e-mail) kam am 10.12.2026 die Erinnerung per E-Mail hinzu, also zum ersten Mal eine Verbindung nach außen. Sie wurde wie Datei und Uhr behandelt: Die Geschäftslogik definierte die Schnittstelle `IMailer`, die neue Komponente `SmtpMailer` (`mail.py`) in der Datenzugriffs-/Infrastrukturschicht setzte sie um ([ADR-008](adr/ADR-008-e-mail-mit-smtplib.md)). In `service.py` und `model.py` wurde **keine bestehende Zeile geändert**, nur ergänzt (`IMailer`, `send_reminder`, `MailError`). Geändert wurden nur die CLI (neuer Befehl `erinnern`) und die Composition Root `__main__.py` (prüfbar mit `git diff --stat b807e9a 5c561fb -- src`).
 
-Ergebnis: In `service.py` und `model.py` wurde **keine bestehende Zeile geändert**, nur ergänzt (`IMailer`, `send_reminder`, `MailError`). Geändert wurden nur die CLI (neuer Befehl `erinnern`) und die Composition Root `__main__.py` (prüfbar mit `git diff --stat b807e9a 5c561fb -- src`). Weil der Service den Versand nur über `IMailer` kennt, sendet kein einziger Test eine echte E-Mail. Die Regel „fällig“ aus CR-03 wurde unverändert wiederverwendet.
+Mit [CR-05](../change-request.md#cr-05-erinnerung-per-e-mail-entfernen) wurde die Erinnerung per E-Mail am 14.12.2026 wieder entfernt. Auch das blieb auf die Ränder beschränkt: Gelöscht wurden `mail.py` und genau die Teile, die CR-04 ergänzt hatte. Weboberfläche, Repository und Uhr blieben **unverändert**, und keine andere Regel musste angepasst werden (prüfbar mit `git diff --stat e186458 2541609 -- src`: 349 Zeilen gelöscht, davon 203 in `mail.py`; die 18 ergänzten Zeilen sind Kommentare und ein gekürzter Import). Damit hat sich die Schichtenarchitektur auch beim Zurücknehmen einer Funktion bewährt.

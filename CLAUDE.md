@@ -31,7 +31,7 @@ Arbeitsregeln für Claude Code in diesem Repository. Claude Code liest diese Dat
 
 ## Grenzen
 
-- Keine Passwörter, App-Passwörter oder Bestätigungscodes eingeben, ansehen oder speichern. Die Zugangsdaten für die E-Mail-Erinnerung setzt der Nutzer selbst als Umgebungsvariablen.
+- Keine Passwörter, App-Passwörter oder Bestätigungscodes eingeben, ansehen oder speichern.
 - Die echte Datendatei `~/.todo-manager/tasks.json` nicht anfassen. Zum Ausprobieren `TODO_MANAGER_FILE` auf eine Testdatei setzen.
 - Nichts zurückdatieren und nichts als Ergebnis eintragen, das nicht wirklich so passiert ist.
 - Nichts ohne Zustimmung verschicken oder veröffentlichen.

@@ -1,20 +1,20 @@
 """Anwendungslogik des To-do-Managers (Komponente „TaskService“, Geschäftslogikschicht).
 
 Der ``TaskService`` setzt die Use Cases um: Er lädt die Aufgaben, ändert sie über das
-Domänenmodell und speichert sie sofort wieder (REQ-19). Repository, Uhr und Mailversand
-kennt er nur über die Schnittstellen ``ITaskRepository``, ``IClock`` und ``IMailer``
-(ADR-004). Deshalb importiert dieses Modul weder ``repository.py`` noch ``clock.py`` noch
-``mail.py`` (Detailentwurf 1.4).
+Domänenmodell und speichert sie sofort wieder (REQ-19). Repository und Uhr kennt er nur
+über die Schnittstellen ``ITaskRepository`` und ``IClock`` (ADR-004). Deshalb importiert
+dieses Modul weder ``repository.py`` noch ``clock.py`` (Detailentwurf 1.4).
 
 Warum so? Der Service ist das Herz des Programms. Er weiß, *was* bei „Aufgabe anlegen“
 passiert, aber nicht, *wo* gespeichert wird oder *wie* etwas angezeigt wird. Deshalb
 benutzen Kommandozeile und Weboberfläche denselben Service, und die Tests können ihn mit
-Attrappen (``tests/doubles.py``) prüfen, ohne echte Datei, Uhr oder Mailserver.
+Attrappen (``tests/doubles.py``) prüfen, ohne echte Datei oder Uhr.
 
-Aufbau: Schnittstellen (Protocols) → Text der Erinnerung → Sortierregeln → ``TaskService``
-mit einer Methode je Anwendungsfall (Use Case aus ``docs/requirements/04-use-cases.md``).
+Aufbau: Schnittstellen (Protocols) → Sortierregeln → ``TaskService`` mit einer Methode je
+Anwendungsfall (Use Case aus ``docs/requirements/04-use-cases.md``).
 
-Entstanden am 08.12.2026 (#22, v0.3), erweitert durch CR-03 (Übersicht) und CR-04 (Mail).
+Entstanden am 08.12.2026 (#22, v0.3), erweitert durch CR-03 (Übersicht). Der Mailversand
+aus CR-04 ist durch CR-05 (#110) wieder entfernt.
 """
 
 # Typangaben wie „int | None“ werden erst bei Bedarf ausgewertet (übliche Python-Praxis)
@@ -28,7 +28,7 @@ from datetime import date
 from typing import Any, Protocol
 
 # Aus dem Modell: alle fachlichen Begriffe. Der Service kennt nur das Modell und die
-# Schnittstellen unten, nicht die Datei, die Uhr oder den Mailserver selbst.
+# Schnittstellen unten, nicht die Datei oder die Uhr selbst.
 from todo_manager.model import (
     Priority,
     SortKey,
@@ -38,7 +38,6 @@ from todo_manager.model import (
     TaskInfo,
     TaskOverview,
     Urgency,
-    format_date,
 )
 
 # --- Schnittstellen (ADR-004) ---------------------------------------------------------
@@ -61,49 +60,6 @@ class IClock(Protocol):
 
     def today(self) -> date:
         """Gibt das heutige Datum zurück."""
-
-
-class IMailer(Protocol):
-    """Sendet eine E-Mail an den eingerichteten Empfänger (CR-04, ADR-008).
-
-    Im Programm ``mail.SmtpMailer``, im Test eine Attrappe, die nichts wirklich sendet.
-    """
-
-    @property
-    def recipient(self) -> str:
-        """Adresse, an die die E-Mail geht."""
-
-    def send(self, subject: str, body: str) -> None:
-        """Sendet die E-Mail; wirft ``MailError``, wenn das nicht gelingt."""
-
-
-# --- Text der Erinnerung (REQ-25, REQ-27) -------------------------------------------------
-
-
-def describe_due_task(info: TaskInfo) -> str:
-    """Eine fällige Aufgabe als Zeile, z. B. „Steuer abgeben – überfällig (Frist 05.12.2026)“."""
-    # Frist als TT.MM.JJJJ; „–“, falls keine gesetzt ist (kommt bei fälligen Aufgaben nicht vor)
-    due = format_date(info.task.due) if info.task.due is not None else "–"
-    return f"{info.task.title} – {info.urgency.value} (Frist {due})"
-
-
-def reminder_mail(overview: TaskOverview) -> tuple[str, str]:
-    """Betreff und Text der Erinnerungs-E-Mail (REQ-27, AK-16.1).
-
-    Enthält nur Titel, Art und Frist der fälligen Aufgaben, keine Beschreibung (NFR-05).
-    """
-    # Betreff: Anzahl in Einzahl oder Mehrzahl und das heutige Datum
-    count = f"{overview.due} Aufgabe" if overview.due == 1 else f"{overview.due} Aufgaben"
-    today = format_date(overview.today)
-    subject = f"To-do-Manager: {count} fällig ({today})"
-    # Text: je fällige Aufgabe eine Zeile mit Spiegelstrich
-    lines = "\n".join(f"- {describe_due_task(info)}" for info in overview.due_tasks)
-    body = (
-        f"Hallo,\n\nam {today} brauchen dich diese Aufgaben:\n\n{lines}\n\n"
-        "Diese E-Mail hat der To-do-Manager mit „todo erinnern --mail“ gesendet.\n"
-    )
-    # Beide Teile zurückgeben; gesendet wird woanders (IMailer)
-    return subject, body
 
 
 # --- Sortierregeln (REQ-17; Strategy in funktionaler Form, Entwurf 4.3) ------------------
@@ -352,25 +308,6 @@ class TaskService:
             due_soon=counts[Urgency.DUE_SOON],
             due_tasks=tuple(due_tasks),
         )
-
-    def send_reminder(self, mailer: IMailer) -> TaskOverview:
-        """Sendet eine E-Mail mit allen fälligen Aufgaben, falls es welche gibt (UC-10, REQ-27).
-
-        Args:
-            mailer: Versand der E-Mail; wird nur aufgerufen, wenn etwas fällig ist (AK-16.2).
-
-        Returns:
-            Die Übersicht, damit die Oberfläche melden kann, ob gesendet wurde.
-
-        Raises:
-            StorageError: Wenn das Laden scheitert.
-            MailError: Wenn das Senden scheitert (REQ-28).
-        """
-        overview = self.get_overview()
-        # Nichts fällig → keine E-Mail, damit niemand leere Erinnerungen bekommt (AK-16.2)
-        if overview.due:
-            mailer.send(*reminder_mail(overview))
-        return overview
 
     # --- Hilfsoperationen ---------------------------------------------------------------
 

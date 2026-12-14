@@ -13,6 +13,8 @@ Die Sequenzdiagramme zeigen, wie die Objekte aus dem [Klassendiagramm](01-klasse
 | [2.5 Zustandsdiagramm Status](#25-zustandsdiagramm-status-einer-aufgabe) | UC-01, UC-03, UC-04 | Lebenszyklus einer Aufgabe; macht REQ-13 (jeder Wechsel erlaubt) sichtbar |
 | [2.6 sd Aufgabe anlegen im Browser](#26-sd-aufgabe-anlegen-im-browser-uc-01-cr-02) | UC-01 über die Weboberfläche | zeigt, dass Web denselben `TaskService` aufruft wie die CLI, dazu Schutz vor fremden Seiten und Post/Redirect/Get (CR-02) |
 
+Das Sequenzdiagramm „sd Erinnerung per E-Mail“ (bisher 2.7, UC-10, CR-04) ist durch [CR-05](../change-request.md#cr-05-erinnerung-per-e-mail-entfernen) entfallen, weil es die Erinnerung per E-Mail nicht mehr gibt.
+
 ## 2.1 sd Aufgabe anlegen (UC-01)
 
 ```mermaid
@@ -226,55 +228,3 @@ sequenceDiagram
 ```
 
 **Bezug:** REQ-22 (Bedienung im Browser), NFR-05 (nur eigene Seite, [ADR-006](../architecture/adr/ADR-006-weboberflaeche-mit-http-server.md)) sowie dieselben REQs wie in 2.1. Der Vergleich mit 2.1 zeigt den Nutzen der Schichten: Ab dem Aufruf `create_task` ist der Ablauf **identisch**; nur Eingabe und Ausgabe unterscheiden sich. Der `Handler` übersetzt nur zwischen HTTP und `WebInterface`. Darum lässt sich `WebInterface.handle` ohne Server testen. Die Weiterleitung (303) verhindert, dass „Neu laden“ die Aufgabe ein zweites Mal anlegt.
-
-## 2.7 sd Erinnerung per E-Mail (UC-10, CR-04)
-
-```mermaid
-sequenceDiagram
-    actor N as Nutzer / Aufgabenplanung
-    participant M as main()
-    participant C as :CommandLineInterface
-    participant S as :TaskService
-    participant R as :ITaskRepository
-    participant U as :IClock
-    participant X as :SmtpMailer
-    participant MS as Mailserver
-
-    N->>M: todo erinnern --mail
-    M->>C: run(["erinnern", "--mail"])
-    C->>M: mailer_factory()
-    M->>M: MailSettings.from_env(os.environ)
-    alt Einstellung fehlt
-        M-->>C: MailError („Mail-Einstellungen fehlen: TODO_MAIL_PASSWORT …“)
-        C-->>N: Meldung auf stderr, Exit-Code 1 (keine Verbindung)
-    else Einstellungen vollständig
-        M-->>C: mailer
-        C->>S: send_reminder(mailer)
-        S->>R: load()
-        R-->>S: TaskCollection
-        S->>U: today()
-        U-->>S: 2026-12-10
-        S->>S: get_overview(): TaskInfo.of(...) je Aufgabe, zählen
-        alt nichts fällig
-            S-->>C: TaskOverview (due = 0)
-            C-->>N: „Keine fälligen Aufgaben. Es wurde keine E-Mail gesendet.“
-        else mindestens eine Aufgabe fällig
-            S->>S: reminder_mail(overview): Betreff, Text (Titel, Art, Frist)
-            S->>X: send(subject, body)
-            X->>MS: Verbindung, STARTTLS bzw. SSL, Anmeldung, Nachricht
-            alt Server lehnt ab oder nicht erreichbar
-                MS-->>X: Fehler
-                X-->>S: MailError (ohne Passwort)
-                S-->>C: MailError
-                C-->>N: Meldung auf stderr, Exit-Code 1
-            else angenommen
-                MS-->>X: OK
-                X-->>S: –
-                S-->>C: TaskOverview (due = 2)
-                C-->>N: „Erinnerung per E-Mail an … gesendet (2 fällig).“
-            end
-        end
-    end
-```
-
-**Bezug:** REQ-27, REQ-28, UC-10 (Alternativen 3b, 3b1), NFR-05, [ADR-008](../architecture/adr/ADR-008-e-mail-mit-smtplib.md). Der `TaskService` kennt den Versand nur über `IMailer`; er erhält ihn erst beim Aufruf von `send_reminder`. Die Einstellungen werden erst gelesen, wenn `--mail` angegeben ist, damit fehlende Mail-Einstellungen keinen anderen Befehl stören. Im Test ersetzt `FakeMailer` den `SmtpMailer`; es entsteht keine Verbindung.
