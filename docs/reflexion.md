@@ -8,7 +8,7 @@ In diesem Text schaue ich auf mein Projekt „To-do-Manager“ zurück. Ich bean
 
 Ich habe am Ende ein Programm, das sehr gut läuft. Damit bin ich wirklich sehr zufrieden.
 
-Am wichtigsten ist mir, dass es zuverlässig ist. Meine Aufgaben gehen nicht verloren, selbst wenn beim Speichern etwas schiefgeht. Außerdem laufen alle 426 automatischen Tests durch, unter Windows genauso wie unter Ubuntu.
+Am wichtigsten ist mir, dass es zuverlässig ist. Meine Aufgaben gehen nicht verloren, selbst wenn beim Speichern etwas schiefgeht. Außerdem laufen alle 382 automatischen Tests durch, unter Windows genauso wie unter Ubuntu.
 
 Genauso wichtig ist mir, dass ich verstehe, was im Programm passiert. Ich kann erklären, wie die drei Schichten zusammenarbeiten. Am besten geht das mit dem Bild von einem Restaurant: Die Oberflächen sind die Kellner, sie nehmen meine Eingaben an. Der `TaskService` ist der Koch, er kennt die Regeln. Und das Repository ist die Vorratskammer, dort wird alles in einer Datei gespeichert. Weil diese Teile sauber getrennt sind, konnte später die Bedienung im Browser dazukommen, ohne dass der alte Code geändert werden musste.
 
@@ -46,7 +46,7 @@ Alle drei Fehler sind behoben. Für jeden gibt es jetzt einen eigenen Test, dami
 
 Aufgefallen ist mir auch, dass aus meinem Datum 08.12. plötzlich der 12.08. wurde. Erst dachte ich, das liegt nur an meinem Chrome, weil er auf Englisch eingestellt ist und das Datum als Monat/Tag/Jahr erwartet. Aber als es im Benutzbarkeitstest auch einer anderen Person passiert ist, habe ich gemerkt, dass es doch ein Problem im Programm war. Jetzt gibt man die Frist einfach als TT.MM.JJJJ ein ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)).
 
-Den Benutzbarkeitstest habe ich zweimal gemacht, jedes Mal mit drei Personen, die das Programm noch nie gesehen hatten ([Akzeptanztests 2.3](testing/02-akzeptanztests.md#23-benutzbarkeitstest-nfr-03)). Im ersten Durchgang hat eine Person die Frist falsch gespeichert. Überrascht hat mich, dass so ein kleines Detail wie das Datumsformat so viel ausmacht. Nach der Verbesserung habe ich den Test am 13.12.2026 mit drei neuen Personen wiederholt ([#86](https://github.com/zabihsediqi2000-lang/todo-manager/issues/86)). Diesmal haben es alle drei richtig geschafft, in 10, 26 und 12 Sekunden. Ich war erleichtert, weil es beim ersten Mal nicht geklappt hatte, und auch stolz, weil meine Verbesserung funktioniert hat. Gelernt habe ich daraus, dass automatische Tests nicht reichen. Man muss ein Programm auch mit echten Menschen ausprobieren.
+Den Benutzbarkeitstest im Browser habe ich zweimal gemacht, jedes Mal mit drei Personen, die das Programm noch nie gesehen hatten ([Akzeptanztests 2.3](testing/02-akzeptanztests.md#23-benutzbarkeitstest-nfr-03)). Im ersten Durchgang hat eine Person die Frist falsch gespeichert. Überrascht hat mich, dass so ein kleines Detail wie das Datumsformat so viel ausmacht. Nach der Verbesserung habe ich den Test am 13.12.2026 mit drei neuen Personen wiederholt ([#86](https://github.com/zabihsediqi2000-lang/todo-manager/issues/86)). Diesmal haben es alle drei richtig geschafft, in 10, 26 und 12 Sekunden. Ich war erleichtert, weil es beim ersten Mal nicht geklappt hatte, und auch stolz, weil meine Verbesserung funktioniert hat. Gelernt habe ich daraus, dass automatische Tests nicht reichen. Man muss ein Programm auch mit echten Menschen ausprobieren. Den Test der Kommandozeile habe ich erst am 15.12.2026 gemacht. Was dabei schiefging, steht oben unter „Was würde ich anders machen?“.
 
 ## Mein Fazit
 

@@ -12,6 +12,10 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Benutzbarkeitstest der Kommandozeile (NFR-03, Durchgang 3) am 15.12.2026 mit fünf Personen (#116): alle legten die Aufgabe richtig an, unabhängig war aber nur P1 (0:20, allein mit `todo --help`). P2 und P3 kannten den Befehl vorher, bei P4 und P5 ist das nicht auszuschließen. NFR-03 ist für die Kommandozeile damit nicht belegt; die Mängel im Ablauf und die Lehre daraus stehen in Akzeptanztests 2.3.
 - Benutzbarkeitstest der Kommandozeile: sechste Person nachgetragen (#119). Sie gab den Befehl ein, bevor sie die Hilfe aufrief, und wird deshalb nicht als unabhängig gewertet; ein weiterer Versuch ohne geleerten Bildschirm ist als nicht gewertet vermerkt. Damit bleibt es bei 1 von 6 unabhängigen Personen. In der Reflexion steht dazu ein eigener Absatz des Projektverantwortlichen („Was würde ich anders machen?“).
 
+### Behoben
+
+- Reflexion: veraltete Angaben korrigiert (#121), 382 statt 426 Tests; der zweifache Benutzbarkeitstest betrifft den Browser, der Test der Kommandozeile ist ergänzt.
+
 ### Entfernt
 
 - CR-05 Erinnerung per E-Mail entfernt (#110): Befehl `todo erinnern` (auch mit `--mail`), `mail.py` (`SmtpMailer`, `MailSettings`), `IMailer`, `send_reminder`, `MailError` und die Attrappe `FakeMailer`; dazu 46 Tests (426 → 380). US-16, REQ-27 und REQ-28 sind gestrichen, ADR-008 ist aufgehoben, NFR-05 gilt wieder ohne Ausnahme. Erhalten bleiben der Erinnerungshinweis in `todo liste` und im Browser (REQ-25) und die Systembenachrichtigung im Browser (REQ-26).
