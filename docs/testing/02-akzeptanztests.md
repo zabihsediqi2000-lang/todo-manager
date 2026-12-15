@@ -247,4 +247,27 @@ Durchgeführt am 09.12.2026 vom Projektverantwortlichen mit drei Personen aus se
 
 Durchgeführt vom Projektverantwortlichen mit drei **neuen** Personen, die nicht bei den anderen zugeschaut haben, im Chrome des Entwicklungsrechners (Sprache Englisch, wie in Durchgang 1). Jede Person hatte eine eigene, leere Testdatei (vorbereitet von der KI, je ein `todo-web` auf Port 8101 bis 8103). Zeiten mit der Stoppuhr gemessen; die KI hat danach in allen drei Datendateien geprüft, dass Titel „Zahnarzt anrufen“, Priorität `hoch` und Frist `2027-01-15` gespeichert sind.
 
-**Ergebnis Durchgang 2: NFR-03 für die Weboberfläche erfüllt.** Alle drei Personen haben die Aufgabe richtig und weit unter 2:00 angelegt; auch die Frist wurde diesmal von allen richtig eingegeben. Die Behebung von #62 hat damit gewirkt. Den Kommandozeilen-Teil von NFR-03 (nur mit `--help`) hat keine Testperson ausprobiert (Schritt 5 ist optional); er ist nur durch automatisierte Tests der Hilfe-Ausgabe belegt (`test_help_*_nfr_03`).
+**Ergebnis Durchgang 2: NFR-03 für die Weboberfläche erfüllt.** Alle drei Personen haben die Aufgabe richtig und weit unter 2:00 angelegt; auch die Frist wurde diesmal von allen richtig eingegeben. Die Behebung von #62 hat damit gewirkt. Den Kommandozeilen-Teil von NFR-03 (nur mit `--help`) hat in Durchgang 2 keine Testperson ausprobiert (Schritt 5 ist optional). Er wurde am 15.12.2026 in einem eigenen Durchgang nachgeholt (siehe unten).
+
+**Durchgang 3: Kommandozeile (15.12.2026, [#116](https://github.com/zabihsediqi2000-lang/todo-manager/issues/116))**
+
+Ablauf wie oben, aber ohne Browser. Jede Person saß vor einem Terminal in VS Code mit aktivierter Umgebung, eigener leerer Testdatei (`TODO_MANAGER_FILE`) und geleertem Bildschirm samt geleerter Befehlsliste (Ausnahme P4). Vorgelesen wurde: *„Lege mit dem Programm todo die Aufgabe ‚Zahnarzt anrufen‘ mit der Priorität hoch und der Frist 15.01.2027 an. Hilfe bekommst du mit todo --help.“*
+
+| Person (anonym) | Vorkenntnis | Oberfläche | Zeit | Erfolgreich? | unabhängig? | Beobachtungen |
+|---|---|---|---|---|---|---|
+| P1 | hat Erfahrung mit Computern | Kommandozeile | 0:20 | ja | ja | rief zuerst `todo --help` auf und tippte dann `todo neu "Zahnarzt anrufen" -p hoch -f 15.01.2027` nach dem Beispiel aus der Hilfe |
+| P2 | hat Erfahrung mit Computern | Kommandozeile | 0:18 | ja | **nein** | ohne `--help` direkt den richtigen Befehl. **Kannte den Befehl vorher** (vom Projektverantwortlichen auf Nachfrage bestätigt) |
+| P3 | hat Erfahrung mit Computern | Kommandozeile | 0:10 | ja | **nein** | ohne `--help` direkt den richtigen Befehl. **Kannte den Befehl vorher** (bestätigt) |
+| P4 | nicht notiert | Kommandozeile | nicht notiert | ja | **nicht belegbar** | Bildschirm vorher nicht geleert; ohne `--help` direkt genau derselbe Befehl. Wer ihn eingegeben hat, ist nicht geklärt |
+| P5 | nicht notiert | Kommandozeile | nicht notiert | ja | **nicht belegbar** | vor dem Test stand schon eine Ausgabe von `todo --help` im Terminal (wer sie aufgerufen hat, ist nicht geklärt), danach wurde der Bildschirm geleert; im Test dann ohne `--help` direkt genau derselbe Befehl |
+
+Durchgeführt vom Projektverantwortlichen. Die KI hat die Befehle zum Einrichten jedes Terminals vorgegeben, jede Einrichtung per Screenshot geprüft und danach in allen fünf Testdateien geprüft, dass Titel „Zahnarzt anrufen“, Priorität `hoch` und Frist `2027-01-15` gespeichert sind.
+
+**Mängel im Ablauf (offen benannt):**
+
+- Der Projektverantwortliche hat Claude während der Durchgänge von P1 und P2 nach dem richtigen Befehl gefragt, und Claude hat ihn genannt. Laut Projektverantwortlichem haben P1 und P2 den Befehl trotzdem nicht von ihm bekommen. Bei P2 hat der Projektverantwortliche später bestätigt, dass P2 den Befehl vorher kannte.
+- Der Befehl war ab da im Chat mit Claude auf dem Entwicklungsrechner sichtbar, und die Personen waren nicht räumlich getrennt. P2 und P3 kannten den Befehl laut Projektverantwortlichem vorher, bei P4 und P5 lässt sich das nicht ausschließen. Alle vier tippten ihn Zeichen für Zeichen gleich und ohne die Hilfe aufzurufen.
+- Vor P5 hat der Projektverantwortliche Claude erneut nach dem Befehl gefragt; Claude hat ihn diesmal nicht genannt.
+- Alle Personen mit notierter Vorkenntnis haben Erfahrung mit Computern; über Personen ohne Erfahrung sagt der Durchgang nichts.
+
+**Ergebnis Durchgang 3: NFR-03 für die Kommandozeile nicht belegt.** Unabhängig ist nur P1: In 0:20 und allein mit der Hilfe-Ausgabe wurde die Aufgabe richtig angelegt. Das spricht dafür, dass Hilfe und Beispiel ausreichen. Gefordert sind aber drei unabhängige Personen. Für die Kommandozeile bleibt NFR-03 deshalb nur durch eine unabhängige Person und die automatisierten Tests der Hilfe-Ausgabe (`test_help_*_nfr_03`) belegt. **Lehre für einen nächsten Test:** Die Testleitung darf die Lösung während des Tests nicht nachfragen. Die Personen warten getrennt und sehen weder den Bildschirm noch den Chat vorher.
