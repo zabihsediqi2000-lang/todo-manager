@@ -6,7 +6,7 @@ Einzelprojekt im Modul **Software Engineering (WS 2026/27)**, Hochschule Flensbu
 
 Ein kleiner To-do-Manager zum Organisieren von Aufgaben mit Prioritäten, Fristen und Status.
 
-> Status: in Entwicklung (Version 0.3). Bedienung im Browser oder über die Kommandozeile.
+> Status: Version 1.0, Abgabestand. Bedienung im Browser oder über die Kommandozeile.
 
 ## Repository-Struktur
 
