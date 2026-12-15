@@ -13,7 +13,7 @@ Die Matrix verfolgt jede Anforderung **vorwärts** bis zu Code und Test und jede
 | KD 1.x, SD 2.x | [Klassendiagramm](design/01-klassendiagramm.md), [Sequenzdiagramme](design/02-sequenzdiagramme.md) |
 | TC-xx | Testfall in [Akzeptanztests](testing/02-akzeptanztests.md) (je ein Test für CLI und Web) |
 
-**Stand:** 14.12.2026, nach CR-05 (#110): Die Erinnerung per E-Mail ist entfernt; US-16, REQ-27 und REQ-28 sind als gestrichen markiert, die Zeile für `mail.py` ist entfernt. Davor (v1.0): nach CR-03, CR-04, der Gesamtdurchsicht #74 und den Hinweisen aus #84; danach nur Kommentare im Code ergänzt (#93, #95, #97) und in der Abschlussdurchsicht Dokumente überarbeitet (#102 bis #104: AK-13.4 als Gegeben–Wenn–Dann formuliert, Use-Case- und Aktivitätsdiagramm neu gezeichnet). Regressionstests zu Fehlern stehen in der Zeile der betroffenen Anforderung.
+**Stand:** 15.12.2026, nach #114: Die Zeile NFR-06 nennt zusätzlich die Abdeckung des ganzen Codes mit Zweigen. Davor 14.12.2026, nach CR-05 (#110): Die Erinnerung per E-Mail ist entfernt; US-16, REQ-27 und REQ-28 sind als gestrichen markiert, die Zeile für `mail.py` ist entfernt. Davor (v1.0): nach CR-03, CR-04, der Gesamtdurchsicht #74 und den Hinweisen aus #84; danach nur Kommentare im Code ergänzt (#93, #95, #97) und in der Abschlussdurchsicht Dokumente überarbeitet (#102 bis #104: AK-13.4 als Gegeben–Wenn–Dann formuliert, Use-Case- und Aktivitätsdiagramm neu gezeichnet). Regressionstests zu Fehlern stehen in der Zeile der betroffenen Anforderung.
 
 ## 1 Ziele und Epics
 
@@ -71,7 +71,7 @@ Code: `model` = `model.py`, `service` = `service.py` (`TaskService`), `repo` = `
 | NFR-03 Erstnutzer ≤ 2 min | – | ADR-006, ADR-003 | beschriftete Formulare (`web_views`); deutsche Hilfe (`cli._Parser`) | Benutzbarkeitstest ([Akzeptanztests 2.3](testing/02-akzeptanztests.md#23-benutzbarkeitstest-nfr-03)): Durchgang 1 am 09.12.2026 nicht erfüllt, Ursache #62 behoben; Durchgang 2 am 13.12.2026 erfüllt (#86); `test_help_lists_all_commands_and_an_example_nfr_03` |
 | NFR-04 verständliche Fehler | – | ADR-001, ADR-003, ADR-006 | Meldungen in `model` (Regeln), Ausgabe an je einer Stelle (`cli.run`, `web.handle`) | TC-02, TC-05, TC-12, TC-15, TC-18; `test_message_names_task_and_problem_in_german_nfr_04` |
 | NFR-05 keine Daten an andere Rechner (Ausnahme aus CR-04 durch CR-05 entfallen) | QS-4 | ADR-001, ADR-002, ADR-006 | `web.HOST = "127.0.0.1"`; `Handler._is_own_origin`; Sicherheits-Header | `test_server_listens_only_on_localhost_nfr_05`, TC-38 |
-| NFR-06 Abdeckung Kernlogik ≥ 80 % | QS-1 | ADR-001, ADR-004, ADR-005 | Attrappen `tests/doubles.py`; Messbereich `pyproject.toml` | `pytest tests/unit --cov`: 100 % ([Testbericht 3.3](testing/03-testbericht.md#33-testabdeckung)) |
+| NFR-06 Abdeckung Kernlogik ≥ 80 % | QS-1 | ADR-001, ADR-004, ADR-005 | Attrappen `tests/doubles.py`; Messbereich `pyproject.toml` | `pytest tests/unit --cov`: 100 %; zur Information der ganze Code mit Zweigen (`tests/coverage-gesamt.ini`): 99 % ([Testbericht 3.3](testing/03-testbericht.md#33-testabdeckung)) |
 | NFR-07 Linter ohne Fehler | – | ADR-005 | `[tool.ruff]` in `pyproject.toml`, [Coding-Standard](coding-standard.md) | `ruff check .` |
 | NFR-08 Windows und Ubuntu | – | ADR-002, ADR-003 | nur Standardbibliothek, `pathlib`, `os.replace` | CI-Matrix in `.github/workflows/ci.yml` (#28) |
 | RB-05 Browser und Kommandozeile | – | ADR-006, ADR-003 | `web_main.main` (`todo-web`), `__main__.main` (`todo`) | TC-35; `test_main.py::test_python_dash_m_starts_program` |

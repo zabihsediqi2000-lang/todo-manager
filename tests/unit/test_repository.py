@@ -6,11 +6,13 @@ die echte Datendatei des Nutzers wird nie berührt.
 Teststufe: Unit-Test (Testkonzept 1.2). Schwerpunkt NFR-02: Eine beschädigte oder
 halb geschriebene Datei darf nie Daten kosten.
 
-Entstanden am 08.12.2026 (#18 und Review #20, v0.3).
+Entstanden am 08.12.2026 (#18 und Review #20, v0.3); Abbruch schon beim Anlegen der
+Zwischendatei ergänzt am 15.12.2026 (#114).
 """
 
 import json
 import os
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -256,8 +258,14 @@ def test_valid_file_written_by_hand_is_loaded(tmp_path):
 # --- Atomares Schreiben (NFR-02, QS-2, ADR-002) -------------------------------------------
 
 
-@pytest.mark.parametrize("failing_step", ["fsync", "replace"])
-def test_abort_while_saving_keeps_old_file_nfr_02(tmp_path, monkeypatch, failing_step):
+# Abbruch an jeder Stelle des Speicherns: beim Anlegen der Zwischendatei (mkstemp, z. B.
+# Ordner schreibgeschützt), beim Schreiben auf die Platte (fsync) oder beim Ersetzen (replace)
+@pytest.mark.parametrize(
+    ("module", "failing_step"),
+    [(tempfile, "mkstemp"), (os, "fsync"), (os, "replace")],
+    ids=["mkstemp", "fsync", "replace"],
+)
+def test_abort_while_saving_keeps_old_file_nfr_02(tmp_path, monkeypatch, module, failing_step):
     path = tmp_path / "tasks.json"
     repository = JsonTaskRepository(path)
     repository.save(example_collection())
@@ -266,7 +274,7 @@ def test_abort_while_saving_keeps_old_file_nfr_02(tmp_path, monkeypatch, failing
     def crash(*args, **kwargs):
         raise OSError("simulierter Abbruch")
 
-    monkeypatch.setattr(os, failing_step, crash)
+    monkeypatch.setattr(module, failing_step, crash)
     with pytest.raises(StorageError, match="bisherige Stand ist unverändert"):
         repository.save(TaskCollection([Task(1, "Neuer Stand")], next_id=2))
     monkeypatch.undo()

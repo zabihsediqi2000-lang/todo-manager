@@ -65,6 +65,9 @@ pytest
 # Tests mit Messung der Testabdeckung (Kernlogik, NFR-06)
 pytest --cov
 
+# Zur Information: Abdeckung des ganzen Codes mit Zweigen (Testbericht 3.3)
+pytest --cov --cov-config=tests/coverage-gesamt.ini
+
 # Coding-Standard prüfen (docs/coding-standard.md, NFR-07)
 ruff check .
 ruff format --check src tests

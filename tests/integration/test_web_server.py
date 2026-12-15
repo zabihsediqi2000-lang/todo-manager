@@ -6,7 +6,8 @@ temporären JSON-Datei; die echte Datendatei des Nutzers wird nie berührt.
 Teststufe: Integrationstest über echtes HTTP (Testkonzept 1.2). Hier werden auch die
 Schutzmaßnahmen geprüft: nur 127.0.0.1, fremde Seiten abgelehnt, zu große Eingaben.
 
-Entstanden am 08.12.2026 (#26, v0.3); Regressionstest für #49.
+Entstanden am 08.12.2026 (#26, v0.3); Regressionstest für #49. Formular, das kürzer ist
+als angekündigt, ergänzt am 15.12.2026 (#114).
 """
 
 import http.client
@@ -144,4 +145,22 @@ def test_invalid_content_length_gives_400(server, tmp_path, length):
         f"Content-Length: {length}\r\n\r\ntitel=x".encode(),
     )
     assert answer.startswith(b"HTTP/1.0 400")
+    assert not (tmp_path / "tasks.json").exists()
+
+
+def test_too_large_form_that_ends_early_is_rejected(server, tmp_path):
+    """Der Browser schickt weniger als angekündigt: Das Wegwerfen hört dann auf.
+
+    Prüft den Abbruch in ``_discard_body`` (``web.py``): Danach kommt trotzdem die
+    Fehlerseite „Zu groß“, und nichts wird gespeichert.
+    """
+    port = server.server_address[1]
+    with socket.create_connection(server.server_address, timeout=5) as connection:
+        connection.sendall(
+            f"POST /aufgaben HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+            f"Content-Length: 1000000\r\n\r\ntitel=x".encode()
+        )
+        connection.shutdown(socket.SHUT_WR)  # angekündigt 1.000.000 Byte, geschickt 7
+        answer = connection.recv(65536)
+    assert answer.startswith(b"HTTP/1.0 413")
     assert not (tmp_path / "tasks.json").exists()
