@@ -30,6 +30,8 @@ Ich muss aber auch zugeben, dass ich die KI zwischendurch ein bisschen gruselig 
 
 Dazu kommt, dass sie manchmal Dinge behauptet, die nicht stimmen. Sie hatte zum Beispiel geschrieben, die Bedienung im Browser sei eine „Vorgabe des Lehrenden“. So eine Vorgabe gibt es aber nicht. Wir haben dann in der Aufgabenstellung und in den Kursunterlagen nachgesucht und den Text korrigiert ([#54](https://github.com/zabihsediqi2000-lang/todo-manager/issues/54)).
 
+Um ehrlich zu sein, hat vieles die KI übernommen. Ich musste aber auch selbst vieles kontrollieren und mir durchlesen, was die KI macht. Zum ersten Mal habe ich in diesem Projekt mit Issues und Pull Requests gearbeitet, Tests mit Personen gemacht und mit KI programmiert. Beim nächsten Projekt würde ich wieder KI benutzen, aber nicht für alles. Ich muss aber sagen, dass mein Projekt ohne KI schwierig gewesen wäre.
+
 Übernommen wurde jede Änderung erst, nachdem ich sie freigegeben hatte. In der KI-Nutzung steht außerdem bei jedem Schritt, was ich selbst geprüft habe.
 
 ## Welche Artefakte haben mir am meisten geholfen?

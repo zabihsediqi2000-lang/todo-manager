@@ -3,10 +3,13 @@
 Alle wesentlichen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unreleased]
+## [1.0.0] – 2026-12-15
+
+Meilenstein: **Abgabe**, endgültiger Stand. Der Tag `v1.0` wurde dafür ein letztes Mal verschoben: Er stand zuerst auf `e0ad337` (13.12.2026, erster Abgabestand), dann auf `e186458` (14.12.2026, nach der Abschlussdurchsicht #102 bis #105) und zeigt seit dem 15.12.2026 auf diesen Stand. Grund: Nach einer strengen Probe-Begutachtung am 14.12.2026 wurden die Erinnerung per E-Mail entfernt (CR-05), die Browsertests selbst wiederholt, die Abdeckung des ganzen Codes gemessen, der Benutzbarkeitstest der Kommandozeile durchgeführt und die Reflexion ergänzt. Bis auf die entfernte E-Mail-Erinnerung verhält sich das Programm wie am 14.12.2026.
 
 ### Hinzugefügt
 
+- Reflexion: eigener Absatz zum Anteil der KI im Abschnitt „Meine Erfahrung mit KI“ (#123).
 - Zwei Tests für seltene Fehlerfälle (#114): Das Speichern scheitert schon beim Anlegen der Zwischendatei (`test_abort_while_saving_keeps_old_file_nfr_02[mkstemp]`), und der Browser kündigt ein zu großes Formular an, schickt aber weniger (`test_too_large_form_that_ends_early_is_rejected`). 380 → 382 Tests.
 - Messung der Testabdeckung des ganzen Codes mit Zweigen (`tests/coverage-gesamt.ini`, #114): 99 %. Tabelle je Modul und Erklärung der drei übrigen Stellen im Testbericht 3.3; Befehl in README und Testkonzept.
 - Benutzbarkeitstest der Kommandozeile (NFR-03, Durchgang 3) am 15.12.2026 mit fünf Personen (#116): alle legten die Aufgabe richtig an, unabhängig war aber nur P1 (0:20, allein mit `todo --help`). P2 und P3 kannten den Befehl vorher, bei P4 und P5 ist das nicht auszuschließen. NFR-03 ist für die Kommandozeile damit nicht belegt; die Mängel im Ablauf und die Lehre daraus stehen in Akzeptanztests 2.3.
@@ -25,7 +28,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Dokumente auf den Stand nach CR-05 gebracht (#110): Anforderungen und Use-Case-Diagramm, Architektur mit Komponenten- und Verteilungsdiagramm (ohne Mailserver), Detailentwurf, Coding-Standard, Akzeptanztests (TC-50 bis TC-54 und M-09 entfallen), Testbericht, Traceability, README, `CLAUDE.md` und KI-Nutzung.
 - Browsertests M-02 bis M-06 und M-08 am 14.12.2026 auf dem Stand nach CR-05 wiederholt (#112): M-02, M-03 und M-05 hat der Projektverantwortliche selbst durchgeführt, M-04, M-06 und M-08 Claude; alle bestanden. Den Knopf „Erinnerungen aktivieren“ zeigte der Browser der Claude-App in M-08 nicht, weil er Benachrichtigungen blockiert. Akzeptanztests, Testbericht und KI-Nutzung ergänzt; die Zeile zu CR-05 in der KI-Nutzung um das selbst Geprüfte vervollständigt.
 
-## [1.0.0] – 2026-12-14
+## [1.0.0] – 2026-12-14 (vorheriger Stand des Tags `v1.0`)
 
 Meilenstein: **Traceability, Reflexion und Abgabe**. Das Programm verhält sich wie in 0.9.0; hinzugekommen sind Kommentare und der Abschluss der Dokumente. Der Tag `v1.0` stand zuerst auf `e0ad337` (13.12.2026) und wurde nach der Abschlussdurchsicht am 14.12.2026 auf diesen Stand gesetzt (#105).
 
