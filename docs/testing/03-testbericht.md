@@ -18,8 +18,8 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | Umgebung | Ergebnis |
 |---|---|
 | Windows 11, lokal | 382 passed in 8.48s (`pytest --cov`) |
-| GitHub Actions, Ubuntu 24.04 | 380 passed in 7.57s (CI-Lauf des Pull Requests #111, Commit `07aec5f`); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
-| GitHub Actions, Windows | 380 passed in 8.72s (CI-Lauf des Pull Requests #111, Commit `07aec5f`); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| GitHub Actions, Ubuntu 24.04 | 382 passed in 8.14s (CI-Lauf des Pull Requests #115, Commit `a6c0632`); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
+| GitHub Actions, Windows | 382 passed in 8.63s (CI-Lauf des Pull Requests #115, Commit `a6c0632`); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
 | Datei | Stufe | Tests (mit Parametrisierung) | Ergebnis |
 |---|---|---|---|
@@ -112,7 +112,7 @@ Offene Issues mit Label `bug`: **keine**.
 | NFR-05 keine Daten an andere Rechner (Ausnahme aus CR-04 durch CR-05 entfallen) | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Code-Review der `import`-Zeilen | keine Bibliothek für Verbindungen zu anderen Rechnern (kein `smtplib`, `urllib.request`, `requests` o. Ä.); Weboberfläche nur `http.server` und `socket` (lokaler Server an `127.0.0.1`, Port exklusiv belegen) sowie `urllib.parse` (Zerlegen von Text) | erfüllt |
 | NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % (zur Information: ganzer Code mit Zweigen 99 %, siehe 3.3) | erfüllt |
 | NFR-07 Linter ohne Fehler | `ruff check .` | 0 Fehler | erfüllt |
-| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 380 bestanden (CI-Lauf des Pull Requests #111) | erfüllt |
+| NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 382 bestanden (CI-Lauf des Pull Requests #115) | erfüllt |
 
 ## 3.6 Bekannte Einschränkungen
 
