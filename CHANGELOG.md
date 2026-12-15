@@ -10,6 +10,7 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 - Zwei Tests für seltene Fehlerfälle (#114): Das Speichern scheitert schon beim Anlegen der Zwischendatei (`test_abort_while_saving_keeps_old_file_nfr_02[mkstemp]`), und der Browser kündigt ein zu großes Formular an, schickt aber weniger (`test_too_large_form_that_ends_early_is_rejected`). 380 → 382 Tests.
 - Messung der Testabdeckung des ganzen Codes mit Zweigen (`tests/coverage-gesamt.ini`, #114): 99 %. Tabelle je Modul und Erklärung der drei übrigen Stellen im Testbericht 3.3; Befehl in README und Testkonzept.
 - Benutzbarkeitstest der Kommandozeile (NFR-03, Durchgang 3) am 15.12.2026 mit fünf Personen (#116): alle legten die Aufgabe richtig an, unabhängig war aber nur P1 (0:20, allein mit `todo --help`). P2 und P3 kannten den Befehl vorher, bei P4 und P5 ist das nicht auszuschließen. NFR-03 ist für die Kommandozeile damit nicht belegt; die Mängel im Ablauf und die Lehre daraus stehen in Akzeptanztests 2.3.
+- Benutzbarkeitstest der Kommandozeile: sechste Person nachgetragen (#119). Sie gab den Befehl ein, bevor sie die Hilfe aufrief, und wird deshalb nicht als unabhängig gewertet; ein weiterer Versuch ohne geleerten Bildschirm ist als nicht gewertet vermerkt. Damit bleibt es bei 1 von 6 unabhängigen Personen. In der Reflexion steht dazu ein eigener Absatz des Projektverantwortlichen („Was würde ich anders machen?“).
 
 ### Entfernt
 
