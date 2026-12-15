@@ -5,10 +5,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [1.0.0] – 2026-12-15
 
-Meilenstein: **Abgabe**, endgültiger Stand. Der Tag `v1.0` wurde dafür ein letztes Mal verschoben: Er stand zuerst auf `e0ad337` (13.12.2026, erster Abgabestand), dann auf `e186458` (14.12.2026, nach der Abschlussdurchsicht #102 bis #105) und zeigt seit dem 15.12.2026 auf diesen Stand. Nach dem Merge von #124 wurde er am selben Tag noch einmal nachgezogen, weil persönliche Zitate aus der KI-Nutzung neutral gefasst und der Status in der README aktualisiert wurden (#125). Grund: Nach einer strengen Probe-Begutachtung am 14.12.2026 wurden die Erinnerung per E-Mail entfernt (CR-05), die Browsertests selbst wiederholt, die Abdeckung des ganzen Codes gemessen, der Benutzbarkeitstest der Kommandozeile durchgeführt und die Reflexion ergänzt. Bis auf die entfernte E-Mail-Erinnerung verhält sich das Programm wie am 14.12.2026.
+Meilenstein: **Abgabe**, endgültiger Stand. Der Tag `v1.0` wurde dafür ein letztes Mal verschoben: Er stand zuerst auf `e0ad337` (13.12.2026, erster Abgabestand), dann auf `e186458` (14.12.2026, nach der Abschlussdurchsicht #102 bis #105) und zeigt seit dem 15.12.2026 auf diesen Stand. Nach dem Merge von #124 wurde er am selben Tag noch einmal nachgezogen, weil persönliche Zitate aus der KI-Nutzung neutral gefasst und der Status in der README aktualisiert wurden (#125), und ein letztes Mal für die Zusammenfassung am Anfang der KI-Nutzung (#127). Grund: Nach einer strengen Probe-Begutachtung am 14.12.2026 wurden die Erinnerung per E-Mail entfernt (CR-05), die Browsertests selbst wiederholt, die Abdeckung des ganzen Codes gemessen, der Benutzbarkeitstest der Kommandozeile durchgeführt und die Reflexion ergänzt. Bis auf die entfernte E-Mail-Erinnerung verhält sich das Programm wie am 14.12.2026.
 
 ### Hinzugefügt
 
+- KI-Nutzung: Zusammenfassung in ganzen Sätzen am Anfang; die ausführliche Tabelle bleibt (#127).
 - KI-Nutzung: Abschnitt 1.6 fasst zusammen, was der Projektverantwortliche selbst gemacht hat (#125).
 - Reflexion: eigener Absatz zum Anteil der KI im Abschnitt „Meine Erfahrung mit KI“ (#123).
 - Zwei Tests für seltene Fehlerfälle (#114): Das Speichern scheitert schon beim Anlegen der Zwischendatei (`test_abort_while_saving_keeps_old_file_nfr_02[mkstemp]`), und der Browser kündigt ein zu großes Formular an, schickt aber weniger (`test_too_large_form_that_ends_early_is_rejected`). 380 → 382 Tests.
