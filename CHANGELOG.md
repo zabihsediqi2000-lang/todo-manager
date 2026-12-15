@@ -5,6 +5,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unreleased]
 
+### Hinzugefügt
+
+- Zwei Tests für seltene Fehlerfälle (#114): Das Speichern scheitert schon beim Anlegen der Zwischendatei (`test_abort_while_saving_keeps_old_file_nfr_02[mkstemp]`), und der Browser kündigt ein zu großes Formular an, schickt aber weniger (`test_too_large_form_that_ends_early_is_rejected`). 380 → 382 Tests.
+- Messung der Testabdeckung des ganzen Codes mit Zweigen (`tests/coverage-gesamt.ini`, #114): 99 %. Tabelle je Modul und Erklärung der drei übrigen Stellen im Testbericht 3.3; Befehl in README und Testkonzept.
+
 ### Entfernt
 
 - CR-05 Erinnerung per E-Mail entfernt (#110): Befehl `todo erinnern` (auch mit `--mail`), `mail.py` (`SmtpMailer`, `MailSettings`), `IMailer`, `send_reminder`, `MailError` und die Attrappe `FakeMailer`; dazu 46 Tests (426 → 380). US-16, REQ-27 und REQ-28 sind gestrichen, ADR-008 ist aufgehoben, NFR-05 gilt wieder ohne Ausnahme. Erhalten bleiben der Erinnerungshinweis in `todo liste` und im Browser (REQ-25) und die Systembenachrichtigung im Browser (REQ-26).

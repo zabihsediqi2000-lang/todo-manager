@@ -44,6 +44,7 @@ Die Stufen folgen der Schichtenarchitektur ([ADR-001](../architecture/adr/ADR-00
 |---|---|---|
 | pytest | Tests ausführen | `pytest` |
 | pytest-cov | Abdeckung der Kernlogik messen (Messbereich in `pyproject.toml`) | `pytest --cov` |
+| pytest-cov | zur Information: Abdeckung des ganzen Codes mit Zweigen messen (Messbereich in `tests/coverage-gesamt.ini`, seit 15.12.2026, #114) | `pytest --cov --cov-config=tests/coverage-gesamt.ini` |
 | ruff | Coding-Standard (Linter und Formatierung) | `ruff check .`, `ruff format --check src tests` |
 | GitHub Actions | alle drei Prüfungen bei jedem Push und Pull Request unter Windows und Ubuntu (NFR-08) | `.github/workflows/ci.yml` (#28) |
 

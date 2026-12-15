@@ -6,18 +6,18 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 
 | Merkmal | Wert |
 |---|---|
-| Datum | 14.12.2026 |
-| Stand | Pull Request #111 zu CR-05 (Issue #110) auf Basis von `main` `e186458` (Stand des Tags `v1.0`). CR-05 entfernt die Erinnerung per E-Mail aus CR-04 und den Befehl `todo erinnern`. Das übrige Verhalten des Programms ist seit #84 unverändert |
+| Datum | 15.12.2026 |
+| Stand | Pull Request zu Issue #114 (Branch `test/abdeckung-zweige`) auf Basis von `main` `7bca5b0`. Neu sind zwei Tests für seltene Fehlerfälle und die Messung des ganzen Codes mit Zweigen (3.3). Das Programm selbst ist seit CR-05 (#110) unverändert: CR-05 hat die Erinnerung per E-Mail aus CR-04 und den Befehl `todo erinnern` entfernt; das übrige Verhalten ist seit #84 gleich |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 (lokal und CI Windows), 3.12.16 (CI Ubuntu) |
-| Werkzeuge | pytest 9.2.0, pytest-cov 7.1.0, ruff 0.17.6 |
+| Werkzeuge | pytest 9.2.0, pytest-cov 7.1.0 (Coverage.py 7.18.0), ruff 0.17.6 |
 | CI | GitHub Actions, `.github/workflows/ci.yml` (#28, PR #40); läuft bei jedem Push und Pull Request |
 
 ## 3.2 Ergebnis der automatisierten Tests
 
 | Umgebung | Ergebnis |
 |---|---|
-| Windows 11, lokal | 380 passed in 8.57s (`pytest --cov`) |
+| Windows 11, lokal | 382 passed in 8.48s (`pytest --cov`) |
 | GitHub Actions, Ubuntu 24.04 | 380 passed in 7.57s (CI-Lauf des Pull Requests #111, Commit `07aec5f`); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 | GitHub Actions, Windows | 380 passed in 8.72s (CI-Lauf des Pull Requests #111, Commit `07aec5f`); `ruff check` und `ruff format --check` ohne Befund; Abdeckung Kernlogik 100 % |
 
@@ -25,14 +25,14 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 |---|---|---|---|
 | `tests/unit/test_model.py` | Unit | 81 | bestanden |
 | `tests/unit/test_service.py` | Unit | 61 | bestanden |
-| `tests/unit/test_repository.py` | Unit (inkl. Vertragstests mit echter Datei) | 52 | bestanden |
+| `tests/unit/test_repository.py` | Unit (inkl. Vertragstests mit echter Datei) | 53 | bestanden |
 | `tests/unit/test_cli.py` | Unit (Präsentation) | 74 | bestanden |
 | `tests/unit/test_web.py` | Unit (Präsentation) | 84 | bestanden |
 | `tests/integration/test_main.py` | Integration / System (Kommandozeile, eigener Prozess) | 5 | bestanden |
-| `tests/integration/test_web_server.py` | Integration / System (echter Server, HTTP) | 12 | bestanden |
+| `tests/integration/test_web_server.py` | Integration / System (echter Server, HTTP) | 13 | bestanden |
 | `tests/integration/test_web_main.py` | System (Start von `todo-web`) | 8 | bestanden |
 | `tests/integration/test_performance.py` | System (Antwortzeit, NFR-01) | 3 | bestanden |
-| **Summe** | | **380** | **0 fehlgeschlagen** |
+| **Summe** | | **382** | **0 fehlgeschlagen** |
 
 **Akzeptanztests:** 49 von 49 Testfällen bestanden; TC-50 bis TC-54 sind durch CR-05 entfallen ([Akzeptanztests 2.1](02-akzeptanztests.md#21-automatisierte-akzeptanztests)). Von den manuellen Tests ([Akzeptanztests 2.2](02-akzeptanztests.md#22-manuelle-abnahmetests-im-browser)) sind M-01 bis M-06 am 09.12.2026 und M-07 und M-08 am 10.12.2026 bestanden; M-09 (echte E-Mail) war nicht durchgeführt und ist durch CR-05 entfallen. Dabei wurden die Fehler #43 und #45 gefunden, bei der Vorbereitung des Benutzbarkeitstests außerdem #49, bei M-08 zwei Darstellungsfehler; alle sind behoben. Am 14.12.2026 wurden M-02 bis M-06 und M-08 auf dem Stand nach CR-05 wiederholt, weil die erste Durchführung überwiegend von der KI stammte. Alle sind bestanden, neue Fehler wurden nicht gefunden; nur den Knopf „Erinnerungen aktivieren“ zeigte der Browser der Claude-App in M-08 nicht, weil er Benachrichtigungen blockiert. Selbst durchgeführt hat der Projektverantwortliche damit M-01, M-02, M-03, M-05 und M-07; M-04, M-06 und M-08 stammen weiter von Claude. Der Benutzbarkeitstest (NFR-03) hat im ersten Durchgang am 09.12.2026 das Problem [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62) gefunden; der zweite Durchgang am 13.12.2026 war erfolgreich (siehe 3.5).
 
@@ -48,7 +48,31 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | `clock.py` | 4 | 0 | 100 % |
 | **Kernlogik** | **354** | **0** | **100 %** (gefordert ≥ 80 %) |
 
-**Gesamter Code zur Information** (alle Tests, ohne Ausschlüsse): 882 Anweisungen, 3 nicht ausgeführt, **99 %**. Nicht ausgeführt werden nur die zwei Zeilen `sys.exit(main())` (in `__main__.py` und `web_main.py`) unter `if __name__ == "__main__":` (werden beim Start als Programm ausgeführt, im Test wird `main()` direkt aufgerufen) und in `web.py` der Abbruch beim Wegwerfen eines Formulars, wenn der Browser weniger schickt als angekündigt.
+**Gesamter Code mit Zweigen** (zur Information; NFR-06 verlangt nur die Kernlogik): alle 382 Tests, nichts ausgelassen, Windows 11, 15.12.2026, Befehl `pytest --cov --cov-config=tests/coverage-gesamt.ini`. Ein **Zweig** ist ein möglicher Weg an einer Verzweigung: Ein „wenn … sonst …“ hat zwei Zweige, und gezählt wird, ob die Tests beide durchlaufen.
+
+| Modul | Anweisungen | nicht ausgeführt | Zweige | nicht durchlaufen | Abdeckung |
+|---|---|---|---|---|---|
+| `model.py` | 171 | 0 | 38 | 0 | 100 % |
+| `service.py` | 72 | 0 | 14 | 0 | 100 % |
+| `repository.py` | 107 | 0 | 26 | 0 | 100 % |
+| `clock.py` | 4 | 0 | 0 | 0 | 100 % |
+| `cli.py` | 157 | 0 | 14 | 0 | 100 % |
+| `__main__.py` | 13 | 1 | 2 | 1 | 87 % |
+| `web.py` | 200 | 0 | 34 | 1 | 99 % |
+| `web_views.py` | 119 | 0 | 20 | 0 | 100 % |
+| `web_main.py` | 39 | 1 | 6 | 1 | 96 % |
+| **Gesamt** | **882** | **2** | **154** | **3** | **99 %** |
+
+`__init__.py` enthält keine Anweisungen. Die Abdeckung zählt Anweisungen und Zweige zusammen (gesamt 1.031 von 1.036, also 99,5 %).
+
+Übrig bleiben drei Stellen. Sie sind bewusst nicht weiter getestet:
+
+- `__main__.py` Zeile 46 und `web_main.py` Zeile 94: `sys.exit(main())` unter `if __name__ == "__main__":` läuft nur, wenn die Datei als Programm gestartet wird. Die Tests rufen `main()` direkt auf. Dadurch fehlt je eine Anweisung und je ein Zweig.
+- `web.py` Zeile 506: Unter Windows wird der Port exklusiv belegt (#45), unter Linux nicht. Gemessen wurde unter Windows; den anderen Weg führen dieselben Tests in der CI unter Ubuntu aus.
+
+Zwei weitere Stellen waren bis zum 15.12.2026 offen und sind seit #114 durch Tests abgedeckt: Das Speichern scheitert schon beim Anlegen der Zwischendatei (`test_abort_while_saving_keeps_old_file_nfr_02[mkstemp]`), und der Browser kündigt ein zu großes Formular an, schickt aber weniger (`test_too_large_form_that_ends_early_is_rejected`).
+
+Die Messung mit Zweigen verlangsamt das Programm. Der Zeittest zu NFR-01 bestand dabei am 15.12.2026 in drei von drei Läufen; am 14.12.2026 war er unter derselben Messung in 3 von etwa 13 Läufen gescheitert. Maßgeblich für NFR-01 ist der Lauf ohne diese Messung (3.5).
 
 **Coding-Standard (NFR-07):** `ruff check .` → `All checks passed!`; `ruff format --check src tests` → keine Abweichung.
 
@@ -82,11 +106,11 @@ Offene Issues mit Label `bug`: **keine**.
 | NFR | Nachweis | Ergebnis | Status |
 |---|---|---|---|
 | NFR-01 Antwortzeit ≤ 1 s bei 1.000 Aufgaben | `test_performance.py`: Liste über CLI und Web mit 1.000 Aufgaben in echter Datei | lokal ca. 0,03–0,04 s; besteht auch in der CI unter Windows und Ubuntu | erfüllt |
-| NFR-02 kein Datenverlust bei Abbruch | `test_abort_while_saving_keeps_old_file_nfr_02`, `test_damaged_data_file_is_reported_and_not_overwritten_nfr_02` | alte Datei unverändert lesbar | erfüllt |
+| NFR-02 kein Datenverlust bei Abbruch | `test_abort_while_saving_keeps_old_file_nfr_02` (Abbruch beim Anlegen der Zwischendatei, beim Schreiben und beim Ersetzen), `test_damaged_data_file_is_reported_and_not_overwritten_nfr_02` | alte Datei unverändert lesbar | erfüllt |
 | NFR-03 Erstnutzer in ≤ 2 min | Benutzbarkeitstest mit 3 Personen ([Akzeptanztests 2.3](02-akzeptanztests.md#23-benutzbarkeitstest-nfr-03)); für die CLI zusätzlich `test_help_*_nfr_03` | Durchgang 1 (09.12.2026): Zeiten 0:40, 0:12, 0:20; P3 speicherte eine falsche Frist (Datumsfeld, [#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)); P2 hatte bei P1 zugeschaut. Durchgang 2 (13.12.2026, [#86](https://github.com/zabihsediqi2000-lang/todo-manager/issues/86)) mit drei neuen Personen: 0:10, 0:26, 0:12, alle drei richtig | **erfüllt** für die Weboberfläche (Durchgang 2); Kommandozeile nur durch automatisierte Tests der Hilfe belegt |
 | NFR-04 verständliche Fehlermeldungen | Tests zu AK-01.2, 01.5, 04.2, 05.2, 06.2 prüfen den Text der Meldung (betroffene Eingabe und erlaubte Werte bzw. Beispiel); `test_message_names_task_and_problem_in_german_nfr_04` | alle Meldungen nennen Eingabe und Beispiel/erlaubte Werte | erfüllt |
 | NFR-05 keine Daten an andere Rechner (Ausnahme aus CR-04 durch CR-05 entfallen) | Integrationstests: Server nur auf `127.0.0.1` (`test_server_listens_only_on_localhost_nfr_05`), fremder `Origin` und `Host` abgelehnt; Code-Review der `import`-Zeilen | keine Bibliothek für Verbindungen zu anderen Rechnern (kein `smtplib`, `urllib.request`, `requests` o. Ä.); Weboberfläche nur `http.server` und `socket` (lokaler Server an `127.0.0.1`, Port exklusiv belegen) sowie `urllib.parse` (Zerlegen von Text) | erfüllt |
-| NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % | erfüllt |
+| NFR-06 Abdeckung Kernlogik ≥ 80 % | `pytest tests/unit --cov` | 100 % (zur Information: ganzer Code mit Zweigen 99 %, siehe 3.3) | erfüllt |
 | NFR-07 Linter ohne Fehler | `ruff check .` | 0 Fehler | erfüllt |
 | NFR-08 Windows 11 und Ubuntu 24.04 | Testlauf lokal (Windows) und in GitHub Actions (Windows, Ubuntu) | Windows und Ubuntu 24.04: je 380 bestanden (CI-Lauf des Pull Requests #111) | erfüllt |
 
@@ -101,4 +125,4 @@ Offene Issues mit Label `bug`: **keine**.
 
 ## 3.7 Fazit
 
-Alle 380 automatisierten Tests bestehen, die Kernlogik ist vollständig abgedeckt, und jedes Akzeptanzkriterium ist durch einen Test nachgewiesen (die Kriterien vor CR-03 in beiden Oberflächen). Die Erinnerung per E-Mail ist durch CR-05 entfernt; damit entfällt auch der nie durchgeführte Test M-09. Der Benutzbarkeitstest (NFR-03) hat im ersten Durchgang ein echtes Problem gefunden ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)). Nach der Behebung haben im zweiten Durchgang am 13.12.2026 alle drei neuen Personen die Aufgabe richtig und in höchstens 26 Sekunden angelegt ([#86](https://github.com/zabihsediqi2000-lang/todo-manager/issues/86)); NFR-03 ist damit für die Weboberfläche erfüllt.
+Alle 382 automatisierten Tests bestehen. Die Kernlogik ist vollständig abgedeckt, der ganze Code mit Zweigen zu 99 %; die drei übrigen Stellen sind in 3.3 erklärt. Jedes Akzeptanzkriterium ist durch einen Test nachgewiesen (die Kriterien vor CR-03 in beiden Oberflächen). Die Erinnerung per E-Mail ist durch CR-05 entfernt; damit entfällt auch der nie durchgeführte Test M-09. Der Benutzbarkeitstest (NFR-03) hat im ersten Durchgang ein echtes Problem gefunden ([#62](https://github.com/zabihsediqi2000-lang/todo-manager/issues/62)). Nach der Behebung haben im zweiten Durchgang am 13.12.2026 alle drei neuen Personen die Aufgabe richtig und in höchstens 26 Sekunden angelegt ([#86](https://github.com/zabihsediqi2000-lang/todo-manager/issues/86)); NFR-03 ist damit für die Weboberfläche erfüllt.
