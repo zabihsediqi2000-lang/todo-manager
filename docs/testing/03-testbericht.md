@@ -7,7 +7,7 @@ Ergebnis der Tests nach dem [Testkonzept](01-testkonzept.md). Der Bericht wird b
 | Merkmal | Wert |
 |---|---|
 | Datum | 15.12.2026 |
-| Stand | Endstand für den Tag `v1.0` (15.12.2026): Pull Request zu Issue #125 (Branch `docs/ki-nutzung-neutral`) auf Basis von `main` `7d2670f`. Seit dem vorherigen Tag-Stand vom 14.12.2026 (`e186458`) hat CR-05 (#110) die Erinnerung per E-Mail aus CR-04 und den Befehl `todo erinnern` entfernt; dazu kamen zwei Tests für seltene Fehlerfälle, die Messung des ganzen Codes mit Zweigen (3.3), die Wiederholung der Browsertests (3.6) und der Benutzbarkeitstest der Kommandozeile (3.5). Das übrige Verhalten ist seit #84 gleich |
+| Stand | Endstand für den Tag `v1.0` (15.12.2026): Pull Request zu Issue #127 (Branch `docs/ki-nutzung-zusammenfassung`) auf Basis von `main` `0e64466`. Seit dem vorherigen Tag-Stand vom 14.12.2026 (`e186458`) hat CR-05 (#110) die Erinnerung per E-Mail aus CR-04 und den Befehl `todo erinnern` entfernt; dazu kamen zwei Tests für seltene Fehlerfälle, die Messung des ganzen Codes mit Zweigen (3.3), die Wiederholung der Browsertests (3.6) und der Benutzbarkeitstest der Kommandozeile (3.5). Das übrige Verhalten ist seit #84 gleich |
 | Betriebssystem | Windows 11 Home (lokal); in GitHub Actions `windows-latest` und Ubuntu 24.04.5 LTS |
 | Python | 3.12.10 (lokal und CI Windows), 3.12.16 (CI Ubuntu) |
 | Werkzeuge | pytest 9.2.0, pytest-cov 7.1.0 (Coverage.py 7.18.0), ruff 0.17.6 |
