@@ -18,6 +18,8 @@ Ganz klar: früher anfangen. Ich habe erst am 07.12.2026 richtig mit dem Projekt
 
 Beim nächsten Mal würde ich nach jeder Vorlesungswoche direkt den passenden Teil machen. Also nach der Woche zu Anforderungen die Anforderungen, nach der Woche zu Architektur die Architektur und so weiter. So sind die Meilensteine ja auch gedacht. Immerhin arbeite ich seit dem 08.12.2026 in kleinen Schritten: jeden Tag ein Stück, und für jeden Schritt ein eigenes Issue und einen eigenen Pull Request.
 
+Beim Benutzbarkeitstest der Kommandozeile am 15.12.2026 hat am Ende nur eine von sechs Personen gezählt, weil die anderen den Befehl schon kannten. Woher genau, weiß ich nicht. Ich glaube, eine Person hinter mir hat gesehen, wie ich Claude während des Tests nach dem Befehl gefragt habe. Das würde ich nicht mehr so machen. Beim nächsten Mal würde ich die Personen einzeln in den Raum holen.
+
 ## Meine Erfahrung mit KI
 
 Für das Projekt habe ich Claude (Claude Code) benutzt. Was die KI genau gemacht hat, steht in der [KI-Nutzung](ki-nutzung.md).
